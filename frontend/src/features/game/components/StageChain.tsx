@@ -11,22 +11,24 @@ export function StageChain() {
   const maxLevel = useGameStore((state) => state.maxLevel);
 
   return (
-    <div className="card card--center">
+    <div className="card card--center stage-chain-card">
       <p className="card-label">순서</p>
-      <div className="stage-clock">
-        <ClockwiseArrow />
-        <ol>
-          {STAGES.map((stage, index) => (
-            <li
-              key={stage.level}
-              className={`stage-clock-item ${stage.level <= maxLevel ? 'stage-clock-item--reached' : ''}`}
-              style={{ '--angle': `${STEP_ANGLE * index}deg` } as CSSProperties}
-            >
-              <img src={stage.image} alt={stage.name} title={stage.name} />
-              <span className="stage-clock-score">{stage.score}</span>
-            </li>
-          ))}
-        </ol>
+      <div className="stage-clock-area">
+        <div className="stage-clock">
+          <ClockwiseArrow />
+          <ol>
+            {STAGES.map((stage, index) => (
+              <li
+                key={stage.level}
+                className={`stage-clock-item ${stage.level <= maxLevel ? 'stage-clock-item--reached' : ''}`}
+                style={{ '--angle': `${STEP_ANGLE * index}deg` } as CSSProperties}
+              >
+                <img src={stage.image} alt={stage.name} title={stage.name} />
+                <span className="stage-clock-score">{stage.score}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
       </div>
     </div>
   );
