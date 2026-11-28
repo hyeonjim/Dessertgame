@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 
 import { getRankings } from '../api';
 
+import { RankBadge } from './RankBadge';
+
 /** 혼자 하기 화면 옆에 보여 줄 인원 */
 const TOP_RANKING_LIMIT = 5;
 
@@ -33,9 +35,11 @@ export function TopRankingCard() {
         <ol className="top-ranking">
           {rankings?.map((entry) => (
             <li key={entry.userId} className="top-ranking-row">
-              <span className="top-ranking-rank">{entry.rank}</span>
+              <span className="top-ranking-rank">
+                <RankBadge rank={entry.rank} />
+              </span>
               <span className="top-ranking-name">{entry.nickname}</span>
-              <span className="top-ranking-score">{entry.bestScore}</span>
+              <span className="top-ranking-score">{entry.bestScore.toLocaleString()}</span>
             </li>
           ))}
         </ol>

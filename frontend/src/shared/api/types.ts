@@ -21,6 +21,8 @@ export interface RankingEntry {
   userId: number;
   nickname: string;
   provider: AuthProvider;
+  /** 카카오 프로필 사진. 비회원이거나 사진이 없으면 null (백엔드가 아직 안 보내면 undefined) */
+  profileImageUrl?: string | null;
   bestScore: number;
   bestScoreAt: string;
 }

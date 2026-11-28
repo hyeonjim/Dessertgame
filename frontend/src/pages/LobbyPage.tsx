@@ -48,8 +48,20 @@ export function LobbyPage() {
             <img src={trophyImage} alt="" className="ranking-trophy" />
             랭킹
           </h2>
-          <Link to="/ranking" className="link">
-            전체 보기
+          <Link to="/ranking" className="ranking-more-link">
+            전체 랭킹
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="ranking-more-icon"
+              aria-hidden="true"
+            >
+              <path d="m9 6 6 6-6 6" />
+            </svg>
           </Link>
         </div>
         <RankingTable limit={LOBBY_RANKING_LIMIT} />
