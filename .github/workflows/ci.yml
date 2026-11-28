@@ -60,7 +60,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: astral-sh/setup-uv@v10
+      # setup-uv 는 v10 같은 메이저 태그를 제공하지 않아 정확한 버전으로 고정한다.
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           version: "0.13.10"
           python-version: "3.14"
