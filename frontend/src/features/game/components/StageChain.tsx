@@ -7,7 +7,7 @@ export function StageChain() {
 
   return (
     <div className="card card--center">
-      <p className="card-label">합체 순서</p>
+      <p className="card-label">순서</p>
       <ol className="stage-chain">
         {STAGES.map((stage) => (
           <li key={stage.level}>

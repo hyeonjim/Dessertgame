@@ -7,8 +7,8 @@ import { LoginModal } from '@/features/auth/components/LoginModal';
 import { RankingTable } from '@/features/ranking/components/RankingTable';
 
 const MENUS = [
-  { path: '/play', title: '혼자 하기', description: '최고 점수에 도전' },
-  { path: '/battle', title: '1:1 대전', description: '같은 재료 순서로 실시간 대결' },
+  { path: '/play', title: '혼자 하기' },
+  { path: '/battle', title: '1:1 대전'},
 ] as const;
 
 /** 로비에 보여 줄 랭킹 인원 */
@@ -25,6 +25,7 @@ export function LobbyPage() {
 
   return (
     <section className="lobby">
+      <div className="lobby-background" aria-hidden />
       <div className="lobby-menu">
         {MENUS.map((menu) => (
           <button
@@ -34,7 +35,6 @@ export function LobbyPage() {
             className="card lobby-menu-item"
           >
             <h2 className="lobby-menu-title">{menu.title}</h2>
-            <p className="card-label">{menu.description}</p>
           </button>
         ))}
       </div>

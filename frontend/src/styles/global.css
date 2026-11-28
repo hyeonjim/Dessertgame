@@ -199,6 +199,12 @@
     @apply mt-8 space-y-8;
   }
 
+  /* 화면 전체를 덮는 하늘 배경. 글자가 잘 읽히도록 반투명하게 깐다. */
+  .lobby-background {
+    @apply pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh bg-cover bg-center opacity-30;
+    background-image: url('../assets/backgrounds/lobby.webp');
+  }
+
   .lobby-menu {
     @apply grid gap-4 sm:grid-cols-2;
   }

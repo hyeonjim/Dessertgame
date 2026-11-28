@@ -8,7 +8,7 @@ export function App() {
     <div className="app-shell">
       <header className="app-header">
         <Link to="/" className="app-logo">
-          🍰 Dessertgame
+          디저트게임
         </Link>
         <UserMenu />
       </header>
