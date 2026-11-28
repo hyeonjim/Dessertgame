@@ -485,6 +485,10 @@
       @apply text-right tabular-nums;
     }
 
+    & .col-date {
+      @apply text-right tabular-nums text-cocoa/60;
+    }
+
     & .ranking-empty {
       @apply py-8 text-center text-cocoa/50;
     }

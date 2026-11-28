@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 
+import { finishGame, startGame } from '@/features/game/api';
 import { GameCanvas } from '@/features/game/components/GameCanvas';
 import { NextDessert } from '@/features/game/components/NextDessert';
 import { ScoreBoard } from '@/features/game/components/ScoreBoard';
@@ -13,12 +15,27 @@ function randomSeed() {
 
 /**
  * 싱글 플레이. 왼쪽: 점수·순위 / 가운데: 게임 보드 / 오른쪽: 다음 재료·합체 순서
- * 점수 제출은 4단계(랭킹)에서 연결한다.
+ * 판이 시작되면 서버에 알리고, 게임 오버가 되면 점수를 제출해 랭킹을 새로 불러온다.
  */
 export function PlayPage() {
+  const queryClient = useQueryClient();
   const [seed, setSeed] = useState(randomSeed);
   const status = useGameStore((state) => state.status);
   const score = useGameStore((state) => state.score);
+
+  useEffect(() => {
+    const gamePromise = startGame().catch(() => null);
+    return useGameStore.subscribe((state, previousState) => {
+      if (state.status !== 'over' || previousState.status !== 'playing') return;
+      void gamePromise
+        .then((game) => game && finishGame(game.gameId, state.score, state.maxLevel))
+        .then(() => {
+          void queryClient.invalidateQueries({ queryKey: ['rankings'] });
+          void queryClient.invalidateQueries({ queryKey: ['me'] });
+        })
+        .catch(() => {});
+    });
+  }, [seed, queryClient]);
 
   return (
     <section className="play-layout">
