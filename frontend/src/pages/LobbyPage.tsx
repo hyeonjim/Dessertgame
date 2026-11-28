@@ -1,24 +1,59 @@
-import { Link } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router';
+
+import { meQueryOptions } from '@/features/auth/api';
+import { LoginModal } from '@/features/auth/components/LoginModal';
+import { RankingTable } from '@/features/ranking/components/RankingTable';
 
 const MENUS = [
-  { to: '/play', title: '혼자 하기', description: '최고 점수에 도전' },
-  { to: '/battle', title: '1:1 대전', description: '같은 재료 순서로 실시간 대결' },
-  { to: '/ranking', title: '랭킹', description: '최고 점수 순위' },
+  { path: '/play', title: '혼자 하기', description: '최고 점수에 도전' },
+  { path: '/battle', title: '1:1 대전', description: '같은 재료 순서로 실시간 대결' },
 ] as const;
 
+/** 로비에 보여 줄 랭킹 인원 */
+const LOBBY_RANKING_LIMIT = 10;
+
+/** 로비. 게임 메뉴와 랭킹을 보여 주고, 로그인하지 않았으면 메뉴를 누를 때 로그인 모달을 띄운다. */
 export function LobbyPage() {
+  const navigate = useNavigate();
+  const { data: me } = useQuery(meQueryOptions);
+  /** 로그인 후 이동할 경로. 값이 있으면 로그인 모달이 열린다. */
+  const [pendingPath, setPendingPath] = useState<string | null>(null);
+
+  const openMenu = (path: string) => (me ? navigate(path) : setPendingPath(path));
+
   return (
-    <section className="mt-8 grid gap-4 sm:grid-cols-3">
-      {MENUS.map((menu) => (
-        <Link
-          key={menu.to}
-          to={menu.to}
-          className="rounded-2xl border border-dough bg-white p-6 transition hover:-translate-y-0.5 hover:shadow-md"
-        >
-          <h2 className="text-lg font-bold">{menu.title}</h2>
-          <p className="mt-1 text-sm text-cocoa/70">{menu.description}</p>
-        </Link>
-      ))}
+    <section className="lobby">
+      <div className="lobby-menu">
+        {MENUS.map((menu) => (
+          <button
+            key={menu.path}
+            type="button"
+            onClick={() => openMenu(menu.path)}
+            className="card lobby-menu-item"
+          >
+            <h2 className="lobby-menu-title">{menu.title}</h2>
+            <p className="card-label">{menu.description}</p>
+          </button>
+        ))}
+      </div>
+
+      <div className="lobby-ranking">
+        <div className="page-header">
+          <h2 className="lobby-menu-title">랭킹</h2>
+          <Link to="/ranking" className="link">
+            전체 보기
+          </Link>
+        </div>
+        <RankingTable limit={LOBBY_RANKING_LIMIT} />
+      </div>
+
+      <LoginModal
+        open={pendingPath !== null}
+        onClose={() => setPendingPath(null)}
+        onLoggedIn={() => pendingPath && navigate(pendingPath)}
+      />
     </section>
   );
 }

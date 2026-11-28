@@ -3,11 +3,6 @@
  * 백엔드 스키마는 camelCase 별칭으로 응답한다 (3단계에서 공통 스키마 베이스에 설정).
  */
 
-export interface HealthResponse {
-  status: 'ok' | 'degraded';
-  database: 'ok' | 'error';
-}
-
 export type AuthProvider = 'kakao' | 'guest';
 
 export interface User {

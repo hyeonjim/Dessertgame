@@ -1,0 +1,171 @@
+import Matter from 'matter-js';
+
+import {
+  BOARD_HEIGHT,
+  BOARD_WIDTH,
+  DEAD_LINE_Y,
+  DROP_Y,
+  OVERFLOW_GRACE_MS,
+  WALL_THICKNESS,
+  clampDropX,
+  type BoardItem,
+} from './board';
+import { merge } from './rules';
+import { getStage } from './stages';
+
+const { Bodies, Composite, Engine, Events } = Matter;
+
+/** 보드 위 재료 하나 */
+interface Item {
+  body: Matter.Body;
+  level: number;
+  /** 떨어뜨린(또는 합체로 생긴) 시뮬레이션 시각. 막 떨어진 재료는 게임오버 판정에서 잠시 제외한다. */
+  createdAt: number;
+  /** 게임오버 선을 넘기 시작한 시각 */
+  overSince: number | null;
+}
+
+export interface PhysicsCallbacks {
+  /** 합체가 일어났을 때. createdLevel이 null이면 마지막 단계(11)끼리 합쳐져 사라진 것 */
+  onMerge: (score: number, createdLevel: number | null) => void;
+  onGameOver: () => void;
+}
+
+/**
+ * matter-js 월드를 감싼 게임 물리. React와 무관하게 동작하며,
+ * 화면 그리기와 대전 전송은 snapshot()으로 현재 보드를 읽어서 한다.
+ */
+export class GamePhysics {
+  private readonly engine = Engine.create({ gravity: { x: 0, y: 1, scale: 0.0015 } });
+  private readonly items = new Map<number, Item>();
+  private pendingMerges: [Item, Item][] = [];
+  private over = false;
+  /** 시뮬레이션 누적 시간(ms). 탭이 백그라운드라 프레임이 멈춰도 판정이 어긋나지 않게 실제 시각 대신 쓴다. */
+  private time = 0;
+
+  constructor(private readonly callbacks: PhysicsCallbacks) {
+    const half = WALL_THICKNESS / 2;
+    const wallOptions = { isStatic: true, friction: 0.3, label: 'wall' };
+    Composite.add(this.engine.world, [
+      Bodies.rectangle(
+        BOARD_WIDTH / 2,
+        BOARD_HEIGHT + half,
+        BOARD_WIDTH + WALL_THICKNESS * 2,
+        WALL_THICKNESS,
+        wallOptions,
+      ),
+      Bodies.rectangle(-half, BOARD_HEIGHT / 2, WALL_THICKNESS, BOARD_HEIGHT * 3, wallOptions),
+      Bodies.rectangle(
+        BOARD_WIDTH + half,
+        BOARD_HEIGHT / 2,
+        WALL_THICKNESS,
+        BOARD_HEIGHT * 3,
+        wallOptions,
+      ),
+    ]);
+
+    Events.on(this.engine, 'collisionStart', this.handleCollision);
+    Events.on(this.engine, 'collisionActive', this.handleCollision);
+  }
+
+  get isOver() {
+    return this.over;
+  }
+
+  /** 재료를 떨어뜨린다. */
+  drop(level: number, x: number) {
+    if (this.over) return;
+    const { radius } = getStage(level);
+    this.addItem(level, clampDropX(x, radius), DROP_Y);
+  }
+
+  /** 현재 보드 위 재료들 */
+  snapshot(): BoardItem[] {
+    return [...this.items.values()].map(({ body, level }) => [
+      level,
+      body.position.x,
+      body.position.y,
+      body.angle,
+    ]);
+  }
+
+  /** 시뮬레이션을 한 프레임 진행한다. */
+  step(deltaMs: number) {
+    if (this.over) return;
+    const delta = Math.min(deltaMs, 1000 / 30);
+    Engine.update(this.engine, delta);
+    this.time += delta;
+    this.resolveMerges();
+    this.checkOverflow();
+  }
+
+  destroy() {
+    Events.off(this.engine, 'collisionStart', this.handleCollision);
+    Events.off(this.engine, 'collisionActive', this.handleCollision);
+    Composite.clear(this.engine.world, false);
+    Engine.clear(this.engine);
+    this.items.clear();
+  }
+
+  private addItem(level: number, x: number, y: number) {
+    const { radius } = getStage(level);
+    const body = Bodies.circle(x, y, radius, {
+      label: 'item',
+      restitution: 0.15,
+      friction: 0.2,
+      density: 0.001,
+    });
+    this.items.set(body.id, { body, level, createdAt: this.time, overSince: null });
+    Composite.add(this.engine.world, body);
+  }
+
+  private removeItem(item: Item) {
+    this.items.delete(item.body.id);
+    Composite.remove(this.engine.world, item.body);
+  }
+
+  /** 충돌 이벤트 안에서는 월드를 바꾸지 않고, 합칠 쌍만 모아 둔다. */
+  private handleCollision = (event: Matter.IEventCollision<Matter.Engine>) => {
+    for (const { bodyA, bodyB } of event.pairs) {
+      const itemA = this.items.get(bodyA.id);
+      const itemB = this.items.get(bodyB.id);
+      if (itemA && itemB && itemA.level === itemB.level) this.pendingMerges.push([itemA, itemB]);
+    }
+  };
+
+  private resolveMerges() {
+    const merged = new Set<number>();
+    for (const [itemA, itemB] of this.pendingMerges) {
+      if (merged.has(itemA.body.id) || merged.has(itemB.body.id)) continue;
+      if (!this.items.has(itemA.body.id) || !this.items.has(itemB.body.id)) continue;
+      merged.add(itemA.body.id).add(itemB.body.id);
+
+      const result = merge(itemA.level);
+      const x = (itemA.body.position.x + itemB.body.position.x) / 2;
+      const y = (itemA.body.position.y + itemB.body.position.y) / 2;
+      this.removeItem(itemA);
+      this.removeItem(itemB);
+      if (result.nextLevel !== null) this.addItem(result.nextLevel, x, y);
+      this.callbacks.onMerge(result.score, result.nextLevel);
+    }
+    this.pendingMerges = [];
+  }
+
+  private checkOverflow() {
+    const now = this.time;
+    for (const item of this.items.values()) {
+      const top = item.body.position.y - getStage(item.level).radius;
+      const settled = now - item.createdAt > OVERFLOW_GRACE_MS;
+      if (!settled || top > DEAD_LINE_Y) {
+        item.overSince = null;
+        continue;
+      }
+      item.overSince ??= now;
+      if (now - item.overSince > OVERFLOW_GRACE_MS) {
+        this.over = true;
+        this.callbacks.onGameOver();
+        return;
+      }
+    }
+  }
+}

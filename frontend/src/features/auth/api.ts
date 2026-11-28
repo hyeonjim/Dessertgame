@@ -1,8 +1,17 @@
+import { queryOptions } from '@tanstack/react-query';
+
 import { apiFetch } from '@/shared/api/client';
 import type { User } from '@/shared/api/types';
 
 /** 카카오 로그인은 페이지 이동으로 시작한다. (서버가 카카오 인가 페이지로 리다이렉트) */
 export const KAKAO_LOGIN_URL = '/api/auth/kakao/login';
+
+/** 내 정보 조회. 실패하면(로그인 안 함) 다시 시도하지 않는다. 로그인하면 이 쿼리 값을 채워 로그인 상태로 만든다. */
+export const meQueryOptions = queryOptions({
+  queryKey: ['me'],
+  queryFn: () => getMe(),
+  retry: false,
+});
 
 export function loginAsGuest(nickname: string) {
   return apiFetch<User>('/auth/guest', { method: 'POST', body: JSON.stringify({ nickname }) });

@@ -3,8 +3,7 @@
  * 모든 메시지는 { type, payload } 형태의 JSON이다. 백엔드 battle_ws.py 와 맞춘다.
  */
 
-/** 보드 위 아이템 하나: [단계, x, y, 각도(rad)] */
-export type BoardItem = [level: number, x: number, y: number, angle: number];
+import type { BoardItem } from '@/features/game/engine/board';
 
 export type EndReason = 'overflow' | 'timeout' | 'disconnect';
 

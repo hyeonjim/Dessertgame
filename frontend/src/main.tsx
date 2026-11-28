@@ -4,7 +4,7 @@ import { RouterProvider } from 'react-router';
 
 import { Providers } from '@/app/providers';
 import { router } from '@/app/router';
-import '@/styles/index.css';
+import '@/styles/global.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root 요소를 찾을 수 없습니다.');

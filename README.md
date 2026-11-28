@@ -57,16 +57,16 @@ docker compose up
 
 # 2) 다른 터미널에서 프론트엔드 (http://localhost:5173)
 cd frontend
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
-화면 오른쪽 아래에 **서버 정상**이 보이면 프론트엔드 → API → DB 연결이 모두 된 것입니다.
+http://localhost:5173/api/health 가 `{"status":"ok","database":"ok"}` 를 돌려주면 프론트엔드 → API → DB 연결이 모두 된 것입니다.
 
 ### 테스트
 
 ```bash
-cd frontend && npm test                 # 프론트엔드
+cd frontend && pnpm test                # 프론트엔드
 docker compose run --rm api pytest      # 백엔드
 ```
 

@@ -1,5 +1,5 @@
 # 로컬 개발용: PostgreSQL + FastAPI(핫 리로드)
-# 프론트엔드는 별도 터미널에서 `cd frontend && npm run dev` 로 실행한다.
+# 프론트엔드는 별도 터미널에서 `cd frontend && pnpm dev` 로 실행한다.
 name: cakegame
 
 services:

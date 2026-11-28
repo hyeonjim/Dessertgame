@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { MAX_LEVEL, STAGES, getStage } from './stages';
 
 describe('stages', () => {
-  it('밀가루에서 2단케이크까지 11단계다', () => {
+  it('1단계부터 11단계까지 있다', () => {
     expect(STAGES).toHaveLength(11);
-    expect(STAGES[0].name).toBe('밀가루');
-    expect(getStage(MAX_LEVEL).name).toBe('2단케이크');
+    expect(STAGES[0].name).toBe('1');
+    expect(getStage(MAX_LEVEL).name).toBe('11');
   });
 
   it('단계 번호가 1부터 빠짐없이 이어진다', () => {

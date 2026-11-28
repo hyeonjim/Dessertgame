@@ -1,17 +1,20 @@
 import { create } from 'zustand';
 
-export type GameStatus = 'ready' | 'playing' | 'over';
+type GameStatus = 'ready' | 'playing' | 'over';
 
 interface GameState {
   status: GameStatus;
   score: number;
-  /** 다음에 떨어질 재료 단계 */
+  /** 지금 들고 있는(다음에 떨어뜨릴) 재료 단계 */
+  currentLevel: number;
+  /** 그다음에 나올 재료 단계 */
   nextLevel: number;
   /** 이번 판에서 만든 가장 높은 단계 */
   maxLevel: number;
-  start: (firstLevel: number) => void;
+  start: (currentLevel: number, nextLevel: number) => void;
   addScore: (points: number, createdLevel: number | null) => void;
-  setNextLevel: (level: number) => void;
+  /** 재료를 하나 떨어뜨린 뒤 순서를 한 칸 당긴다. */
+  advance: (newNextLevel: number) => void;
   end: () => void;
 }
 
@@ -19,14 +22,17 @@ interface GameState {
 export const useGameStore = create<GameState>()((set) => ({
   status: 'ready',
   score: 0,
+  currentLevel: 1,
   nextLevel: 1,
   maxLevel: 1,
-  start: (firstLevel) => set({ status: 'playing', score: 0, nextLevel: firstLevel, maxLevel: 1 }),
+  start: (currentLevel, nextLevel) =>
+    set({ status: 'playing', score: 0, currentLevel, nextLevel, maxLevel: 1 }),
   addScore: (points, createdLevel) =>
     set((state) => ({
       score: state.score + points,
       maxLevel: createdLevel ? Math.max(state.maxLevel, createdLevel) : state.maxLevel,
     })),
-  setNextLevel: (level) => set({ nextLevel: level }),
+  advance: (newNextLevel) =>
+    set((state) => ({ currentLevel: state.nextLevel, nextLevel: newNextLevel })),
   end: () => set({ status: 'over' }),
 }));

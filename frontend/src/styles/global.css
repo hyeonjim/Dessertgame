@@ -1,0 +1,348 @@
+/*
+ * 전역 스타일. 스타일은 Tailwind 유틸리티 클래스로 작성하고,
+ * 이 파일에는 디자인 토큰(@theme)과 전역 기본 스타일만 둔다.
+ * 재료 단계별 색처럼 데이터에서 오는 값은 engine/stages.ts에 있다.
+ */
+@import 'tailwindcss';
+
+/* ── 웹 폰트 ─────────────────────────────────── */
+/* Spoqa Han Sans Neo (SIL OFL 1.1, assets/fonts/OFL.txt). font-semibold(600)은 Bold로 표시된다. */
+@font-face {
+  font-family: 'Spoqa Han Sans Neo';
+  src: url('../assets/fonts/SpoqaHanSansNeo-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Spoqa Han Sans Neo';
+  src: url('../assets/fonts/SpoqaHanSansNeo-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Spoqa Han Sans Neo';
+  src: url('../assets/fonts/SpoqaHanSansNeo-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ── 디자인 토큰 ─────────────────────────────── */
+@theme {
+  /* 색: bg-cream, text-cocoa, border-dough … */
+  --color-cream: #fff8ef;
+  --color-dough: #f3dcb8;
+  --color-berry: #e0475b;
+  --color-cocoa: #4a2f27;
+  /* 카카오 로그인 버튼 (카카오 디자인 가이드 색) */
+  --color-kakao: #fee500;
+
+  /* 글꼴: font-sans. 폰트에 없는 드문 한글 글자는 뒤의 시스템 글꼴로 표시된다. */
+  --font-sans: 'Spoqa Han Sans Neo', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+
+  /* 글자 크기: Tailwind 기본값보다 6px씩 크게 (text-xs 12→18px … text-3xl 30→36px) */
+  --text-xs: 18px;
+  --text-sm: 20px;
+  --text-base: 22px;
+  --text-lg: 24px;
+  --text-xl: 26px;
+  --text-2xl: 30px;
+  --text-3xl: 36px;
+
+  /* 게임 보드 비율 (engine/board.ts의 BOARD_WIDTH / BOARD_HEIGHT와 맞춘다): aspect-board */
+  --aspect-board: 440 / 640;
+}
+
+/* ── 전역 기본 스타일 ────────────────────────── */
+@layer base {
+  body {
+    @apply bg-cream font-sans text-base text-cocoa antialiased;
+  }
+}
+
+/*
+ * ── 컴포넌트 클래스 ─────────────────────────────
+ * 컴포넌트의 className에는 아래 클래스 이름만 쓴다.
+ * 여러 곳(3곳 이상)에서 반복되는 스타일은 "공통"에 두고 재사용한다.
+ */
+@layer components {
+  /* ── 공통: 페이지 ── */
+  .page {
+    @apply mt-4 space-y-4;
+  }
+
+  .page-header {
+    @apply flex items-center justify-between;
+  }
+
+  .page-title {
+    @apply text-2xl font-bold;
+  }
+
+  .text-muted {
+    @apply text-cocoa/70;
+  }
+
+  .link {
+    @apply text-berry underline;
+  }
+
+  /* ── 공통: 카드 ── */
+  .card {
+    @apply rounded-2xl border border-dough bg-white p-4;
+  }
+
+  .card--center {
+    @apply text-center;
+  }
+
+  .card-label {
+    @apply text-sm text-cocoa/70;
+  }
+
+  /* ── 공통: 버튼·입력 ── */
+  .button {
+    @apply rounded-xl px-6 py-2 font-semibold disabled:opacity-50;
+  }
+
+  .button-block {
+    @apply block w-full py-3;
+  }
+
+  .button-primary {
+    @apply bg-cocoa text-cream;
+  }
+
+  .button-light {
+    @apply bg-cream text-cocoa;
+  }
+
+  .button-kakao {
+    @apply bg-kakao text-black/85;
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-dough bg-white px-4 py-3;
+  }
+
+  /* ── 공통: 재료 원 (다음 재료, 합체 순서) ── */
+  .next-dessert-image {
+    @apply mx-auto mt-3 size-28;
+  }
+
+  .next-dessert-name {
+    @apply mt-1 text-sm font-bold;
+  }
+
+  /* ── 레이아웃 (App) ── */
+  .app-shell {
+    @apply mx-auto flex min-h-dvh max-w-screen-2xl flex-col px-8;
+  }
+
+  .app-header {
+    @apply flex items-center justify-between py-5;
+  }
+
+  .app-logo {
+    @apply text-xl font-bold tracking-tight;
+  }
+
+  .app-main {
+    @apply flex-1;
+  }
+
+  /* ── 사용자 메뉴 (오른쪽 상단) ── */
+  .user-menu {
+    @apply flex items-center gap-3;
+  }
+
+  .user-avatar {
+    @apply flex size-11 items-center justify-center rounded-full bg-dough font-bold;
+  }
+
+  .user-nickname {
+    @apply font-semibold;
+  }
+
+  /* ── 모달 (<dialog>) ── */
+  .modal {
+    @apply m-auto w-full max-w-md rounded-2xl border border-dough bg-cream p-6 text-cocoa;
+
+    &::backdrop {
+      @apply bg-cocoa/50;
+    }
+  }
+
+  .modal-close {
+    @apply text-sm text-cocoa/70 underline;
+  }
+
+  .form-error {
+    @apply text-sm text-berry;
+  }
+
+  /* ── 로그인 모달 ── */
+  .login {
+    @apply space-y-6 text-center;
+  }
+
+  .login-form {
+    @apply space-y-3;
+  }
+
+  /* ── 로비 ── */
+  .lobby {
+    @apply mt-8 space-y-8;
+  }
+
+  .lobby-menu {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+
+  .lobby-menu-item {
+    @apply p-6 text-left transition hover:-translate-y-0.5 hover:shadow-md;
+  }
+
+  .lobby-ranking {
+    @apply space-y-3;
+  }
+
+  .lobby-menu-title {
+    @apply mb-1 text-lg font-bold;
+  }
+
+  /* ── 혼자 하기 (데스크톱 기준. 모바일 반응형은 나중에) ── */
+  .play-layout {
+    @apply mt-4 grid grid-cols-[1fr_auto_1fr] items-start gap-8;
+  }
+
+  .play-side {
+    @apply flex flex-col gap-6;
+
+    & .card {
+      @apply p-8;
+    }
+  }
+
+  /* 보드는 화면 높이를 꽉 채운다. 9rem = 상단 헤더 + 위아래 여백 */
+  .play-board {
+    @apply relative aspect-board h-[calc(100dvh-9rem)];
+  }
+
+  /* 게임 보드 캔버스 (내 보드, 상대 보드 공통) */
+  .board-canvas {
+    @apply block aspect-board w-full rounded-b-2xl border-2 border-t-0 border-cocoa/30 bg-white/60;
+  }
+
+  .game-canvas {
+    @apply cursor-pointer touch-none;
+  }
+
+  .game-over {
+    @apply absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-b-2xl bg-cocoa/60 text-cream;
+  }
+
+  .score-value {
+    @apply text-6xl font-bold tabular-nums;
+  }
+
+  .score-best-label {
+    @apply mt-2 text-xs text-cocoa/70;
+  }
+
+  .score-best {
+    @apply font-semibold tabular-nums;
+  }
+
+  .stage-chain {
+    @apply mt-3 flex flex-wrap justify-center gap-2;
+  }
+
+  .stage-chip {
+    @apply size-14 opacity-35 grayscale;
+  }
+
+  .stage-chip--reached {
+    @apply opacity-100 grayscale-0;
+  }
+
+  /* ── 1:1 대전 ── */
+  .battle-timer {
+    @apply text-cocoa/70 tabular-nums;
+  }
+
+  .battle-match {
+    @apply space-y-3;
+  }
+
+  .battle-board {
+    @apply relative;
+  }
+
+  .battle-boards {
+    @apply grid justify-center gap-4 sm:grid-cols-[minmax(0,360px)_minmax(0,220px)];
+  }
+
+  .board-slot {
+    @apply space-y-2;
+  }
+
+  .board-slot-header {
+    @apply flex justify-between text-sm;
+  }
+
+  .board-slot-name {
+    @apply font-semibold;
+  }
+
+  .board-slot-score {
+    @apply tabular-nums;
+  }
+
+  .board-placeholder {
+    @apply flex aspect-board items-center justify-center rounded-2xl border-2 border-dashed border-cocoa/30 text-sm text-cocoa/50;
+  }
+
+  /* ── 랭킹 ── */
+  .my-rank {
+    @apply font-semibold;
+  }
+
+  .ranking-table {
+    @apply w-full overflow-hidden rounded-2xl bg-white text-left text-sm;
+
+    & thead {
+      @apply bg-dough/60;
+    }
+
+    & th,
+    & td {
+      @apply px-4 py-2;
+    }
+
+    & tbody tr {
+      @apply border-t border-dough;
+    }
+
+    & .col-score {
+      @apply text-right tabular-nums;
+    }
+
+    & .ranking-empty {
+      @apply py-8 text-center text-cocoa/50;
+    }
+  }
+
+  .ranking-badge {
+    @apply ml-2 rounded-full bg-dough px-2 py-0.5 text-xs;
+  }
+
+  /* ── 404 ── */
+  .not-found {
+    @apply mt-16 space-y-4 text-center;
+  }
+}
