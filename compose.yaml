@@ -1,0 +1,45 @@
+# 로컬 개발용: PostgreSQL + FastAPI(핫 리로드)
+# 프론트엔드는 별도 터미널에서 `cd frontend && npm run dev` 로 실행한다.
+name: cakegame
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: cakegame
+      POSTGRES_PASSWORD: cakegame
+      POSTGRES_DB: cakegame
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cakegame -d cakegame"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+      target: dev
+    env_file:
+      - path: ./backend/.env
+        required: false
+    environment:
+      DATABASE_URL: postgresql+asyncpg://cakegame:cakegame@db:5432/cakegame
+      # Windows 폴더를 마운트하면 파일 변경 이벤트가 전달되지 않아 폴링으로 감지한다.
+      WATCHFILES_FORCE_POLLING: "true"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+
+volumes:
+  db-data:

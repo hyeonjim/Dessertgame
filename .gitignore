@@ -1,0 +1,34 @@
+# 개인 문서 (저장소에 올리지 않음)
+docs/PROJECT_PLAN.md
+
+# 환경변수 (비밀값)
+.env
+.env.*
+!.env.example
+release.env
+
+# Node / 프론트엔드
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+
+# Python / 백엔드
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 에디터 / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+*.log
+
+# Claude Code 개인 설정
+.claude/settings.local.json
