@@ -1,9 +1,11 @@
-# PR마다 프론트엔드·백엔드를 검사한다. deploy.yml 에서도 배포 전에 재사용한다.
+# PR과 main push 마다 프론트엔드·백엔드를 검사한다.
+# Render 는 이 검사가 통과한 main 커밋만 배포한다 (render.yaml 의 autoDeployTrigger).
 name: CI
 
 on:
   pull_request:
-  workflow_call:
+  push:
+    branches: [main]
 
 permissions:
   contents: read

@@ -21,13 +21,13 @@ CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload
 # ---------- 운영 ----------
 FROM base AS prod
 COPY pyproject.toml uv.lock ./
-RUN --mount=type=cache,target=/root/.cache/uv uv sync --locked --no-dev
+RUN uv sync --locked --no-dev
 COPY app ./app
 COPY migrations ./migrations
 COPY alembic.ini ./
 RUN useradd --system --uid 10001 app
 USER app
 EXPOSE 8000
-# Nginx 뒤에서 실행되므로 X-Forwarded-* 헤더를 신뢰한다 (compose 내부 네트워크에서만 접근 가능).
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", \
-     "--proxy-headers", "--forwarded-allow-ips=*"]
+# Render 가 정해 주는 PORT 로 실행한다. 무료 플랜에는 배포 전 명령이 없어 시작할 때 마이그레이션한다.
+# Render 프록시 뒤에서 실행되므로 X-Forwarded-* 헤더를 신뢰한다.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

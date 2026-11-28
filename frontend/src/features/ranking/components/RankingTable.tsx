@@ -53,7 +53,11 @@ export function RankingTable({ limit }: { limit: number }) {
             <tr key={entry.userId}>
               <td>
                 {RANK_MEDALS[entry.rank] ? (
-                  <img src={RANK_MEDALS[entry.rank]} alt={`${entry.rank}위`} className="rank-medal" />
+                  <img
+                    src={RANK_MEDALS[entry.rank]}
+                    alt={`${entry.rank}위`}
+                    className="rank-medal"
+                  />
                 ) : (
                   <span className="rank-number">{entry.rank}</span>
                 )}

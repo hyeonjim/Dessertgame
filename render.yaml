@@ -1,0 +1,21 @@
+# Render Blueprint: 백엔드(FastAPI) 서버 설정.
+# Render 대시보드 > New > Blueprint 에서 이 저장소를 고르면 아래 설정대로 서비스가 만들어진다.
+services:
+  - type: web
+    name: dessertgame-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    # GitHub Actions(CI)가 통과한 커밋만 배포한다
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false # 대시보드에서 직접 입력 (Supabase Session pooler 주소)
+      - key: JWT_SECRET
+        generateValue: true
