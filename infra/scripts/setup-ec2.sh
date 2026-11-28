@@ -11,7 +11,7 @@ set -euo pipefail
 
 DOMAIN="${1:?사용법: setup-ec2.sh <도메인> <이메일>}"
 EMAIL="${2:?사용법: setup-ec2.sh <도메인> <이메일>}"
-APP_DIR=/opt/cakegame
+APP_DIR=/opt/dessertgame
 
 echo "==> 1/5 스왑 2GB (메모리 1GB 인스턴스 보완)"
 if ! swapon --show | grep -q /swapfile; then

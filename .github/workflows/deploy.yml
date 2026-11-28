@@ -60,7 +60,7 @@ jobs:
           context: ${{ matrix.context }}
           target: ${{ matrix.target }}
           push: true
-          tags: ${{ steps.ecr.outputs.registry }}/cakegame-${{ matrix.service }}:${{ github.sha }}
+          tags: ${{ steps.ecr.outputs.registry }}/dessertgame-${{ matrix.service }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
@@ -80,7 +80,7 @@ jobs:
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
           source: compose.prod.yaml,infra/scripts/deploy.sh
-          target: /opt/cakegame
+          target: /opt/dessertgame
           strip_components: 0
           overwrite: true
 
@@ -90,4 +90,4 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USER }}
           key: ${{ secrets.EC2_SSH_KEY }}
-          script: bash /opt/cakegame/infra/scripts/deploy.sh ${{ github.sha }}
+          script: bash /opt/dessertgame/infra/scripts/deploy.sh ${{ github.sha }}

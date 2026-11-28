@@ -1,4 +1,4 @@
-# Cakegame API
+# Dessertgame API
 
 FastAPI 기반 백엔드입니다. REST API(`/api/*`)와 실시간 대전 WebSocket(`/ws/*`)을 제공합니다.
 

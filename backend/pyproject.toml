@@ -1,7 +1,7 @@
 [project]
-name = "cakegame-api"
+name = "dessertgame-api"
 version = "0.1.0"
-description = "Cakegame 백엔드: REST API + 실시간 대전 WebSocket"
+description = "Dessertgame 백엔드: REST API + 실시간 대전 WebSocket"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [

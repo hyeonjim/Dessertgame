@@ -8,7 +8,7 @@
 set -euo pipefail
 
 NEW_TAG="${1:?사용법: deploy.sh <이미지 태그>}"
-APP_DIR=/opt/cakegame
+APP_DIR=/opt/dessertgame
 cd "$APP_DIR"
 
 [[ -f .env ]] || { echo ".env 가 없습니다. infra/production.env.example 을 참고해 만드세요." >&2; exit 1; }

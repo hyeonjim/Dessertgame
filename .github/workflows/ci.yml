@@ -50,18 +50,18 @@ jobs:
       postgres:
         image: postgres:17-alpine
         env:
-          POSTGRES_USER: cakegame
-          POSTGRES_PASSWORD: cakegame
-          POSTGRES_DB: cakegame
+          POSTGRES_USER: dessertgame
+          POSTGRES_PASSWORD: dessertgame
+          POSTGRES_DB: dessertgame
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U cakegame -d cakegame"
+          --health-cmd "pg_isready -U dessertgame -d dessertgame"
           --health-interval 3s
           --health-timeout 3s
           --health-retries 20
     env:
-      DATABASE_URL: postgresql+asyncpg://cakegame:cakegame@localhost:5432/cakegame
+      DATABASE_URL: postgresql+asyncpg://dessertgame:dessertgame@localhost:5432/dessertgame
     steps:
       - uses: actions/checkout@v7
 

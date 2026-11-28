@@ -20,7 +20,7 @@ def create_app() -> FastAPI:
     docs_enabled = not settings.is_production
 
     app = FastAPI(
-        title="Cakegame API",
+        title="Dessertgame API",
         version="0.1.0",
         lifespan=lifespan,
         docs_url="/api/docs" if docs_enabled else None,

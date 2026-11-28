@@ -74,7 +74,7 @@ wheels = [
 ]
 
 [[package]]
-name = "cakegame-api"
+name = "dessertgame-api"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

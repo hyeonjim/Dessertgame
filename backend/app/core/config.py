@@ -15,7 +15,7 @@ class Settings(BaseSettings):
 
     app_env: Literal["local", "production"] = "local"
 
-    database_url: str = "postgresql+asyncpg://cakegame:cakegame@localhost:5432/cakegame"
+    database_url: str = "postgresql+asyncpg://dessertgame:dessertgame@localhost:5432/dessertgame"
 
     jwt_secret: str = LOCAL_JWT_SECRET
     jwt_algorithm: str = "HS256"
