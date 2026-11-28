@@ -32,7 +32,8 @@ export function render(context: CanvasRenderingContext2D, state: RenderState) {
   if (state.held) {
     // 떨어질 위치 안내선
     context.save();
-    context.strokeStyle = 'rgba(74, 47, 39, 0.25)';
+    context.strokeStyle = '#e8e6e6';
+    context.lineWidth = 2;
     context.beginPath();
     context.moveTo(state.held.x, DROP_Y);
     context.lineTo(state.held.x, BOARD_HEIGHT);

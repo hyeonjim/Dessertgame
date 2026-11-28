@@ -14,11 +14,13 @@ interface GameCanvasProps {
   snapshotRef?: RefObject<(() => BoardItem[]) | null>;
 }
 
-/** 게임 보드. 마우스를 움직여 위치를 고르고, 클릭하면 재료가 떨어진다. */
+/** 게임 보드. 마우스를 움직여 위치를 고르고 클릭하면, 터치는 끌어서 고르고 손을 떼면 재료가 떨어진다. */
 export function GameCanvas({ seed, snapshotRef }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dropXRef = useRef(BOARD_WIDTH / 2);
   const dropRef = useRef<() => void>(() => {});
+  /** 마지막으로 누른 입력 종류. 마우스는 클릭으로, 터치·펜은 손을 뗄 때 떨어뜨린다. */
+  const pointerTypeRef = useRef('mouse');
 
   useEffect(() => {
     const context = canvasRef.current?.getContext('2d');
@@ -75,8 +77,18 @@ export function GameCanvas({ seed, snapshotRef }: GameCanvasProps) {
     <canvas
       ref={canvasRef}
       onPointerMove={updateDropX}
-      onPointerDown={updateDropX}
-      onClick={() => dropRef.current()}
+      onPointerDown={(event) => {
+        pointerTypeRef.current = event.pointerType;
+        updateDropX(event);
+      }}
+      onPointerUp={(event) => {
+        if (event.pointerType === 'mouse') return;
+        updateDropX(event);
+        dropRef.current();
+      }}
+      onClick={() => {
+        if (pointerTypeRef.current === 'mouse') dropRef.current();
+      }}
       className="board-canvas game-canvas"
     />
   );
