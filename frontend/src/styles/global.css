@@ -320,7 +320,7 @@
 
     /* 카드: 반투명 흰 면 + 보라 선 + 오른쪽 아래 납작한 그림자 */
     & .card {
-      @apply rounded-[2rem] border-2 border-lilac bg-white/75 p-8 shadow-[8px_8px_0_var(--color-lavender)] backdrop-blur-sm;
+      @apply rounded-[2rem] border-2 border-lilac bg-white/75 p-6 shadow-[8px_8px_0_var(--color-lavender)] backdrop-blur-sm;
     }
 
     /* 카드 제목: 살짝 기울어진 리본 라벨 */
@@ -346,8 +346,9 @@
     }
   }
 
+  /* 양쪽 열은 보드 높이(화면 높이 기준)에 맞춰 페이지에 스크롤이 생기지 않게 한다 */
   .play-side {
-    @apply hidden flex-col gap-7 lg:flex;
+    @apply hidden flex-col gap-5 lg:flex lg:h-[calc(100dvh-9rem)];
   }
 
   /* ── 모바일 상단 HUD: 점수 · 다음 재료 비눗방울 ── */
@@ -462,12 +463,17 @@
   }
 
   /* 전체 순위 상위 몇 명 (혼자 하기 화면) */
+  /* 남는 높이를 채우고, 넘치는 줄은 잘라 낸다 */
+  .top-ranking-card {
+    @apply min-h-0 flex-1 overflow-hidden;
+  }
+
   .top-ranking {
-    @apply mt-7 space-y-4 text-left text-base;
+    @apply mt-10 space-y-6 text-left text-base;
   }
 
   .top-ranking-row {
-    @apply flex min-h-10 items-center gap-3;
+    @apply flex min-h-10 items-center gap-5;
   }
 
   /* 순위 칸: 로비와 같은 별 메달(1~3등)·숫자. 카드 폭에 맞게 메달은 40px로 고정 */
@@ -497,7 +503,7 @@
 
   /* 다음 재료: 둥실 떠 있는 재료 */
   .next-dessert-stage {
-    @apply mx-auto my-10 w-fit;
+    @apply mx-auto my-6 w-fit;
 
     & .next-dessert-image {
       @apply mt-0 size-36 animate-[dessert-float_2.4s_ease-in-out_infinite];
@@ -508,8 +514,19 @@
    * 1단계를 12시에 두고 시계 방향으로 11단계까지 돈다.
    * 크기는 컨테이너 너비 기준(cqw)이라 카드 폭이 달라져도 원이 유지된다.
    */
+  .stage-chain-card {
+    @apply flex min-h-0 flex-1 flex-col;
+  }
+
+  /* 카드에 남은 공간. 원은 이 공간의 너비·높이 중 작은 쪽에 맞춰 가운데에 놓인다. */
+  .stage-clock-area {
+    @apply flex min-h-0 flex-1 items-center justify-center;
+    container-type: size;
+  }
+
   .stage-clock {
-    @apply relative mx-auto my-21 aspect-square w-full max-w-[24rem];
+    @apply relative aspect-square max-w-[24rem];
+    width: min(100cqw, 100cqh);
     container-type: inline-size;
   }
 

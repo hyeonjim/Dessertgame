@@ -27,7 +27,7 @@ export function TopRankingCard() {
         : null;
 
   return (
-    <div className="card card--center">
+    <div className="card card--center top-ranking-card">
       <p className="card-label">랭킹</p>
       {message ? (
         <p className="top-ranking-empty">{message}</p>
