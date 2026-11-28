@@ -23,6 +23,7 @@ export function StageChain() {
               style={{ '--angle': `${STEP_ANGLE * index}deg` } as CSSProperties}
             >
               <img src={stage.image} alt={stage.name} title={stage.name} />
+              <span className="stage-clock-score">{stage.score}</span>
             </li>
           ))}
         </ol>

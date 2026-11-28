@@ -7,7 +7,7 @@ import { NextDessert } from '@/features/game/components/NextDessert';
 import { ScoreBoard } from '@/features/game/components/ScoreBoard';
 import { StageChain } from '@/features/game/components/StageChain';
 import { useGameStore } from '@/features/game/store';
-import { MyRankingCard } from '@/features/ranking/components/MyRankingCard';
+import { TopRankingCard } from '@/features/ranking/components/TopRankingCard';
 
 function randomSeed() {
   return Math.floor(Math.random() * 2 ** 32);
@@ -42,7 +42,7 @@ export function PlayPage() {
       <div className="play-background" aria-hidden />
       <aside className="play-side play-side--left">
         <ScoreBoard />
-        <MyRankingCard />
+        <TopRankingCard />
       </aside>
 
       <div className="play-board">

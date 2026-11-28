@@ -71,6 +71,21 @@
   body {
     @apply bg-cream font-sans text-base text-cocoa antialiased;
   }
+
+  /* 마우스 커서 (assets/cursors). 숫자는 클릭 지점(px), 뒤는 이미지가 안 뜰 때 대신 쓰는 기본 커서 */
+  html {
+    cursor: url('../assets/cursors/arrow.png') 9 5, default;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: url('../assets/cursors/hand.png') 10 8, pointer;
+  }
+
+  input,
+  textarea {
+    cursor: url('../assets/cursors/text.png') 16 16, text;
+  }
 }
 
 /*
@@ -143,10 +158,6 @@
     @apply mx-auto mt-3 size-28;
   }
 
-  .next-dessert-name {
-    @apply mt-1 text-sm font-bold;
-  }
-
   /* ── 레이아웃 (App) ── */
   .app-shell {
     @apply mx-auto flex min-h-dvh max-w-screen-2xl flex-col px-8;
@@ -192,7 +203,7 @@
 
   /* 로그아웃: 분홍 꼬끄 알약 버튼 */
   .user-logout {
-    @apply cursor-pointer rounded-full bg-[#f6c3d8] px-3.5 py-1 text-xs font-bold text-[#8a2f52] transition hover:bg-[#f2b0ca] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
+    @apply rounded-full bg-[#f6c3d8] px-3.5 py-1 text-xs font-bold text-[#8a2f52] transition hover:bg-[#f2b0ca] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
   }
 
   /* ── 모달 (<dialog>) ── */
@@ -238,7 +249,7 @@
 
   /* 구름 모양 이미지 버튼 (assets/buttons). 누르면 살짝 눌리고, 올리면 떠오른다. */
   .lobby-menu-item {
-    @apply cursor-pointer rounded-full transition hover:-translate-y-1 hover:drop-shadow-lg focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-sky-400 active:translate-y-0 active:scale-95;
+    @apply rounded-full transition hover:-translate-y-1 hover:drop-shadow-lg focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-sky-400 active:translate-y-0 active:scale-95;
   }
 
   .lobby-menu-image {
@@ -349,7 +360,7 @@
   }
 
   .game-canvas {
-    @apply cursor-pointer touch-none;
+    @apply touch-none;
   }
 
   .game-over {
@@ -382,17 +393,38 @@
     @apply mt-4 text-3xl text-orchid;
   }
 
+  /* 전체 순위 상위 몇 명 (혼자 하기 화면) */
+  .top-ranking {
+    @apply mt-7 space-y-2 text-left text-base;
+  }
+
+  .top-ranking-row {
+    @apply flex items-center gap-2;
+  }
+
+  .top-ranking-rank {
+    @apply w-6 shrink-0 text-center font-bold text-orchid;
+  }
+
+  .top-ranking-name {
+    @apply min-w-0 flex-1 truncate text-plum;
+  }
+
+  .top-ranking-score {
+    @apply shrink-0 font-bold text-plum tabular-nums;
+  }
+
+  .top-ranking-empty {
+    @apply mt-4 text-sm text-plum/60;
+  }
+
   /* 다음 재료: 둥실 떠 있는 재료 */
   .next-dessert-stage {
-    @apply mx-auto mt-6 w-fit;
+    @apply mx-auto my-10 w-fit;
 
     & .next-dessert-image {
       @apply mt-0 size-36 animate-[dessert-float_2.4s_ease-in-out_infinite];
     }
-  }
-
-  .play-layout .next-dessert-name {
-    @apply mt-2 text-3xl text-orchid;
   }
 
   /* ── 합체 순서: 시계 모양 원형 배치 ──
@@ -400,13 +432,13 @@
    * 크기는 컨테이너 너비 기준(cqw)이라 카드 폭이 달라져도 원이 유지된다.
    */
   .stage-clock {
-    @apply relative mx-auto mt-5 aspect-square w-full max-w-[24rem];
+    @apply relative mx-auto my-21 aspect-square w-full max-w-[24rem];
     container-type: inline-size;
   }
 
   /* 재료가 놓이는 궤도를 따라 도는 시계 방향 화살표 (재료 그림 아래에 깔린다) */
   .stage-clock-arrow {
-    @apply absolute inset-0 size-full text-orchid drop-shadow-[3px_3px_0_var(--color-lavender)];
+    @apply absolute inset-0 size-full text-lilac/70 drop-shadow-[3px_3px_0_var(--color-lavender)];
   }
 
   .stage-clock-item {
@@ -419,6 +451,11 @@
     & img {
       @apply size-full object-contain opacity-35 grayscale;
     }
+  }
+
+  /* 재료 오른쪽 아래에 붙는 합체 점수 */
+  .stage-clock-score {
+    @apply absolute right-0 bottom-0 rounded-full border border-lilac bg-white px-1 text-[14px] leading-tight whitespace-nowrap text-plum;
   }
 
   /* 이번 판에서 만든 단계: 원래 색 */
