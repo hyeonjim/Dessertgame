@@ -73,8 +73,20 @@ export function UserMenu() {
             strokeWidth="1.2"
           />
           {/* 윗면 광택과 왼쪽 위 반짝임 */}
-          <path d="M10 15c0-3.3 2.2-5 5-5h18c2.4 0 4 1 4.6 2.6C31 11.5 18 12 10 15Z" fill="#fff" opacity="0.35" />
-          <ellipse cx="7.5" cy="7.5" rx="2.6" ry="1.7" transform="rotate(-40 7.5 7.5)" fill="#fff" opacity="0.9" />
+          <path
+            d="M10 15c0-3.3 2.2-5 5-5h18c2.4 0 4 1 4.6 2.6C31 11.5 18 12 10 15Z"
+            fill="#fff"
+            opacity="0.35"
+          />
+          <ellipse
+            cx="7.5"
+            cy="7.5"
+            rx="2.6"
+            ry="1.7"
+            transform="rotate(-40 7.5 7.5)"
+            fill="#fff"
+            opacity="0.9"
+          />
           <g className="user-logout-arrow">
             <path
               d="M13.5 20.5h10.5v-6l11 9.5-11 9.5v-6H13.5Z"

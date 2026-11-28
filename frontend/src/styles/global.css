@@ -74,17 +74,23 @@
 
   /* 마우스 커서 (assets/cursors). 숫자는 클릭 지점(px), 뒤는 이미지가 안 뜰 때 대신 쓰는 기본 커서 */
   html {
-    cursor: url('../assets/cursors/arrow.png') 9 5, default;
+    cursor:
+      url('../assets/cursors/arrow.png') 9 5,
+      default;
   }
 
   button:not(:disabled),
   a[href] {
-    cursor: url('../assets/cursors/hand.png') 10 8, pointer;
+    cursor:
+      url('../assets/cursors/hand.png') 10 8,
+      pointer;
   }
 
   input,
   textarea {
-    cursor: url('../assets/cursors/text.png') 16 16, text;
+    cursor:
+      url('../assets/cursors/text.png') 16 16,
+      text;
   }
 }
 

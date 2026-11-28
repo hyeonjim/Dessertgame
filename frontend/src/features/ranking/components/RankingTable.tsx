@@ -52,7 +52,9 @@ export function RankingTable({ limit }: { limit: number }) {
           rankings?.map((entry) => (
             <tr
               key={entry.userId}
-              className={entry.rank <= 3 ? `ranking-row ranking-row--top${entry.rank}` : 'ranking-row'}
+              className={
+                entry.rank <= 3 ? `ranking-row ranking-row--top${entry.rank}` : 'ranking-row'
+              }
             >
               <td className="col-rank">
                 <RankBadge rank={entry.rank} />
