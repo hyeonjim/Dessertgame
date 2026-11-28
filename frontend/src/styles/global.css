@@ -41,6 +41,15 @@
   /* 카카오 로그인 버튼 (카카오 디자인 가이드 색) */
   --color-kakao: #fee500;
 
+  /* 플레이 화면 파스텔 팔레트 (라벤더 하늘 + 보라 선 일러스트 느낌) */
+  --color-lilac: #c9a3e6; /* 테두리 선 */
+  --color-lavender: #eadcf8; /* 납작한 그림자, 옅은 면 */
+  --color-plum: #6b3f8f; /* 본문 글자 */
+  --color-orchid: #c264cf; /* 강조 글자, 화살표 */
+  --color-blush: #ffd9ec; /* 분홍 면 */
+  --color-mint: #bff3ea; /* 민트 포인트 */
+  --color-butter: #fff0b3; /* 노란 포인트 */
+
   /* 글꼴: font-sans. 폰트에 없는 드문 한글 글자는 뒤의 시스템 글꼴로 표시된다. */
   --font-sans: 'Spoqa Han Sans Neo', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 
@@ -148,24 +157,37 @@
   }
 
   .app-logo {
-    @apply text-xl font-bold tracking-tight;
+    @apply block transition hover:-translate-y-0.5;
+  }
+
+  /* 알파벳 이미지를 조합한 로고 (assets/logo/dessertgame.webp, 원본 높이 182px) */
+  .app-logo-image {
+    @apply h-14 w-auto select-none;
   }
 
   .app-main {
     @apply flex-1;
   }
 
-  /* ── 사용자 메뉴 (오른쪽 상단) ── */
+  /* ── 사용자 메뉴 (오른쪽 상단) ──
+   * 마카롱 모양: 크림색 알약에 분홍 테두리, 민트 아바타, 분홍 로그아웃.
+   */
   .user-menu {
-    @apply flex items-center gap-3;
+    @apply flex items-center gap-2.5 rounded-full border-2 border-[#e9a9c0] bg-[#fffaf3] p-1.5;
   }
 
+  /* 닉네임 첫 글자. 민트 마카롱 색 */
   .user-avatar {
-    @apply flex size-11 items-center justify-center rounded-full bg-dough font-bold;
+    @apply flex size-10 items-center justify-center rounded-full border-2 border-[#8ccfc3] bg-[#c9e9e3] font-bold text-[#2f7f72];
   }
 
   .user-nickname {
-    @apply font-semibold;
+    @apply font-bold text-cocoa;
+  }
+
+  /* 로그아웃: 분홍 꼬끄 알약 버튼 */
+  .user-logout {
+    @apply cursor-pointer rounded-full bg-[#f6c3d8] px-3.5 py-1 text-xs font-bold text-[#8a2f52] transition hover:bg-[#f2b0ca] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
   }
 
   /* ── 모달 (<dialog>) ── */
@@ -199,18 +221,23 @@
     @apply mt-8 space-y-8;
   }
 
-  /* 화면 전체를 덮는 하늘 배경. 글자가 잘 읽히도록 반투명하게 깐다. */
+  /* 화면 전체를 덮는 파스텔 디저트 마을 배경. 글자가 잘 읽히도록 살짝 반투명하게 깐다. */
   .lobby-background {
     @apply pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh bg-cover bg-center opacity-30;
-    background-image: url('../assets/backgrounds/lobby.webp');
+    background-image: url('../assets/backgrounds/lobby.svg');
   }
 
   .lobby-menu {
-    @apply grid gap-4 sm:grid-cols-2;
+    @apply flex flex-wrap items-center justify-center gap-x-28 gap-y-6 pt-16;
   }
 
+  /* 구름 모양 이미지 버튼 (assets/buttons). 누르면 살짝 눌리고, 올리면 떠오른다. */
   .lobby-menu-item {
-    @apply p-6 text-left transition hover:-translate-y-0.5 hover:shadow-md;
+    @apply cursor-pointer rounded-full transition hover:-translate-y-1 hover:drop-shadow-lg focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-sky-400 active:translate-y-0 active:scale-95;
+  }
+
+  .lobby-menu-image {
+    @apply h-32 w-auto select-none;
   }
 
   .lobby-ranking {
@@ -221,22 +248,94 @@
     @apply mb-1 text-lg font-bold;
   }
 
-  /* ── 혼자 하기 (데스크톱 기준. 모바일 반응형은 나중에) ── */
+  /* ── 혼자 하기 (데스크톱 기준. 모바일 반응형은 나중에) ──
+   * 콘셉트: 라벤더·복숭아빛 하늘 위의 아기자기한 일러스트.
+   * 얇은 보라 선 + 흰 면 + 납작한 라벤더 그림자, 리본 라벨, 테두리 두른 큰 숫자.
+   */
   .play-layout {
-    @apply mt-4 grid grid-cols-[1fr_auto_1fr] items-start gap-8;
-  }
+    @apply mt-4 grid grid-cols-[1fr_auto_1fr] items-start gap-8 font-bold text-plum;
 
-  .play-side {
-    @apply flex flex-col gap-6;
+    /* 얇은 글씨 없이 전부 굵게 */
+    & .font-semibold,
+    & .score-best,
+    & .my-rank,
+    & .button {
+      @apply font-bold;
+    }
 
+    /* 카드: 반투명 흰 면 + 보라 선 + 오른쪽 아래 납작한 그림자 */
     & .card {
-      @apply p-8;
+      @apply rounded-[2rem] border-2 border-lilac bg-white/75 p-8 shadow-[8px_8px_0_var(--color-lavender)] backdrop-blur-sm;
+    }
+
+    /* 카드 제목: 살짝 기울어진 리본 라벨 */
+    & .card:has(.stage-clock) {
+      @apply px-4;
+    }
+
+    & .card-label {
+      @apply inline-block -rotate-3 rounded-lg border-2 border-lilac bg-white px-5 py-1 text-2xl tracking-[0.25em] text-orchid shadow-[3px_3px_0_var(--color-lavender)];
     }
   }
 
-  /* 보드는 화면 높이를 꽉 채운다. 9rem = 상단 헤더 + 위아래 여백 */
+  /* 라벤더 → 분홍 → 복숭아 하늘 위에 구름 그림을 반투명(0.5)하게 깐다 */
+  .play-background {
+    @apply pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh;
+    background: linear-gradient(180deg, #e6d4fb 0%, #f5daf0 55%, #fde8da 100%);
+
+    &::after {
+      @apply absolute inset-0 bg-cover bg-center opacity-50;
+      content: '';
+      background-image: url('../assets/backgrounds/play.webp');
+    }
+  }
+
+  .play-side {
+    @apply flex flex-col gap-7;
+  }
+
+  /*
+   * 보드는 화면 높이를 꽉 채운다. 9rem = 상단 헤더 + 위아래 여백
+   * 통(테두리 상자)은 게임오버 선 높이부터 그린다. 그 위는 재료를 들고 있는 빈 공간.
+   * --board-frame-top = DEAD_LINE_Y / BOARD_HEIGHT (engine/board.ts의 110 / 640)
+   * --board-frame-border = 통 테두리 두께. 캔버스 바깥으로 내보내서 재료를 가리지 않는다.
+   */
   .play-board {
     @apply relative aspect-board h-[calc(100dvh-9rem)];
+    --board-frame-top: calc(110 / 640 * 100%);
+    --board-frame-border: 6px;
+
+    &::before {
+      @apply pointer-events-none absolute rounded-b-[2rem] border-lilac bg-white/60 shadow-[10px_10px_0_var(--color-lavender)];
+      content: '';
+      top: var(--board-frame-top);
+      right: calc(var(--board-frame-border) * -1);
+      bottom: calc(var(--board-frame-border) * -1);
+      left: calc(var(--board-frame-border) * -1);
+      border-width: 0 var(--board-frame-border) var(--board-frame-border);
+    }
+
+    /* 캔버스는 투명하게 통 위에 겹친다 (relative라야 통보다 위에 그려진다) */
+    & .board-canvas {
+      @apply relative rounded-none border-0 bg-transparent;
+    }
+
+    & .game-over {
+      @apply rounded-b-[2rem] bg-plum/55 text-3xl backdrop-blur-sm;
+      top: var(--board-frame-top);
+      right: calc(var(--board-frame-border) * -1);
+      bottom: calc(var(--board-frame-border) * -1);
+      left: calc(var(--board-frame-border) * -1);
+
+      & .page-title {
+        @apply text-6xl tracking-wider text-white;
+        text-shadow: 4px 4px 0 var(--color-orchid);
+      }
+
+      & .button {
+        @apply rounded-full border-2 border-lilac bg-white px-10 py-3 text-2xl text-orchid shadow-[5px_5px_0_var(--color-lavender)] transition hover:-translate-y-0.5 active:translate-y-0 active:scale-95;
+      }
+    }
   }
 
   /* 게임 보드 캔버스 (내 보드, 상대 보드 공통) */
@@ -252,28 +351,76 @@
     @apply absolute inset-0 flex flex-col items-center justify-center gap-4 rounded-b-2xl bg-cocoa/60 text-cream;
   }
 
+  /* 점수: 흰 테두리 + 라벤더 그림자를 겹친 큰 숫자 (그림 속 SHOPPING 글자 느낌) */
   .score-value {
-    @apply text-6xl font-bold tabular-nums;
+    @apply mt-4 text-7xl tracking-wide text-orchid tabular-nums;
+    text-shadow:
+      3px 3px 0 #fff,
+      7px 7px 0 var(--color-lavender);
   }
 
+  /* 최고 점수: 별 달린 민트 알약 */
   .score-best-label {
-    @apply mt-2 text-xs text-cocoa/70;
+    @apply mt-5 inline-flex items-center gap-1.5 rounded-full border-2 border-lilac bg-butter px-4 py-1 text-xl text-plum;
+
+    &::before {
+      content: '★';
+      @apply text-orchid;
+    }
   }
 
   .score-best {
-    @apply font-semibold tabular-nums;
+    @apply mt-2 text-4xl tabular-nums;
   }
 
-  .stage-chain {
-    @apply mt-3 flex flex-wrap justify-center gap-2;
+  .my-rank {
+    @apply mt-4 text-3xl text-orchid;
   }
 
-  .stage-chip {
-    @apply size-14 opacity-35 grayscale;
+  /* 다음 재료: 둥실 떠 있는 재료 */
+  .next-dessert-stage {
+    @apply mx-auto mt-6 w-fit;
+
+    & .next-dessert-image {
+      @apply mt-0 size-36 animate-[dessert-float_2.4s_ease-in-out_infinite];
+    }
   }
 
-  .stage-chip--reached {
-    @apply opacity-100 grayscale-0;
+  .play-layout .next-dessert-name {
+    @apply mt-2 text-3xl text-orchid;
+  }
+
+  /* ── 합체 순서: 시계 모양 원형 배치 ──
+   * 1단계를 12시에 두고 시계 방향으로 11단계까지 돈다.
+   * 크기는 컨테이너 너비 기준(cqw)이라 카드 폭이 달라져도 원이 유지된다.
+   */
+  .stage-clock {
+    @apply relative mx-auto mt-5 aspect-square w-full max-w-[24rem];
+    container-type: inline-size;
+  }
+
+  /* 재료가 놓이는 궤도를 따라 도는 시계 방향 화살표 (재료 그림 아래에 깔린다) */
+  .stage-clock-arrow {
+    @apply absolute inset-0 size-full text-orchid drop-shadow-[3px_3px_0_var(--color-lavender)];
+  }
+
+  .stage-clock-item {
+    @apply absolute top-1/2 left-1/2 transition;
+    width: 19cqw;
+    height: 19cqw;
+    transform: translate(-50%, -50%) rotate(var(--angle)) translateY(-39cqw)
+      rotate(calc(var(--angle) * -1));
+
+    & img {
+      @apply size-full object-contain opacity-35 grayscale;
+    }
+  }
+
+  /* 이번 판에서 만든 단계: 원래 색 */
+  .stage-clock-item--reached {
+    & img {
+      @apply opacity-100 grayscale-0;
+    }
   }
 
   /* ── 1:1 대전 ── */
@@ -319,7 +466,7 @@
   }
 
   .ranking-table {
-    @apply w-full overflow-hidden rounded-2xl bg-white text-left text-sm;
+    @apply w-full overflow-hidden rounded-2xl bg-white text-left text-base;
 
     & thead {
       @apply bg-dough/60;
@@ -343,6 +490,24 @@
     }
   }
 
+  /* 랭킹 제목 옆 트로피 */
+  .ranking-title {
+    @apply flex items-center gap-2 text-3xl font-bold;
+  }
+
+  .ranking-trophy {
+    @apply size-14 object-contain;
+  }
+
+  /* 1~3등 별 메달과 4등부터의 순위 숫자 (같은 칸 너비로 맞춘다) */
+  .rank-medal {
+    @apply size-9 object-contain;
+  }
+
+  .rank-number {
+    @apply inline-block w-9 text-center font-semibold tabular-nums;
+  }
+
   .ranking-badge {
     @apply ml-2 rounded-full bg-dough px-2 py-0.5 text-xs;
   }
@@ -350,5 +515,22 @@
   /* ── 404 ── */
   .not-found {
     @apply mt-16 space-y-4 text-center;
+  }
+}
+
+/* 다음 재료가 둥실둥실 떠 있는 움직임 */
+@keyframes dessert-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next-dessert-stage .next-dessert-image {
+    animation: none;
   }
 }

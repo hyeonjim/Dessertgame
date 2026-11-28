@@ -8,7 +8,9 @@ export function NextDessert() {
   return (
     <div className="card card--center">
       <p className="card-label">다음</p>
-      <img src={stage.image} alt="" className="next-dessert-image" />
+      <div className="next-dessert-stage">
+        <img src={stage.image} alt="" className="next-dessert-image" />
+      </div>
       <p className="next-dessert-name">{stage.name}</p>
     </div>
   );

@@ -2,13 +2,16 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import multiplayButtonImage from '@/assets/buttons/multiplay.webp';
+import startButtonImage from '@/assets/buttons/start.webp';
+import trophyImage from '@/assets/ranking/trophy.webp';
 import { meQueryOptions } from '@/features/auth/api';
 import { LoginModal } from '@/features/auth/components/LoginModal';
 import { RankingTable } from '@/features/ranking/components/RankingTable';
 
 const MENUS = [
-  { path: '/play', title: '혼자 하기' },
-  { path: '/battle', title: '1:1 대전'},
+  { path: '/play', title: '혼자 하기', image: startButtonImage },
+  { path: '/battle', title: '1:1 대전', image: multiplayButtonImage },
 ] as const;
 
 /** 로비에 보여 줄 랭킹 인원 */
@@ -32,16 +35,19 @@ export function LobbyPage() {
             key={menu.path}
             type="button"
             onClick={() => openMenu(menu.path)}
-            className="card lobby-menu-item"
+            className="lobby-menu-item"
           >
-            <h2 className="lobby-menu-title">{menu.title}</h2>
+            <img src={menu.image} alt={menu.title} className="lobby-menu-image" />
           </button>
         ))}
       </div>
 
       <div className="lobby-ranking">
         <div className="page-header">
-          <h2 className="lobby-menu-title">랭킹</h2>
+          <h2 className="lobby-menu-title ranking-title">
+            <img src={trophyImage} alt="" className="ranking-trophy" />
+            랭킹
+          </h2>
           <Link to="/ranking" className="link">
             전체 보기
           </Link>

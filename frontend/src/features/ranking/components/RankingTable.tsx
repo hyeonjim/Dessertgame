@@ -1,6 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 
+import rank1Image from '@/assets/ranking/rank-1.webp';
+import rank2Image from '@/assets/ranking/rank-2.webp';
+import rank3Image from '@/assets/ranking/rank-3.webp';
+
 import { getRankings } from '../api';
+
+/** 1~3등 별 메달 이미지 (금·은·동) */
+const RANK_MEDALS: Record<number, string> = {
+  1: rank1Image,
+  2: rank2Image,
+  3: rank3Image,
+};
 
 /** 최고 점수 순위표. 로비(상위 일부)와 랭킹 페이지(상위 100명)에서 쓴다. */
 export function RankingTable({ limit }: { limit: number }) {
@@ -40,7 +51,13 @@ export function RankingTable({ limit }: { limit: number }) {
         ) : (
           rankings?.map((entry) => (
             <tr key={entry.userId}>
-              <td>{entry.rank}</td>
+              <td>
+                {RANK_MEDALS[entry.rank] ? (
+                  <img src={RANK_MEDALS[entry.rank]} alt={`${entry.rank}위`} className="rank-medal" />
+                ) : (
+                  <span className="rank-number">{entry.rank}</span>
+                )}
+              </td>
               <td>
                 {entry.nickname}
                 {entry.provider === 'guest' && <span className="ranking-badge">비회원</span>}

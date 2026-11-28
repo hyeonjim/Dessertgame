@@ -1,4 +1,4 @@
-import { BOARD_HEIGHT, BOARD_WIDTH, DEAD_LINE_Y, DROP_Y, type BoardItem } from './board';
+import { BOARD_HEIGHT, BOARD_WIDTH, DROP_Y, type BoardItem } from './board';
 import { getStage } from './stages';
 
 interface RenderState {
@@ -28,16 +28,6 @@ function fitResolution(context: CanvasRenderingContext2D) {
 export function render(context: CanvasRenderingContext2D, state: RenderState) {
   fitResolution(context);
   context.clearRect(0, 0, BOARD_WIDTH, BOARD_HEIGHT);
-
-  // 게임오버 선
-  context.save();
-  context.strokeStyle = 'rgba(224, 71, 91, 0.5)';
-  context.setLineDash([8, 6]);
-  context.beginPath();
-  context.moveTo(0, DEAD_LINE_Y);
-  context.lineTo(BOARD_WIDTH, DEAD_LINE_Y);
-  context.stroke();
-  context.restore();
 
   if (state.held) {
     // 떨어질 위치 안내선

@@ -1,3 +1,4 @@
+import trophyImage from '@/assets/ranking/trophy.webp';
 import { MyRankingCard } from '@/features/ranking/components/MyRankingCard';
 import { RankingTable } from '@/features/ranking/components/RankingTable';
 
@@ -8,7 +9,10 @@ const RANKING_PAGE_LIMIT = 100;
 export function RankingPage() {
   return (
     <section className="page">
-      <h1 className="page-title">랭킹</h1>
+      <h1 className="page-title ranking-title">
+        <img src={trophyImage} alt="" className="ranking-trophy" />
+        랭킹
+      </h1>
 
       <MyRankingCard />
 

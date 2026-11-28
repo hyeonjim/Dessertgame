@@ -24,7 +24,7 @@ export function UserMenu() {
         {me.nickname.slice(0, 1)}
       </span>
       <span className="user-nickname">{me.nickname}</span>
-      <button type="button" onClick={handleLogout} className="button button-light">
+      <button type="button" onClick={handleLogout} className="user-logout">
         로그아웃
       </button>
     </div>

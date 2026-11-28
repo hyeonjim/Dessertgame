@@ -22,6 +22,7 @@ export function PlayPage() {
 
   return (
     <section className="play-layout">
+      <div className="play-background" aria-hidden />
       <aside className="play-side play-side--left">
         <ScoreBoard />
         <MyRankingCard />
