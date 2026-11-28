@@ -2,7 +2,7 @@
 # Render 대시보드 > New > Blueprint 에서 이 저장소를 고르면 아래 설정대로 서비스가 만들어진다.
 services:
   - type: web
-    name: dessertgame-api
+    name: dessertgame-moon
     runtime: docker
     plan: free
     region: singapore
