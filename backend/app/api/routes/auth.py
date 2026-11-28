@@ -1,17 +1,79 @@
-"""인증: 비회원 로그인, 로그아웃. (카카오 로그인은 다음 작업에서 추가)
+"""인증: 카카오 로그인, 비회원 로그인, 로그아웃.
 
+- GET  /auth/kakao/login     카카오 인가 페이지로 이동
+- GET  /auth/kakao/callback  카카오가 돌려보내는 주소. 로그인 후 로비(/)로 이동
 - POST /auth/guest
 - POST /auth/logout
 """
 
-from fastapi import APIRouter, Response, status
+import secrets
+from typing import Annotated
+
+import httpx
+from fastapi import APIRouter, Cookie, Response, status
+from fastapi.responses import RedirectResponse
+from sqlalchemy import func, select
 
 from app.api.deps import DbSession
+from app.core.config import get_settings
 from app.core.security import clear_auth_cookie, create_access_token, set_auth_cookie
 from app.models import User
 from app.schemas.user import GuestLoginRequest, UserResponse
+from app.services import kakao_client
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+# 카카오 로그인 요청을 위조하지 못하게, 보낸 state를 쿠키에 두었다가 돌아올 때 비교한다.
+KAKAO_STATE_COOKIE_NAME = "kakao_state"
+KAKAO_STATE_COOKIE_PATH = "/api/auth/kakao"
+
+
+@router.get("/kakao/login")
+async def kakao_login() -> RedirectResponse:
+    state = secrets.token_urlsafe(16)
+    response = RedirectResponse(kakao_client.authorize_url(state))
+    response.set_cookie(
+        key=KAKAO_STATE_COOKIE_NAME,
+        value=state,
+        max_age=10 * 60,
+        httponly=True,
+        secure=get_settings().is_production,
+        samesite="lax",
+        path=KAKAO_STATE_COOKIE_PATH,
+    )
+    return response
+
+
+@router.get("/kakao/callback")
+async def kakao_callback(
+    db: DbSession,
+    code: str | None = None,
+    state: str | None = None,
+    saved_state: Annotated[str | None, Cookie(alias=KAKAO_STATE_COOKIE_NAME)] = None,
+) -> RedirectResponse:
+    """로그인에 실패하거나 사용자가 취소해도 로비로 돌려보낸다. (로그인되지 않은 상태로)"""
+    response = RedirectResponse("/")
+    response.delete_cookie(key=KAKAO_STATE_COOKIE_NAME, path=KAKAO_STATE_COOKIE_PATH)
+    if not code or not state or state != saved_state:
+        return response
+    try:
+        profile = await kakao_client.fetch_profile(code)
+    except httpx.HTTPError:
+        return response
+
+    user = await db.scalar(
+        select(User).where(User.provider == "kakao", User.provider_id == profile.kakao_id)
+    )
+    if user is None:
+        user = User(provider="kakao", provider_id=profile.kakao_id, nickname=profile.nickname)
+        db.add(user)
+    user.nickname = profile.nickname
+    user.profile_image_url = profile.profile_image_url
+    user.last_login_at = func.now()
+    await db.commit()
+
+    set_auth_cookie(response, create_access_token(user.id))
+    return response
 
 
 @router.post("/guest", response_model=UserResponse, response_model_by_alias=True)

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router';
 
 import { logout, meQueryOptions } from '../api';
 
-/** 오른쪽 상단 사용자 영역: 프로필(닉네임 첫 글자) · 닉네임 · 로그아웃. 로그인하지 않았으면 보이지 않는다. */
+/** 오른쪽 상단 사용자 영역: 프로필(카카오 사진, 없으면 닉네임 첫 글자) · 닉네임 · 로그아웃. 로그인하지 않았으면 보이지 않는다. */
 export function UserMenu() {
   const { data: me } = useQuery(meQueryOptions);
   const queryClient = useQueryClient();
@@ -20,9 +20,18 @@ export function UserMenu() {
 
   return (
     <div className="user-menu">
-      <span className="user-avatar" aria-hidden>
-        {me.nickname.slice(0, 1)}
-      </span>
+      {me.profileImageUrl ? (
+        <img
+          src={me.profileImageUrl}
+          alt=""
+          referrerPolicy="no-referrer"
+          className="user-avatar user-avatar-image"
+        />
+      ) : (
+        <span className="user-avatar" aria-hidden>
+          {me.nickname.slice(0, 1)}
+        </span>
+      )}
       <span className="user-nickname">{me.nickname}</span>
       <button type="button" onClick={handleLogout} className="user-logout">
         로그아웃

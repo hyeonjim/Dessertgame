@@ -24,6 +24,7 @@ class UserResponse(BaseModel):
     id: int
     provider: Literal["kakao", "guest"]
     nickname: str
+    profile_image_url: str | None
     best_score: int
     wins: int
     losses: int

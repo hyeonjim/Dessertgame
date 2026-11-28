@@ -9,6 +9,8 @@ export interface User {
   id: number;
   provider: AuthProvider;
   nickname: string;
+  /** 카카오 프로필 사진. 비회원은 null */
+  profileImageUrl: string | null;
   bestScore: number;
   wins: number;
   losses: number;
