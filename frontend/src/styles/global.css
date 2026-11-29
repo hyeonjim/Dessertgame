@@ -310,7 +310,7 @@
 
   /* 한/영 스위치: 사용자 메뉴와 같은 크림색 알약. 지금 언어 쪽만 분홍으로 채운다. */
   .language-switch {
-    @apply flex items-center gap-0.5 rounded-full border-2 border-[#e9a9c0] bg-[#fffaf3] p-1 text-xs font-bold text-[#b07a90] transition hover:-translate-y-0.5 focus-visible:outline-3 sm:text-sm focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
+    @apply flex items-center gap-0.5 rounded-full border-2 border-[#caa9e9] bg-[#fffaf3] p-1 text-xs font-bold text-[#aa7ab0] transition hover:-translate-y-0.5 focus-visible:outline-3 sm:text-sm focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
   }
 
   .language-switch-option {
@@ -318,7 +318,7 @@
   }
 
   .language-switch-option--active {
-    @apply bg-[#f7a8c4] text-white;
+    @apply bg-[#b196d4] text-white;
   }
 
   /* 닉네임: 누르면 프로필 창 */
@@ -755,6 +755,34 @@
   /* 양쪽 열은 보드 높이(화면 높이 기준)에 맞춰 페이지에 스크롤이 생기지 않게 한다 */
   .play-side {
     @apply hidden flex-col gap-5 lg:flex lg:h-[calc(100dvh-9rem)];
+
+    /*
+     * 가운데 보드는 그대로 두고 양쪽 열만 줄인다. 확대·축소해도 비율이 유지되도록
+     * Tailwind 유틸리티가 쓰는 --spacing, --text-* 를 이 열에서만 바꾼다.
+     * 간격 한 칸 = (보드 높이 / 200)과 (남는 열 너비 / 96) 중 작은 쪽, 열 너비 = 간격 96칸
+     */
+    @media (width >= 64rem) {
+      --column-height: calc(100dvh - 9rem);
+      --column-width: calc((min(100vw, 96rem) - 8rem - var(--column-height) * 440 / 640) / 2);
+      --spacing: min(var(--column-height) / 200, var(--column-width) / 96);
+      --text-sm: calc(var(--spacing) * 5);
+      --text-base: calc(var(--spacing) * 5.5);
+      --text-lg: calc(var(--spacing) * 6);
+      --text-xl: calc(var(--spacing) * 6.5);
+      --text-2xl: calc(var(--spacing) * 7.5);
+      --text-4xl: calc(var(--spacing) * 9);
+      --text-7xl: calc(var(--spacing) * 18);
+      width: calc(var(--spacing) * 96);
+    }
+  }
+
+  /* 좁아진 열은 보드 쪽에 붙인다 */
+  .play-side--left {
+    @apply justify-self-end;
+  }
+
+  .play-side--right {
+    @apply justify-self-start;
   }
 
   /* ── 모바일 상단 HUD: 점수 · 다음 재료 비눗방울 ── */
@@ -901,7 +929,7 @@
   }
 
   .top-ranking-row {
-    @apply flex min-h-10 items-center gap-5;
+    @apply flex min-h-10 items-center gap-2.5;
   }
 
   /* 순위 칸: 로비와 같은 별 메달(1~3등)·숫자. 카드 폭에 맞게 메달은 40px로 고정 */
@@ -953,7 +981,7 @@
   }
 
   .stage-clock {
-    @apply relative aspect-square max-w-[24rem];
+    @apply relative aspect-square max-w-96;
     width: min(100cqw, 100cqh);
     container-type: inline-size;
   }
@@ -977,7 +1005,7 @@
 
   /* 재료 오른쪽 아래에 붙는 합체 점수 */
   .stage-clock-score {
-    @apply absolute right-0 bottom-0 rounded-full border border-lilac bg-white px-1 text-[14px] leading-tight whitespace-nowrap text-plum;
+    @apply absolute right-0 bottom-0 rounded-full border border-lilac bg-white px-1 text-[length:calc(var(--spacing)*3.5)] leading-tight whitespace-nowrap text-plum;
   }
 
   /* 이번 판에서 만든 단계: 원래 색 */
