@@ -135,10 +135,10 @@ export class GamePhysics {
 
   private addItem(level: number, x: number, y: number, scale: number) {
     // 원 대신 디저트 외곽선(테두리에서 아주 약간 바깥)을 충돌체로 쓴다. 위치(x, y)는 외곽선 무게중심이다.
-    const size = getStage(level).radius * scale;
+    const { radius } = getStage(level);
     const vertices = getOutline(level).vertices.map(([vertexX, vertexY]) => ({
-      x: vertexX * size,
-      y: vertexY * size,
+      x: vertexX * radius,
+      y: vertexY * radius,
     }));
     const body = Bodies.fromVertices(x, y, [vertices], {
       label: 'item',
@@ -146,6 +146,9 @@ export class GamePhysics {
       friction: 0.2,
       density: 0.001,
     });
+    // 작은 외곽선으로 바로 만들면 볼록 조각이 너무 작아 버려지고, 조각이 하나도 안 남으면 위치가 (0, 0)이 된다.
+    // 그래서 원래 크기로 만든 뒤 줄인다.
+    if (scale < 1) Body.scale(body, scale, scale);
     this.items.set(body.id, { body, level, scale, createdAt: this.time, overSince: null });
     Composite.add(this.engine.world, body);
   }
