@@ -72,10 +72,10 @@ async def kakao_callback(
     user = await db.scalar(
         select(User).where(User.provider == "kakao", User.provider_id == profile.kakao_id)
     )
+    # 카카오 닉네임은 처음 가입할 때만 쓴다. 이후에는 사용자가 바꾼 닉네임을 유지한다.
     if user is None:
         user = User(provider="kakao", provider_id=profile.kakao_id, nickname=profile.nickname)
         db.add(user)
-    user.nickname = profile.nickname
     user.last_login_at = func.now()
     await db.commit()
 
