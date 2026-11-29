@@ -26,9 +26,15 @@ export const DROP_COOLDOWN_MS = 500;
 /** 보드 위 재료 하나의 스냅샷: [단계, x, y, 각도(rad)]. 그리기와 대전 전송에 함께 쓴다. */
 export type BoardItem = [level: number, x: number, y: number, angle: number];
 
+/** 벽에 닿은 채 떨어뜨리면 마찰로 회전하며 튕기므로, 벽과 디저트 사이에 두는 간격 */
+const DROP_WALL_GAP = 1;
+
 /** 떨어뜨릴 x 좌표(외곽선 무게중심)를 디저트 외곽선이 통 안쪽에 들어오도록 제한한다. */
 export function clampDropX(x: number, level: number): number {
   const { radius } = getStage(level);
   const outlineXs = getOutline(level).vertices.map(([vertexX]) => vertexX * radius);
-  return Math.min(Math.max(x, -Math.min(...outlineXs)), BOARD_WIDTH - Math.max(...outlineXs));
+  return Math.min(
+    Math.max(x, DROP_WALL_GAP - Math.min(...outlineXs)),
+    BOARD_WIDTH - DROP_WALL_GAP - Math.max(...outlineXs),
+  );
 }

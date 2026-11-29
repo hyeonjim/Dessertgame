@@ -20,6 +20,12 @@ const { Bodies, Common, Composite, Engine, Events } = Matter;
 // 별·하트처럼 오목한 외곽선을 볼록 조각 여러 개로 나눠 충돌체로 만들 수 있게 한다.
 Common.setDecomp(decomp);
 
+/**
+ * 시뮬레이션 한 번의 간격(ms). matter-js는 직전과 간격이 다르면 그 비율만큼 속도를 키우므로,
+ * 창을 복원할 때처럼 프레임 간격이 들쭉날쭉해도 항상 같은 간격으로 진행한다.
+ */
+const STEP_MS = 1000 / 60;
+
 /** 보드 위 재료 하나 */
 interface Item {
   body: Matter.Body;
@@ -47,6 +53,8 @@ export class GamePhysics {
   private over = false;
   /** 시뮬레이션 누적 시간(ms). 탭이 백그라운드라 프레임이 멈춰도 판정이 어긋나지 않게 실제 시각 대신 쓴다. */
   private time = 0;
+  /** 지났지만 아직 시뮬레이션하지 않은 시간(ms) */
+  private pendingTime = 0;
 
   constructor(private readonly callbacks: PhysicsCallbacks) {
     const half = WALL_THICKNESS / 2;
@@ -93,14 +101,16 @@ export class GamePhysics {
     ]);
   }
 
-  /** 시뮬레이션을 한 프레임 진행한다. */
+  /** 지난 시간만큼 시뮬레이션을 고정 간격으로 진행한다. 오래 멈췄다 돌아오면 밀린 시간은 버린다. */
   step(deltaMs: number) {
-    if (this.over) return;
-    const delta = Math.min(deltaMs, 1000 / 30);
-    Engine.update(this.engine, delta);
-    this.time += delta;
-    this.resolveMerges();
-    this.checkOverflow();
+    this.pendingTime += Math.min(Math.max(deltaMs, 0), STEP_MS * 2);
+    while (!this.over && this.pendingTime >= STEP_MS) {
+      this.pendingTime -= STEP_MS;
+      Engine.update(this.engine, STEP_MS);
+      this.time += STEP_MS;
+      this.resolveMerges();
+      this.checkOverflow();
+    }
   }
 
   /** 보드의 재료를 모두 치우고 다시 진행한다. (대전에서 넘쳤을 때) */
