@@ -1,6 +1,6 @@
 import { useText } from '@/features/language/messages';
 
-import { BACKGROUND_MUSIC_URLS } from '../sounds';
+import { BACKGROUND_MUSIC_TRACKS } from '../sounds';
 import { useSoundStore } from '../store';
 
 /**
@@ -15,7 +15,7 @@ export function SoundControls() {
 
   const trackOptions = [
     { index: null, title: text.sound.random },
-    ...BACKGROUND_MUSIC_URLS.map((_, index) => ({ index, title: text.sound.track(index + 1) })),
+    ...BACKGROUND_MUSIC_TRACKS.map((_, index) => ({ index, title: text.sound.track(index + 1) })),
   ];
 
   return (

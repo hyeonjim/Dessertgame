@@ -18,16 +18,16 @@ const CLICK_SOUND_VOLUME = 0.1;
 const NOTICE_SOUND_VOLUME = 0.3;
 /** 클릭음 파일 앞부분의 무음 길이(초). 건너뛰어야 누르는 순간 바로 들린다. */
 const CLICK_SOUND_START_SECONDS = 0.095;
-/** 배경음악 크기 (0 ~ 1) */
-export const BACKGROUND_MUSIC_VOLUME = 0.3;
-
-/** 배경음악 파일. 메뉴에 보이는 곡 이름은 언어에 맞게 순서 번호로 만든다. (messages.ts의 sound.track) */
-export const BACKGROUND_MUSIC_URLS = [
-  backgroundMusic1Url,
-  backgroundMusic2Url,
-  backgroundMusic3Url,
-  backgroundMusic4Url,
-  backgroundMusic5Url,
+/**
+ * 배경음악 목록. 메뉴에 보이는 곡 이름은 언어에 맞게 순서 번호로 만든다. (messages.ts의 sound.track)
+ * 파일마다 녹음된 크기가 달라서 volume(0 ~ 1)을 곡별로 맞춘다.
+ */
+export const BACKGROUND_MUSIC_TRACKS = [
+  { url: backgroundMusic1Url, volume: 0.08 },
+  { url: backgroundMusic2Url, volume: 0.08 },
+  { url: backgroundMusic3Url, volume: 0.3 },
+  { url: backgroundMusic4Url, volume: 0.3 },
+  { url: backgroundMusic5Url, volume: 0.15 },
 ];
 
 const dropSound = new Audio(dropSoundUrl);
