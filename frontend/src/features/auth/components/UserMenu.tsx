@@ -9,8 +9,8 @@ import { logout, meQueryOptions } from '../api';
 import { ProfileModal } from './ProfileModal';
 
 /**
- * 오른쪽 상단 사용자 영역: 닉네임 · 로그아웃. 로그인하지 않았으면 보이지 않는다.
- * 닉네임을 누르면 닉네임 변경·멀티플레이 전적 창이 열린다.
+ * 오른쪽 상단 사용자 영역: 닉네임 · 프로필 변경 · 로그아웃. 로그인하지 않았으면 보이지 않는다.
+ * 프로필 변경 버튼을 누르면 닉네임 변경·멀티플레이 전적 창이 열린다.
  */
 export function UserMenu() {
   const { data: me } = useQuery(meQueryOptions);
@@ -42,13 +42,79 @@ export function UserMenu() {
 
   return (
     <div className="user-menu">
+      <span className="user-nickname">{me.nickname}</span>
       <button
         type="button"
         onClick={openProfile}
-        className="user-profile-button"
+        className="user-profile-edit"
+        aria-label={text.profile.title}
         title={text.profile.title}
       >
-        {me.nickname}
+        {/* 로그아웃과 같은 사각 젤리 버튼을 연한 하늘색으로: 사람 + 연필 아이콘 */}
+        <svg viewBox="0 0 48 48" className="user-profile-edit-icon" aria-hidden="true">
+          <defs>
+            <linearGradient id="user-profile-edit-rim" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#fafcff" />
+              <stop offset="1" stopColor="#ebf4fe" />
+            </linearGradient>
+            <linearGradient id="user-profile-edit-face" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#f0f7ff" />
+              <stop offset="1" stopColor="#d9e9fb" />
+            </linearGradient>
+          </defs>
+          <rect
+            x="2"
+            y="2"
+            width="44"
+            height="44"
+            rx="13"
+            fill="url(#user-profile-edit-rim)"
+            stroke="#b3d3f2"
+            strokeWidth="2"
+          />
+          <rect
+            x="7.5"
+            y="7.5"
+            width="33"
+            height="33"
+            rx="9"
+            fill="url(#user-profile-edit-face)"
+            stroke="#aecff0"
+            strokeWidth="1.2"
+          />
+          {/* 윗면 광택과 왼쪽 위 반짝임 */}
+          <path
+            d="M10 15c0-3.3 2.2-5 5-5h18c2.4 0 4 1 4.6 2.6C31 11.5 18 12 10 15Z"
+            fill="#fff"
+            opacity="0.45"
+          />
+          <ellipse
+            cx="7.5"
+            cy="7.5"
+            rx="2.6"
+            ry="1.7"
+            transform="rotate(-40 7.5 7.5)"
+            fill="#fff"
+            opacity="0.9"
+          />
+          <g className="user-profile-edit-figure">
+            <circle cx="21" cy="19" r="5" fill="#5f9bd6" stroke="#3f78b3" strokeWidth="1.6" />
+            <path
+              d="M12.5 34c0-5 3.8-8 8.5-8s6 1.2 7 2.5"
+              fill="#5f9bd6"
+              stroke="#3f78b3"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M27 33.5l7.5-7.5 3 3-7.5 7.5h-3z"
+              fill="#fff"
+              stroke="#3f78b3"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          </g>
+        </svg>
       </button>
       <button
         type="button"

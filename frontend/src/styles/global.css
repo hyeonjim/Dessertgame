@@ -249,30 +249,23 @@
     @apply absolute text-berry;
   }
 
-  /* 버튼 바로 아래에 붙여서(pt로 틈 메우기) 마우스를 메뉴로 옮겨도 닫히지 않게 한다.
+  /* 배경음악 버튼과 같은 노란 계열 카드 하나에 곡을 나열한다. 버튼과의 틈은 투명한 ::before로 메워 마우스를 옮겨도 닫히지 않게 한다.
      숨겨져 있어도 화면 밖으로 넘치면 모바일 브라우저가 페이지를 축소하므로, 모바일에서는 버튼 오른쪽 끝에 맞춰 왼쪽으로 연다. */
   .sound-track-menu {
-    @apply invisible absolute top-full left-0 z-20 w-max pt-2 opacity-0 transition max-lg:right-0 max-lg:left-auto;
+    @apply invisible absolute top-[calc(100%+0.5rem)] left-0 z-20 w-max min-w-28 space-y-0.5 rounded-2xl border-2 border-[#efd27c] bg-[#fffdf2] p-1.5 opacity-0 transition max-lg:right-0 max-lg:left-auto;
 
-    & li:first-child .sound-track-option {
-      @apply rounded-t-xl;
-    }
-
-    & li:last-child .sound-track-option {
-      @apply rounded-b-xl;
+    &::before {
+      @apply absolute inset-x-0 -top-2.5 h-2.5;
+      content: '';
     }
   }
 
   .sound-track-option {
-    @apply block w-full border-2 border-t-0 border-[#e9a9c0] bg-[#fffaf3] px-4 py-1.5 text-left text-sm text-cocoa hover:bg-blush;
-  }
-
-  .sound-track-menu li:first-child .sound-track-option {
-    @apply border-t-2;
+    @apply block w-full rounded-xl px-3 py-1.5 text-left text-sm text-cocoa transition-colors hover:bg-butter/60;
   }
 
   .sound-track-option--selected {
-    @apply font-bold text-berry;
+    @apply bg-butter font-bold text-[#a2700f];
   }
 
   .app-logo {
@@ -355,9 +348,27 @@
     @apply bg-[#b196d4] text-white;
   }
 
-  /* 닉네임: 누르면 프로필 창 */
-  .user-profile-button {
-    @apply self-stretch rounded-full pr-4 pl-3 font-bold text-cocoa transition hover:opacity-80;
+  /* 닉네임: 보여주기만 한다 (프로필 창은 옆 프로필 변경 버튼으로 연다) */
+  .user-nickname {
+    @apply pr-1 pl-3 font-bold text-cocoa select-none;
+  }
+
+  /* 프로필 변경: 연하늘 젤리 게임 버튼 (모양은 UserMenu.tsx의 SVG). 올리면 살짝 떠오르고 아이콘이 기울어진다 */
+  .user-profile-edit {
+    @apply size-11 shrink-0 rounded-[14px] transition hover:-translate-y-0.5 hover:drop-shadow-[0_3px_0_rgb(156_196_236/0.45)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#9cc4ec] active:translate-y-0 active:scale-95;
+  }
+
+  .user-profile-edit-icon {
+    @apply block size-full;
+
+    & .user-profile-edit-figure {
+      @apply origin-center transition-transform duration-200;
+    }
+  }
+
+  .user-profile-edit:hover .user-profile-edit-figure,
+  .user-profile-edit:focus-visible .user-profile-edit-figure {
+    @apply -rotate-6;
   }
 
   /* 로그아웃: 연분홍 젤리 게임 버튼 (모양은 UserMenu.tsx의 SVG). 올리면 살짝 떠오르고 화살표가 밀려 나간다 */
