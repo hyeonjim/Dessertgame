@@ -17,8 +17,10 @@ const DROP_SOUND_VOLUME = 0.1;
 const CLICK_SOUND_VOLUME = 0.1;
 /** 대전 시작 알림음 크기 */
 const START_SOUND_VOLUME = 0.3;
-/** 게임 끝·대전 끝 알림음 크기 */
-const END_SOUND_VOLUME = 0.15;
+/** 혼자 하기 게임 끝 알림음 크기 */
+const SINGLE_GAME_END_SOUND_VOLUME = 0.08;
+/** 대전 끝 알림음 크기 */
+const BATTLE_END_SOUND_VOLUME = 0.06;
 /** 마지막 단계(11)를 완성했을 때의 효과음 크기 */
 const FINAL_STAGE_SOUND_VOLUME = 0.1;
 /** 클릭음 파일 앞부분의 무음 길이(초). 건너뛰어야 누르는 순간 바로 들린다. */
@@ -45,10 +47,10 @@ const battleStartSound = new Audio(battleStartSoundUrl);
 battleStartSound.volume = START_SOUND_VOLUME;
 
 const singleGameEndSound = new Audio(singleGameEndSoundUrl);
+singleGameEndSound.volume = SINGLE_GAME_END_SOUND_VOLUME;
+
 const battleEndSound = new Audio(battleEndSoundUrl);
-for (const sound of [singleGameEndSound, battleEndSound]) {
-  sound.volume = END_SOUND_VOLUME;
-}
+battleEndSound.volume = BATTLE_END_SOUND_VOLUME;
 
 const finalStageSound = new Audio(finalStageSoundUrl);
 finalStageSound.volume = FINAL_STAGE_SOUND_VOLUME;
