@@ -113,13 +113,6 @@ export class GamePhysics {
     }
   }
 
-  /** 보드의 재료를 모두 치우고 다시 진행한다. (대전에서 넘쳤을 때) */
-  clear() {
-    for (const item of [...this.items.values()]) this.removeItem(item);
-    this.pendingMerges = [];
-    this.over = false;
-  }
-
   destroy() {
     Events.off(this.engine, 'collisionStart', this.handleCollision);
     Events.off(this.engine, 'collisionActive', this.handleCollision);

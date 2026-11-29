@@ -6,6 +6,7 @@ import meadowBackground from '@/assets/backgrounds/meadow.webp';
 import nightBackground from '@/assets/backgrounds/night.webp';
 import cloudBackground from '@/assets/backgrounds/play.webp';
 
+import { meQueryOptions } from '@/features/auth/api';
 import { finishGame, startGame } from '@/features/game/api';
 import { GameCanvas } from '@/features/game/components/GameCanvas';
 import { MobileHud } from '@/features/game/components/MobileHud';
@@ -17,6 +18,7 @@ import { useText } from '@/features/language/messages';
 import { TopRankingCard } from '@/features/ranking/components/TopRankingCard';
 import { playSingleGameEndSound } from '@/features/sound/sounds';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
+import { useZoomFreeViewport } from '@/shared/hooks/useZoomFreeViewport';
 
 function randomSeed() {
   return Math.floor(Math.random() * 2 ** 32);
@@ -39,14 +41,20 @@ export function PlayPage() {
   const status = useGameStore((state) => state.status);
   const score = useGameStore((state) => state.score);
   const text = useText();
+  const viewport = useZoomFreeViewport();
   // 처음 들어올 때, 그리고 '다시 하기'를 누를 때마다 배경을 새로 뽑는다
   const [background, setBackground] = useState(pickBackground);
+  /** 이번 판 점수가 판을 시작할 때의 최고 점수를 넘었는지 (게임 오버 창의 '최고 기록!' 배지) */
+  const [isNewBest, setIsNewBest] = useState(false);
   useBackgroundMusic(status === 'playing');
 
   useEffect(() => {
     const gamePromise = startGame().catch(() => null);
+    // 게임이 끝나면 점수 제출 후 최고 점수가 바뀌므로, 판을 시작할 때의 최고 점수와 비교한다.
+    const bestAtStart = queryClient.getQueryData(meQueryOptions.queryKey)?.bestScore ?? 0;
     return useGameStore.subscribe((state, previousState) => {
       if (state.status !== 'over' || previousState.status !== 'playing') return;
+      setIsNewBest(state.score > 0 && state.score > bestAtStart);
       playSingleGameEndSound();
       void gamePromise
         .then((game) => game && finishGame(game.gameId, state.score, state.maxLevel))
@@ -61,6 +69,12 @@ export function PlayPage() {
   return (
     <section
       className={background === nightBackground ? 'play-layout play-layout--dark' : 'play-layout'}
+      style={
+        {
+          '--view-width': `${viewport.width}px`,
+          '--view-height': `${viewport.height}px`,
+        } as CSSProperties
+      }
     >
       <div
         className="play-background"
@@ -76,19 +90,31 @@ export function PlayPage() {
       <div className="play-board">
         <GameCanvas seed={seed} />
         {status === 'over' && (
+          // 보드 통을 어둡게 덮고, 가운데에 보라 게임 창(제목줄 + 흰 본문)을 띄운다
           <div className="game-over">
-            <p className="page-title">{text.game.gameOver}</p>
-            <p>{text.game.finalScore(score)}</p>
-            <button
-              type="button"
-              onClick={() => {
-                setSeed(randomSeed());
-                setBackground(pickBackground());
-              }}
-              className="button button-light"
-            >
-              {text.game.playAgain}
-            </button>
+            <div className="game-over-window" role="dialog" aria-labelledby="game-over-title">
+              <h2 id="game-over-title" className="game-over-title">
+                {text.game.gameOver}
+              </h2>
+              <div className="game-over-body">
+                <div className="game-over-score-box">
+                  <p className="game-over-score-label">{text.game.score}</p>
+                  <p className="game-over-score">{score}</p>
+                  {isNewBest && <span className="game-over-new-best">{text.game.newBest}</span>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsNewBest(false);
+                    setSeed(randomSeed());
+                    setBackground(pickBackground());
+                  }}
+                  className="game-over-button"
+                >
+                  {text.game.playAgain}
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </div>

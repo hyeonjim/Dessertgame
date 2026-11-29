@@ -12,7 +12,7 @@ interface GameCanvasProps {
   seed: number;
   /** 대전에서 내 보드를 상대에게 보내기 위해 현재 보드를 읽는 함수를 넣어 준다. */
   snapshotRef?: RefObject<(() => BoardItem[]) | null>;
-  /** 넣어 주면 넘쳐도 게임오버 대신 보드를 비우고 계속한다. (대전: 점수는 그대로) */
+  /** 넣어 주면 넘쳤을 때 게임오버 대신 이것을 부른다. 보드는 그 모습으로 멈추고 점수도 고정된다. (대전) */
   onOverflow?: () => void;
 }
 
@@ -48,12 +48,8 @@ export function GameCanvas({ seed, snapshotRef, onOverflow }: GameCanvasProps) {
     const physics = new GamePhysics({
       onMerge: (score, createdLevel) => useGameStore.getState().addScore(score, createdLevel),
       onGameOver: () => {
-        if (!onOverflowRef.current) {
-          useGameStore.getState().end();
-          return;
-        }
-        physics.clear();
-        onOverflowRef.current();
+        if (onOverflowRef.current) onOverflowRef.current();
+        else useGameStore.getState().end();
       },
     });
     if (snapshotRef) snapshotRef.current = () => physics.snapshot();

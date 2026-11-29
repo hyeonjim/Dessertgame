@@ -1,5 +1,6 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useState, type RefObject } from 'react';
 
+import crownImage from '@/assets/icons/crown.webp';
 import { GameCanvas } from '@/features/game/components/GameCanvas';
 import { NextDessert } from '@/features/game/components/NextDessert';
 import { StageChain } from '@/features/game/components/StageChain';
@@ -20,9 +21,6 @@ type SeatIndex = 0 | 1;
 /** 남은 시간이 이보다 적으면 시계를 빨갛게 바꾼다(ms) */
 const HURRY_MS = 60_000;
 
-/** 넘쳤다는 안내를 보여 주는 시간(ms) */
-const OVERFLOW_NOTICE_MS = 1500;
-
 function formatTime(milliseconds: number) {
   const totalSeconds = Math.ceil(milliseconds / 1000);
   const minutes = Math.floor(totalSeconds / 60);
@@ -30,11 +28,14 @@ function formatTime(milliseconds: number) {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
-/** 닉네임을 자르지 않고 다 보여 주되, 길수록 글자를 작게 한다 (닉네임은 최대 12자) */
-function nicknameSizeClass(nickname: string) {
-  if (nickname.length > 9) return 'battle-seat-nickname battle-seat-nickname--xs';
-  if (nickname.length > 6) return 'battle-seat-nickname battle-seat-nickname--sm';
-  return 'battle-seat-nickname';
+/**
+ * 닉네임을 자르지 않고 다 보여 주되, 길수록 글자를 작게 한다 (닉네임은 최대 12자).
+ * className에 --sm·--xs를 붙인 클래스로 글자 크기를 줄인다.
+ */
+function nicknameSizeClass(className: string, nickname: string) {
+  if (nickname.length > 9) return `${className} ${className}--xs`;
+  if (nickname.length > 6) return `${className} ${className}--sm`;
+  return className;
 }
 
 interface BattleRoomProps {
@@ -51,17 +52,13 @@ interface BattleRoomProps {
 export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
   const myScore = useGameStore((state) => state.score);
   const text = useText();
-  const [overflowNoticeAt, setOverflowNoticeAt] = useState<number | null>(null);
+  /** 내 보드가 넘친 판의 시드. 넘치면 보드가 멈추고, 그 판이 끝날 때까지 안내를 띄운다. */
+  const [overflowedSeed, setOverflowedSeed] = useState<number | null>(null);
+  const isOverflowed = battle.isPlaying && overflowedSeed === battle.seed;
   const mySeat = room.seats[battle.mySeatIndex];
   const isFull = room.seats.every((seat) => seat !== null);
   // 방에 들어와 있는 동안(대기·카운트다운·대전·결과) 계속 배경음악을 튼다.
   useBackgroundMusic(true);
-
-  useEffect(() => {
-    if (overflowNoticeAt === null) return;
-    const timer = setTimeout(() => setOverflowNoticeAt(null), OVERFLOW_NOTICE_MS);
-    return () => clearTimeout(timer);
-  }, [overflowNoticeAt]);
 
   const seatScore = (seatIndex: SeatIndex) => {
     if (battle.result) return battle.result.scores[seatIndex];
@@ -78,7 +75,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
       <GameCanvas
         seed={battle.seed}
         snapshotRef={snapshotRef}
-        onOverflow={() => setOverflowNoticeAt(Date.now())}
+        onOverflow={() => setOverflowedSeed(battle.seed)}
       />
     );
   };
@@ -111,9 +108,11 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
         <div className="battle-board">
           {seatBoard(seatIndex)}
           {(isMine || battle.isSpectator) && battle.isCountingDown && (
-            <p className="battle-board-notice">{battle.countdownSeconds}</p>
+            <p className="battle-board-notice battle-board-notice--countdown">
+              {battle.countdownSeconds}
+            </p>
           )}
-          {isMine && overflowNoticeAt !== null && (
+          {isMine && isOverflowed && (
             <p className="battle-board-notice">{text.battleRoom.overflow}</p>
           )}
           {outcome === 'lose' && <div className="battle-board-dim" aria-hidden />}
@@ -131,8 +130,13 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
         </div>
         {/* 내 자리는 닉네임 앞 왕관으로 표시한다 */}
         <p className="battle-seat-name">
-          {isMine && <CrownIcon />}
-          <span className={nicknameSizeClass(seat?.nickname ?? text.battleRoom.emptySeat)}>
+          {isMine && <img src={crownImage} alt="" className="battle-crown" />}
+          <span
+            className={nicknameSizeClass(
+              'battle-seat-nickname',
+              seat?.nickname ?? text.battleRoom.emptySeat,
+            )}
+          >
             {seat ? seat.nickname : text.battleRoom.emptySeat}
           </span>
           {seat?.ready && !room.playing && (
@@ -174,6 +178,12 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
             <div className="battle-scores">
               {scoreOrder.map((seatIndex) => {
                 const isMine = seatIndex === battle.mySeatIndex;
+                // 관전자는 자리 주인 닉네임, 선수는 내 점수·상대 점수
+                const label = battle.isSpectator
+                  ? (room.seats[seatIndex]?.nickname ?? text.battleRoom.emptySeat)
+                  : isMine
+                    ? text.battleRoom.myScore
+                    : text.battleRoom.rivalScore;
                 return (
                   <div
                     key={seatIndex}
@@ -181,7 +191,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
                       isMine ? 'battle-score-box battle-score-box--mine' : 'battle-score-box'
                     }
                   >
-                    {isMine && <p className="battle-score-label">{text.battleRoom.myScore}</p>}
+                    <p className={nicknameSizeClass('battle-score-label', label)}>{label}</p>
                     <p className="battle-score">{seatScore(seatIndex)}</p>
                   </div>
                 );
@@ -274,21 +284,6 @@ function TimerIcon() {
         stroke="currentColor"
         strokeWidth="2.4"
         strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-/** 내 닉네임 앞의 왕관 */
-function CrownIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="battle-crown" aria-hidden>
-      <path
-        d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z"
-        fill="#fff0b3"
-        stroke="currentColor"
-        strokeWidth="2"
         strokeLinejoin="round"
       />
     </svg>
