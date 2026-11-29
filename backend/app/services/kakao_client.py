@@ -18,7 +18,6 @@ TWO_LETTER_SURNAMES = ("남궁", "황보", "제갈", "선우", "독고", "사공
 class KakaoProfile:
     kakao_id: str
     nickname: str
-    profile_image_url: str | None
 
 
 def authorize_url(state: str) -> str:
@@ -47,7 +46,7 @@ def remove_surname(name: str) -> str:
 
 
 async def fetch_profile(code: str) -> KakaoProfile:
-    """인가 코드로 토큰을 받은 뒤 사용자 정보(닉네임, 프로필 사진)를 조회한다."""
+    """인가 코드로 토큰을 받은 뒤 사용자 정보(닉네임)를 조회한다."""
     settings = get_settings()
     async with httpx.AsyncClient(timeout=5) as client:
         token_response = await client.post(
@@ -70,8 +69,4 @@ async def fetch_profile(code: str) -> KakaoProfile:
     body = user_response.json()
     profile = body.get("kakao_account", {}).get("profile", {})
     nickname = remove_surname(profile.get("nickname", "").strip())[:12] or "카카오사용자"
-    image_url = profile.get("thumbnail_image_url")
-    # 카카오가 http 주소를 주기도 해서, https 사이트에서 막히지 않게 바꾼다.
-    if image_url:
-        image_url = image_url.replace("http://", "https://", 1)
-    return KakaoProfile(kakao_id=str(body["id"]), nickname=nickname, profile_image_url=image_url)
+    return KakaoProfile(kakao_id=str(body["id"]), nickname=nickname)

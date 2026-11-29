@@ -9,8 +9,8 @@ import { logout, meQueryOptions } from '../api';
 import { ProfileModal } from './ProfileModal';
 
 /**
- * 오른쪽 상단 사용자 영역: 프로필(카카오 사진, 없으면 닉네임 첫 글자) · 닉네임 · 로그아웃. 로그인하지 않았으면 보이지 않는다.
- * 프로필을 누르면 닉네임 변경·멀티플레이 전적 창이 열린다.
+ * 오른쪽 상단 사용자 영역: 닉네임 · 로그아웃. 로그인하지 않았으면 보이지 않는다.
+ * 닉네임을 누르면 닉네임 변경·멀티플레이 전적 창이 열린다.
  */
 export function UserMenu() {
   const { data: me } = useQuery(meQueryOptions);
@@ -42,19 +42,7 @@ export function UserMenu() {
         className="user-profile-button"
         title={text.profile.title}
       >
-        {me.profileImageUrl ? (
-          <img
-            src={me.profileImageUrl}
-            alt=""
-            referrerPolicy="no-referrer"
-            className="user-avatar user-avatar-image"
-          />
-        ) : (
-          <span className="user-avatar" aria-hidden>
-            {me.nickname.slice(0, 1)}
-          </span>
-        )}
-        <span className="user-nickname">{me.nickname}</span>
+        {me.nickname}
       </button>
       <button
         type="button"

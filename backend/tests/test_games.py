@@ -1,8 +1,8 @@
 from httpx import AsyncClient
 
 
-async def login(client: AsyncClient, nickname: str) -> int:
-    response = await client.post("/api/auth/guest", json={"nickname": nickname})
+async def login(client: AsyncClient) -> int:
+    response = await client.post("/api/auth/guest", json={})
     return response.json()["id"]
 
 
@@ -15,7 +15,7 @@ async def play(client: AsyncClient, score: int) -> int:
 
 
 async def test_finished_game_updates_best_score_and_ranking(client: AsyncClient) -> None:
-    user_id = await login(client, "랭킹도전")
+    user_id = await login(client)
 
     assert await play(client, 50_000_000) == 204
     assert await play(client, 10) == 204  # 낮은 점수는 최고 점수를 바꾸지 않는다.
@@ -34,7 +34,7 @@ async def test_finished_game_updates_best_score_and_ranking(client: AsyncClient)
 
 
 async def test_user_without_record_has_no_ranking(client: AsyncClient) -> None:
-    await login(client, "기록없음")
+    await login(client)
 
     response = await client.get("/api/rankings/me")
 
@@ -43,7 +43,7 @@ async def test_user_without_record_has_no_ranking(client: AsyncClient) -> None:
 
 
 async def test_game_cannot_be_finished_twice(client: AsyncClient) -> None:
-    await login(client, "두번제출")
+    await login(client)
     game_id = (await client.post("/api/games")).json()["gameId"]
     body = {"score": 100, "maxStage": 2}
 
@@ -55,10 +55,10 @@ async def test_game_cannot_be_finished_twice(client: AsyncClient) -> None:
 
 
 async def test_other_users_game_cannot_be_finished(client: AsyncClient) -> None:
-    await login(client, "주인")
+    await login(client)
     game_id = (await client.post("/api/games")).json()["gameId"]
 
-    await login(client, "남의게임")
+    await login(client)
     response = await client.post(f"/api/games/{game_id}/finish", json={"score": 100, "maxStage": 2})
 
     assert response.status_code == 404

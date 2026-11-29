@@ -31,13 +31,13 @@ async def test_kakao_login_redirects_to_kakao_with_state(client: AsyncClient) ->
     assert KAKAO_STATE_COOKIE_NAME in response.cookies
 
 
-async def test_kakao_callback_creates_user_with_profile_image(
+async def test_kakao_callback_creates_user(
     client: AsyncClient, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     kakao_id = secrets.token_hex(8)
 
     async def fake_fetch_profile(code: str) -> KakaoProfile:
-        return KakaoProfile(kakao_id, "길동", "https://k.kakaocdn.net/thumb.jpg")
+        return KakaoProfile(kakao_id, "길동")
 
     monkeypatch.setattr(kakao_client, "fetch_profile", fake_fetch_profile)
     client.cookies.set(KAKAO_STATE_COOKIE_NAME, "same-state", path="/api/auth/kakao")
@@ -50,7 +50,6 @@ async def test_kakao_callback_creates_user_with_profile_image(
     me = (await client.get("/api/users/me")).json()
     assert me["provider"] == "kakao"
     assert me["nickname"] == "길동"
-    assert me["profileImageUrl"] == "https://k.kakaocdn.net/thumb.jpg"
 
 
 async def test_kakao_callback_with_wrong_state_does_not_log_in(client: AsyncClient) -> None:

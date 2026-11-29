@@ -3,6 +3,8 @@
 디저트를 떨어뜨려 같은 디저트끼리 합쳐 **2단케이크**까지 완성하는 물리 퍼즐 웹게임입니다.
 혼자 최고 점수에 도전해 랭킹에 오르거나, **실시간 1:1 대전**을 할 수 있습니다.
 
+<!-- 두 이미지 높이가 같아지도록 가로세로 비율대로 너비를 나눴다. 사이 간격(약 10px)은 태그 사이 공백 두 칸이다. -->
+<p><img src="docs/images/screenshot.webp" alt="Dessertgame 플레이 화면" width="68%">&nbsp;&nbsp;<img src="docs/images/gameplay.webp" alt="Dessertgame 플레이 영상" width="30.9%"></p>
 
 | 항목 | 내용 |
 |---|---|
@@ -21,7 +23,7 @@
 ### 실시간 1:1 대전
 
 - WebSocket 연결 하나로 방 목록 → 입장 → 준비 → 대전 → 결과까지 이어집니다.
-- 방은 5개, 방마다 2자리입니다. 두 사람이 모두 준비하면 3초 카운트다운 뒤 5분 동안 겨룹니다.
+- 방은 10개, 방마다 2자리입니다. 두 사람이 모두 준비하면 3초 카운트다운 뒤 5분 동안 겨룹니다.
 - 두 사람은 같은 시드를 받아 **같은 재료 순서**로 플레이하고, 상대 보드와 점수를 실시간으로 봅니다.
 - 시간이 끝나면 점수가 높은 쪽이 이기고, 한 명이 나가거나 연결이 끊기면 남은 사람이 이깁니다.
 - 대전 결과는 저장되어 프로필의 승·패·승률에 쌓이고, 방 안에서 채팅을 할 수 있습니다.
@@ -33,13 +35,20 @@
 
 ### 로그인과 프로필
 
-- 카카오 로그인 또는 닉네임만 정하는 비회원 로그인(랜덤 닉네임 기본값)을 지원합니다.
+- 카카오 로그인과 비회원 로그인을 지원합니다. 비회원 닉네임은 서버가 랜덤으로 정하고 바꿀 수 없습니다.
 - 인증은 JWT를 HttpOnly 쿠키에 담아 처리합니다.
-- 프로필 창에서 닉네임을 바꾸고 대전 전적을 확인할 수 있습니다. 카카오 사용자는 프로필 사진도 보입니다.
+- 프로필 창에서 대전 전적을 확인하고, 카카오 회원은 닉네임을 바꿀 수 있습니다.
+
+### 버그 제보 및 문의
+
+- 오른쪽 아래 버튼을 누르면 게시판 페이지(`/board`)로 이동합니다.
+- 댓글을 남기고, 댓글을 누르면 대댓글을 보고 답글을 달 수 있습니다.
+- 로그인하지 않아도 쓸 수 있습니다. 카카오 회원은 닉네임, 그 밖에는 "비회원"으로 표시합니다.
 
 ### 그 밖에
 
 - 배경음악과 효과음을 켜고 끌 수 있습니다.
+- 오늘·누적 방문자 수를 보여 줍니다. 같은 브라우저는 하루(한국 시간)에 한 번만 셉니다.
 - 모바일 화면에 맞춘 반응형 레이아웃을 지원합니다.
 
 ## 합체 단계
@@ -57,6 +66,7 @@
 | 인프라 | Vercel(프론트엔드), Render(백엔드, Docker), Docker Compose(로컬) |
 | CI/CD | GitHub Actions |
 | 테스트 | Vitest, pytest |
+| AI | Claude(코드 작성), Gemini(이미지 생성) |
 
 ## 아키텍처
 
@@ -87,12 +97,16 @@ GitHub push ─▶ GitHub Actions(검사·테스트) ─▶ 통과한 main 커�
 | POST | `/api/auth/guest` | 비회원 로그인 |
 | POST | `/api/auth/logout` | 로그아웃 |
 | GET | `/api/users/me` | 내 정보 |
-| PATCH | `/api/users/me` | 닉네임 변경 |
+| PATCH | `/api/users/me` | 닉네임 변경 (카카오 회원만) |
 | POST | `/api/games` | 게임 시작 |
 | POST | `/api/games/{id}/finish` | 게임 종료, 점수 제출 |
 | GET | `/api/rankings` | 전체 랭킹 |
 | GET | `/api/rankings/me` | 내 순위 |
-| POST | `/api/visits` | 방문 기록, 오늘·누적 방문 수 |
+| POST | `/api/visits` | 방문 기록(하루 한 번), 오늘·누적 방문 수 |
+| GET | `/api/board/comments` | 게시판 댓글 목록 |
+| POST | `/api/board/comments` | 댓글 쓰기 |
+| GET | `/api/board/comments/{id}/replies` | 대댓글 목록 |
+| POST | `/api/board/comments/{id}/replies` | 대댓글 쓰기 |
 | WS | `/ws/battle` | 실시간 1:1 대전 |
 
 ## 폴더 구조
@@ -103,8 +117,8 @@ GitHub push ─▶ GitHub Actions(검사·테스트) ─▶ 통과한 main 커�
 │   └── src/
 │       ├── app/           라우터, 전역 Provider
 │       ├── pages/         로비, 혼자 하기, 대전, 랭킹
-│       ├── features/      game · battle · auth · ranking · sound · visits
-│       ├── shared/        API 클라이언트, 공용 타입
+│       ├── features/      game · battle · auth · ranking · board · sound · visits
+│       ├── shared/        API 클라이언트, 공용 타입·컴포넌트
 │       └── styles/        global.css
 ├── backend/               FastAPI 앱
 │   ├── app/

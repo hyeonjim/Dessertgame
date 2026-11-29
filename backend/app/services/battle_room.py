@@ -1,5 +1,8 @@
-"""대전 방 5개의 상태와 진행(입장·준비·타이머·승패·채팅)을 서버 메모리에 둔다.
+"""대전 방 10개의 상태와 진행(입장·관전·준비·타이머·승패·채팅)을 서버 메모리에 둔다.
 
+- 자리 2개가 다 찼거나 게임 중인 방에 들어오면 관전자가 된다.
+  관전자는 양쪽 보드를 보고 채팅할 수 있다.
+- 관전 중에 빈자리가 생기면 준비 버튼으로 그 자리에 앉는다.
 - 서버 한 대 구성이라 메모리로 충분하다. 서버를 다시 켜면 방 상태는 사라진다.
 - 모든 처리는 이벤트 루프 하나(스레드 하나)에서 돈다. 빈 자리를 찾고 앉히는 사이에 await가 없으므로
   두 사람이 동시에 마지막 자리를 눌러도 한 명만 앉는다. 그래서 따로 Lock을 걸지 않는다.
@@ -29,13 +32,14 @@ from app.schemas.battle import (
 logger = logging.getLogger(__name__)
 
 SEAT_COUNT = 2
+SPECTATOR_LIMIT = 20
 COUNTDOWN_SECONDS = 3
 BATTLE_DURATION_SECONDS = 300
 
 # timeout: 시간이 끝남 / leave: 한 명이 나가거나 연결이 끊김
 EndReason = Literal["timeout", "leave"]
 # 방에 못 들어간 이유. 화면에 보일 문장은 프론트엔드가 언어에 맞게 고른다.
-JoinErrorCode = Literal["already_in_room", "in_other_window", "room_playing", "room_full"]
+JoinErrorCode = Literal["already_in_room", "in_other_window", "spectators_full"]
 # message: 사용자가 보낸 채팅 / join·leave: 입장·퇴장 알림 (text는 빈 문자열)
 ChatKind = Literal["message", "join", "leave"]
 
@@ -56,6 +60,8 @@ class Client:
     room: Room | None = None
     ready: bool = False
     score: int = 0
+    # 마지막으로 받은 내 보드. 게임 중에 들어온 관전자에게 보여 준다.
+    items: list[BoardItem] = field(default_factory=list)
 
 
 @dataclass(eq=False)
@@ -63,20 +69,31 @@ class Room:
     id: int
     # 자리 0 = 왼쪽, 1 = 오른쪽. 빈 자리는 None
     seats: list[Client | None] = field(default_factory=lambda: [None] * SEAT_COUNT)
+    spectators: list[Client] = field(default_factory=list)
     playing: bool = False
     # 카운트다운이 끝나고 실제로 시작하는 시각
     started_at: datetime | None = None
     timer: asyncio.Task[None] | None = None
+    seed: int = 0
 
     @property
     def players(self) -> list[Client]:
         return [client for client in self.seats if client is not None]
 
-    def opponent_of(self, client: Client) -> Client | None:
-        return next((player for player in self.players if player is not client), None)
+    @property
+    def members(self) -> list[Client]:
+        """방에 있는 모든 사람(선수 + 관전자). 방 상태·채팅·게임 진행은 모두에게 보낸다."""
+        return self.players + self.spectators
 
     def summary(self) -> dict[str, Any]:
-        return {"id": self.id, "playerCount": len(self.players), "playing": self.playing}
+        return {
+            "id": self.id,
+            "playerCount": len(self.players),
+            "playing": self.playing,
+            "spectatorCount": len(self.spectators),
+            # 자리 순서대로 닉네임. 빈 자리는 None
+            "nicknames": [client.nickname if client else None for client in self.seats],
+        }
 
     def state_message(self) -> dict[str, Any]:
         seats = [
@@ -105,7 +122,7 @@ SaveResult = Callable[[MatchResult], Awaitable[None]]
 
 
 class BattleHub:
-    """접속한 모든 사용자와 방 5개를 관리한다."""
+    """접속한 모든 사용자와 방 10개를 관리한다."""
 
     def __init__(
         self,
@@ -150,11 +167,16 @@ class BattleHub:
             await self._send(client, {"type": "room.error", "payload": {"code": error}})
             return
 
-        # 들어온 순서대로 왼쪽부터 채운다. 왼쪽 사람이 나갔으면 다음 사람이 왼쪽에 앉는다.
-        room.seats[room.seats.index(None)] = client
         client.room = room
         client.ready = False
-        await self._broadcast(room.players, room.state_message())
+        if room.playing or None not in room.seats:
+            room.spectators.append(client)
+        else:
+            # 들어온 순서대로 왼쪽부터 채운다. 왼쪽 사람이 나갔으면 다음 사람이 왼쪽에 앉는다.
+            room.seats[room.seats.index(None)] = client
+        await self._broadcast(room.members, room.state_message())
+        if room.playing:
+            await self._send_game_in_progress(room, client)
         await self._broadcast_chat(room, "join", client.nickname)
         await self._broadcast_lobby()
 
@@ -162,29 +184,30 @@ class BattleHub:
         if client.room:
             return "already_in_room"
         if any(
-            player.user_id == client.user_id
+            member.user_id == client.user_id
             for other in self.rooms.values()
-            for player in other.players
+            for member in other.members
         ):
             return "in_other_window"
-        if room.playing:
-            return "room_playing"
-        if None not in room.seats:
-            return "room_full"
+        is_spectator = room.playing or None not in room.seats
+        if is_spectator and len(room.spectators) >= SPECTATOR_LIMIT:
+            return "spectators_full"
         return None
 
     async def _leave_room(self, client: Client) -> None:
         room = client.room
         if room is None:
             return
-        # 게임 중에 나가면 남은 사람이 이긴다.
-        if room.playing:
-            await self._end_game(room, "leave", leaver=client)
-
-        room.seats[room.seats.index(client)] = None
+        if client in room.spectators:
+            room.spectators.remove(client)
+        else:
+            # 게임 중에 선수가 나가면 남은 사람이 이긴다.
+            if room.playing:
+                await self._end_game(room, "leave", leaver=client)
+            room.seats[room.seats.index(client)] = None
         client.room = None
         client.ready = False
-        await self._broadcast(room.players, room.state_message())
+        await self._broadcast(room.members, room.state_message())
         await self._broadcast_chat(room, "leave", client.nickname)
         await self._broadcast_lobby()
 
@@ -192,8 +215,15 @@ class BattleHub:
         room = client.room
         if room is None or room.playing:
             return
+        # 관전자는 빈자리가 있을 때 준비를 누르면 그 자리에 앉는다.
+        if client in room.spectators:
+            if not ready or None not in room.seats:
+                return
+            room.spectators.remove(client)
+            room.seats[room.seats.index(None)] = client
+            await self._broadcast_lobby()
         client.ready = ready
-        await self._broadcast(room.players, room.state_message())
+        await self._broadcast(room.members, room.state_message())
         if None not in room.seats and all(player.ready for player in room.players):
             await self._start_game(room)
 
@@ -204,43 +234,65 @@ class BattleHub:
         room.started_at = datetime.now(UTC) + timedelta(seconds=self.countdown_seconds)
         for player in room.players:
             player.score = 0
+            player.items = []
 
         # 시각 대신 "몇 ms 뒤"를 보낸다.
         # 사용자 컴퓨터 시계가 서버와 달라도 카운트다운이 어긋나지 않는다.
-        await self._broadcast(
-            room.players,
-            {
-                "type": "game.start",
-                "payload": {
-                    # 두 사람에게 같은 시드를 줘서 떨어지는 디저트 순서를 같게 만든다.
-                    "seed": secrets.randbelow(2**32),
-                    "startsInMs": round(self.countdown_seconds * 1000),
-                    "durationMs": round(self.duration_seconds * 1000),
-                },
-            },
-        )
-        await self._broadcast(room.players, room.state_message())
+        # 두 사람에게 같은 시드를 줘서 떨어지는 디저트 순서를 같게 만든다.
+        room.seed = secrets.randbelow(2**32)
+        await self._broadcast(room.members, self._game_start_message(room))
+        await self._broadcast(room.members, room.state_message())
         await self._broadcast_lobby()
         room.timer = asyncio.create_task(self._end_when_time_is_up(room))
+
+    def _game_start_message(self, room: Room) -> dict[str, Any]:
+        assert room.started_at
+        starts_in = room.started_at - datetime.now(UTC)
+        return {
+            "type": "game.start",
+            "payload": {
+                "seed": room.seed,
+                # 게임 중에 들어온 관전자에게는 음수(이미 시작한 지 몇 ms)가 간다.
+                "startsInMs": round(starts_in.total_seconds() * 1000),
+                "durationMs": round(self.duration_seconds * 1000),
+            },
+        }
+
+    async def _send_game_in_progress(self, room: Room, spectator: Client) -> None:
+        """게임 중에 들어온 관전자에게 남은 시간과 양쪽 보드를 보낸다."""
+        await self._send(spectator, self._game_start_message(room))
+        for seat, player in enumerate(room.seats):
+            assert player
+            await self._send(spectator, self._board_message(seat, player))
+
+    @staticmethod
+    def _board_message(seat: int, player: Client) -> dict[str, Any]:
+        return {
+            "type": "board.state",
+            "payload": {"seat": seat, "items": player.items, "score": player.score},
+        }
 
     async def _end_when_time_is_up(self, room: Room) -> None:
         await asyncio.sleep(self.countdown_seconds + self.duration_seconds)
         await self._end_game(room, "timeout")
 
     async def _relay_game_state(self, client: Client, items: list[BoardItem], score: int) -> None:
-        """내 보드와 점수를 기록하고 상대에게 그대로 전달한다.
+        """내 보드와 점수를 기록하고 방의 다른 사람(상대·관전자)에게 그대로 전달한다.
 
-        카운트다운 중에 온 상태는 무시한다.
+        카운트다운 중에 온 상태와 관전자가 보낸 상태는 무시한다.
         """
         room = client.room
-        if room is None or not room.playing or datetime.now(UTC) < room.started_at:
+        if (
+            room is None
+            or client not in room.seats
+            or not room.playing
+            or datetime.now(UTC) < room.started_at
+        ):
             return
         client.score = score
-        opponent = room.opponent_of(client)
-        if opponent:
-            await self._send(
-                opponent, {"type": "opponent.state", "payload": {"items": items, "score": score}}
-            )
+        client.items = items
+        message = self._board_message(room.seats.index(client), client)
+        await self._broadcast([member for member in room.members if member is not client], message)
 
     async def _end_game(self, room: Room, reason: EndReason, leaver: Client | None = None) -> None:
         if not room.playing:
@@ -265,13 +317,13 @@ class BattleHub:
         for player in room.players:
             player.ready = False
         await self._broadcast(
-            room.players,
+            room.members,
             {
                 "type": "game.end",
                 "payload": {"winnerSeat": winner_seat, "scores": list(scores), "reason": reason},
             },
         )
-        await self._broadcast(room.players, room.state_message())
+        await self._broadcast(room.members, room.state_message())
         await self._broadcast_lobby()
 
         result = MatchResult(
@@ -299,7 +351,7 @@ class BattleHub:
     ) -> None:
         sent_at = datetime.now(UTC).isoformat()
         await self._broadcast(
-            room.players,
+            room.members,
             {
                 "type": "chat.message",
                 "payload": {"kind": kind, "nickname": nickname, "text": text, "sentAt": sent_at},

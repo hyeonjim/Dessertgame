@@ -14,6 +14,9 @@ import type { Battle } from '../useBattle';
 import { BoardSnapshot } from './BoardSnapshot';
 import { ChatPanel } from './ChatPanel';
 
+/** 0 = 왼쪽 자리, 1 = 오른쪽 자리 */
+type SeatIndex = 0 | 1;
+
 /** 남은 시간이 이보다 적으면 시계를 빨갛게 바꾼다(ms) */
 const HURRY_MS = 60_000;
 
@@ -43,6 +46,7 @@ interface BattleRoomProps {
 /**
  * 대전 방. 왼쪽 보드(자리 0) / 가운데 시간·점수·다음 재료 / 오른쪽 보드(자리 1) / 채팅.
  * 내 자리 보드만 직접 플레이하고, 상대 자리는 서버가 전달한 스냅샷을 그린다.
+ * 관전자는 두 자리 모두 스냅샷으로 보고, 빈자리가 생기면 준비를 눌러 앉는다.
  */
 export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
   const myScore = useGameStore((state) => state.score);
@@ -59,14 +63,16 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
     return () => clearTimeout(timer);
   }, [overflowNoticeAt]);
 
-  const seatScore = (seatIndex: number) => {
+  const seatScore = (seatIndex: SeatIndex) => {
     if (battle.result) return battle.result.scores[seatIndex];
     if (!battle.isPlaying) return 0;
-    return seatIndex === battle.mySeatIndex ? myScore : battle.opponent.score;
+    return seatIndex === battle.mySeatIndex ? myScore : battle.boards[seatIndex].score;
   };
 
-  const seatBoard = (seatIndex: number) => {
-    if (seatIndex !== battle.mySeatIndex) return <BoardSnapshot items={battle.opponent.items} />;
+  const seatBoard = (seatIndex: SeatIndex) => {
+    if (seatIndex !== battle.mySeatIndex) {
+      return <BoardSnapshot items={battle.boards[seatIndex].items} />;
+    }
     if (!battle.isPlaying) return <BoardSnapshot items={battle.myFinalItems} />;
     return (
       <GameCanvas
@@ -78,7 +84,9 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
   };
 
   const leave = () => {
-    if (room.playing && !window.confirm(text.battleRoom.leaveConfirm)) return;
+    if (room.playing && !battle.isSpectator && !window.confirm(text.battleRoom.leaveConfirm)) {
+      return;
+    }
     battle.leaveRoom();
   };
 
@@ -89,15 +97,20 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
     return battle.result.winnerSeat === seatIndex ? 'win' : 'lose';
   };
 
-  const renderSeat = (seatIndex: number) => {
+  const renderSeat = (seatIndex: SeatIndex) => {
     const seat = room.seats[seatIndex];
     const isMine = seatIndex === battle.mySeatIndex;
     const outcome = seatOutcome(seatIndex);
+    const seatClassName = battle.isSpectator
+      ? 'battle-seat'
+      : isMine
+        ? 'battle-seat battle-seat--mine'
+        : 'battle-seat battle-seat--rival';
     return (
-      <div className={isMine ? 'battle-seat battle-seat--mine' : 'battle-seat battle-seat--rival'}>
+      <div className={seatClassName}>
         <div className="battle-board">
           {seatBoard(seatIndex)}
-          {isMine && battle.isCountingDown && (
+          {(isMine || battle.isSpectator) && battle.isCountingDown && (
             <p className="battle-board-notice">{battle.countdownSeconds}</p>
           )}
           {isMine && overflowNoticeAt !== null && (
@@ -132,16 +145,18 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
 
   const remainingMs = battle.remainingMs ?? BATTLE_DURATION_SECONDS * 1000;
   const isHurry = room.playing && remainingMs < HURRY_MS;
-  const myOutcome = seatOutcome(battle.mySeatIndex);
+  const myOutcome = battle.isSpectator ? null : seatOutcome(battle.mySeatIndex);
   // 점수 상자 순서: 내 자리 먼저
-  const scoreOrder = battle.mySeatIndex === 1 ? [1, 0] : [0, 1];
+  const scoreOrder: SeatIndex[] = battle.mySeatIndex === 1 ? [1, 0] : [0, 1];
 
   return (
     <>
       {/* 배경은 battle-layout 바깥에 둔다. battle-layout의 transform(-translate-x-1/2) 안에 있으면
           fixed가 화면이 아니라 battle-layout 기준이 되어 배경이 잘린다. */}
       <div className="play-background" aria-hidden />
-      <section className="battle-layout">
+      <section
+        className={battle.isSpectator ? 'battle-layout battle-layout--spectating' : 'battle-layout'}
+      >
         {renderSeat(0)}
 
         <div className="battle-center">
@@ -175,7 +190,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
           </div>
 
           {/* 다음 재료: 내 것만 보여 준다 (판이 진행 중일 때) */}
-          {battle.isPlaying && (
+          {battle.isPlaying && !battle.isSpectator && (
             <div className="battle-next">
               <NextDessert />
             </div>
@@ -194,11 +209,19 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
                 )}
               </>
             )}
-            {!room.playing && (
+            {battle.isSpectator && (
+              <p className="battle-result-reason">{text.battleRoom.spectating}</p>
+            )}
+            {/* 관전자는 빈자리가 있을 때만 준비(= 자리에 앉기)를 누를 수 있다 */}
+            {!room.playing && !(battle.isSpectator && isFull) && (
               <>
                 {!myOutcome && (
                   <p className="battle-result-reason">
-                    {isFull ? text.battleRoom.startsWhenReady : text.battleRoom.waitingForRival}
+                    {battle.isSpectator
+                      ? text.battleRoom.seatOpen
+                      : isFull
+                        ? text.battleRoom.startsWhenReady
+                        : text.battleRoom.waitingForRival}
                   </p>
                 )}
                 <button
@@ -212,7 +235,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
                 >
                   {mySeat?.ready
                     ? text.battleRoom.cancelReady
-                    : battle.result
+                    : battle.result && !battle.isSpectator
                       ? text.battleRoom.playAgain
                       : text.battleRoom.ready}
                 </button>
@@ -231,7 +254,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
           <StageChain />
           <ChatPanel
             messages={battle.chat}
-            myNickname={mySeat?.nickname ?? null}
+            myNickname={battle.myNickname}
             onSend={battle.sendChat}
           />
         </div>

@@ -3,6 +3,8 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from pydantic.alias_generators import to_camel
 
+from app.services.random_nickname import Language
+
 # 2~12자, 한글·영문·숫자. 앞뒤 공백은 지운다. 다른 사람과 같은 닉네임도 쓸 수 있다.
 Nickname = Annotated[
     str,
@@ -13,7 +15,9 @@ Nickname = Annotated[
 
 
 class GuestLoginRequest(BaseModel):
-    nickname: Nickname
+    """비회원 닉네임은 서버가 이 언어로 랜덤하게 만든다."""
+
+    language: Language = "ko"
 
 
 class NicknameUpdateRequest(BaseModel):
@@ -28,7 +32,6 @@ class UserResponse(BaseModel):
     id: int
     provider: Literal["kakao", "guest"]
     nickname: str
-    profile_image_url: str | None
     best_score: int
     wins: int
     losses: int

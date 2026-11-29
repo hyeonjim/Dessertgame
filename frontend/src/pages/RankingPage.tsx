@@ -11,7 +11,7 @@ export function RankingPage() {
   const text = useText();
 
   return (
-    <section className="page">
+    <section className="page ranking-page">
       <h1 className="page-title ranking-title">
         <img src={trophyImage} alt="" className="ranking-trophy" />
         {text.ranking.title}

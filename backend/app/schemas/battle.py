@@ -11,7 +11,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter
 from pydantic.alias_generators import to_camel
 
-ROOM_COUNT = 5
+ROOM_COUNT = 10
 CHAT_MAX_LENGTH = 100
 # 보드에 동시에 놓일 수 있는 재료 수보다 넉넉하게 잡은 상한. 지나치게 큰 메시지를 막는다.
 BOARD_MAX_ITEMS = 300

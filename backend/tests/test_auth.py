@@ -1,35 +1,38 @@
+import re
+
+import pytest
 from httpx import AsyncClient
 
 from app.core.security import AUTH_COOKIE_NAME, create_access_token, decode_access_token
+from app.services.random_nickname import Language, create_random_nickname
 
 
 async def test_guest_login_sets_cookie_and_returns_user(client: AsyncClient) -> None:
-    response = await client.post("/api/auth/guest", json={"nickname": "  케이크장인  "})
+    response = await client.post("/api/auth/guest", json={"language": "ko"})
 
     assert response.status_code == 200
     body = response.json()
     assert body["provider"] == "guest"
-    assert body["nickname"] == "케이크장인"
+    assert re.fullmatch(r"[가-힣]+\d{1,2}", body["nickname"])
     assert body["bestScore"] == 0
     assert AUTH_COOKIE_NAME in response.cookies
 
 
-async def test_same_nickname_can_be_used_twice(client: AsyncClient) -> None:
-    first = await client.post("/api/auth/guest", json={"nickname": "같은닉네임"})
-    second = await client.post("/api/auth/guest", json={"nickname": "같은닉네임"})
+async def test_guest_cannot_choose_nickname(client: AsyncClient) -> None:
+    response = await client.post("/api/auth/guest", json={"nickname": "내가정할래"})
 
-    assert first.status_code == second.status_code == 200
-    assert first.json()["id"] != second.json()["id"]
+    assert response.status_code == 200
+    assert response.json()["nickname"] != "내가정할래"
 
 
-async def test_invalid_nickname_is_rejected(client: AsyncClient) -> None:
-    for nickname in ["a", "열세글자가넘는아주긴닉네임", "공백 있음", "특수!문자"]:
-        response = await client.post("/api/auth/guest", json={"nickname": nickname})
-        assert response.status_code == 422, nickname
+@pytest.mark.parametrize("language", ["ko", "en"])
+def test_random_nickname_follows_nickname_rule(language: Language) -> None:
+    for _ in range(200):
+        assert re.fullmatch(r"[가-힣a-zA-Z0-9]{2,12}", create_random_nickname(language))
 
 
 async def test_me_returns_logged_in_user(client: AsyncClient) -> None:
-    login = await client.post("/api/auth/guest", json={"nickname": "나야나"})
+    login = await client.post("/api/auth/guest", json={})
 
     response = await client.get("/api/users/me")
 
@@ -49,7 +52,7 @@ async def test_me_with_invalid_token_is_rejected(client: AsyncClient) -> None:
 
 
 async def test_logout_clears_cookie(client: AsyncClient) -> None:
-    await client.post("/api/auth/guest", json={"nickname": "로그아웃"})
+    await client.post("/api/auth/guest", json={})
 
     response = await client.post("/api/auth/logout")
 

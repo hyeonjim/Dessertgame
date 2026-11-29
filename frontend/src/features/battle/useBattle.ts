@@ -4,6 +4,7 @@ import { useEffect, useReducer, useRef, useState, type RefObject } from 'react';
 import { meQueryOptions } from '@/features/auth/api';
 import type { BoardItem } from '@/features/game/engine/board';
 import { useGameStore } from '@/features/game/store';
+import { playBattleEndSound, playBattleStartSound } from '@/features/sound/sounds';
 
 import {
   CLOSE_CODE_UNAUTHORIZED,
@@ -23,10 +24,13 @@ export type Battle = ReturnType<typeof useBattle>;
 /** connecting: 연결 중 / open: 연결됨 / unauthorized: 로그인 필요 / closed: 연결 끊김 */
 export type ConnectionStatus = 'connecting' | 'open' | 'unauthorized' | 'closed';
 
-interface BoardState {
+interface SeatBoard {
   items: BoardItem[];
   score: number;
 }
+
+/** 자리별 보드. 선수는 상대 자리만, 관전자는 두 자리 모두 서버가 보내 준 것으로 채운다. */
+type SeatBoards = [SeatBoard, SeatBoard];
 
 /** 이번 판 일정. 서버가 보낸 "몇 ms 뒤"를 받은 순간의 내 컴퓨터 시각 기준으로 바꿔 둔다. */
 interface GameSchedule {
@@ -43,7 +47,7 @@ interface BattleState {
   room: RoomState | null;
   roomError: JoinErrorCode | null;
   game: GameSchedule | null;
-  opponent: BoardState;
+  boards: SeatBoards;
   /** 판이 끝났을 때 내 보드 모습. 결과 화면에서 멈춘 보드로 보여 준다. */
   myFinalItems: BoardItem[];
   result: GameEnd | null;
@@ -59,7 +63,10 @@ type BattleAction =
   | { type: 'game.ended'; result: GameEnd; myFinalItems: BoardItem[] }
   | Exclude<ServerMessage, { type: 'game.start' | 'game.end' }>;
 
-const EMPTY_BOARD: BoardState = { items: [], score: 0 };
+const EMPTY_BOARDS: SeatBoards = [
+  { items: [], score: 0 },
+  { items: [], score: 0 },
+];
 /** 채팅은 최근 이만큼만 보관한다. */
 const CHAT_HISTORY_LIMIT = 100;
 
@@ -70,7 +77,7 @@ const INITIAL_STATE: BattleState = {
   room: null,
   roomError: null,
   game: null,
-  opponent: EMPTY_BOARD,
+  boards: EMPTY_BOARDS,
   myFinalItems: [],
   result: null,
   chat: [],
@@ -104,7 +111,7 @@ function battleReducer(state: BattleState, action: BattleAction): BattleState {
         ? {
             ...state,
             room: action.payload,
-            opponent: EMPTY_BOARD,
+            boards: EMPTY_BOARDS,
             myFinalItems: [],
             result: null,
           }
@@ -113,9 +120,13 @@ function battleReducer(state: BattleState, action: BattleAction): BattleState {
     case 'room.error':
       return { ...state, roomId: null, roomError: action.payload.code };
     case 'game.scheduled':
-      return { ...state, game: action.game, opponent: EMPTY_BOARD, myFinalItems: [], result: null };
-    case 'opponent.state':
-      return { ...state, opponent: action.payload };
+      return { ...state, game: action.game, boards: EMPTY_BOARDS, myFinalItems: [], result: null };
+    case 'board.state': {
+      const { seat, items, score } = action.payload;
+      const boards: SeatBoards = [...state.boards];
+      boards[seat] = { items, score };
+      return { ...state, boards };
+    }
     case 'game.ended':
       return { ...state, game: null, result: action.result, myFinalItems: action.myFinalItems };
     case 'chat.message':
@@ -143,6 +154,8 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
     const handleMessage = (message: ServerMessage) => {
       switch (message.type) {
         case 'game.start': {
+          // 게임 중에 들어온 관전자(이미 시작한 판)에게는 시작음을 틀지 않는다.
+          if (message.payload.startsInMs > 0) playBattleStartSound();
           const startsAt = Date.now() + message.payload.startsInMs;
           const endsAt = startsAt + message.payload.durationMs;
           dispatch({
@@ -152,6 +165,7 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
           break;
         }
         case 'game.end':
+          playBattleEndSound();
           // 내 보드(GameCanvas)가 사라지기 전에 마지막 모습을 남겨 둔다.
           dispatch({
             type: 'game.ended',
@@ -184,6 +198,9 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
 
   const { game } = state;
   const isPlaying = game !== null && now >= game.startsAt;
+  const mySeatIndex = state.room?.seats.findIndex((seat) => seat?.userId === me?.id) ?? -1;
+  /** 방에 있지만 자리에 앉지 않았으면 관전자 */
+  const isSpectator = state.room !== null && mySeatIndex === -1;
 
   // 카운트다운·남은 시간 표시용 시계
   useEffect(() => {
@@ -192,9 +209,9 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
     return () => clearInterval(timer);
   }, [game]);
 
-  // 대전 중 내 보드 상태 전송
+  // 대전 중 내 보드 상태 전송 (관전자는 보내지 않는다)
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || isSpectator) return;
     const timer = setInterval(() => {
       const items = snapshotRef.current?.() ?? [];
       sendMessage(socketRef.current, {
@@ -203,14 +220,17 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
       });
     }, 1000 / STATE_SEND_RATE_HZ);
     return () => clearInterval(timer);
-  }, [isPlaying, snapshotRef]);
+  }, [isPlaying, isSpectator, snapshotRef]);
 
   return {
     connection: state.connection,
     rooms: state.rooms,
     room: state.room,
-    /** 내 자리 (0 = 왼쪽, 1 = 오른쪽). 방에 없으면 -1 */
-    mySeatIndex: state.room?.seats.findIndex((seat) => seat?.userId === me?.id) ?? -1,
+    /** 내 자리 (0 = 왼쪽, 1 = 오른쪽). 방에 없거나 관전 중이면 -1 */
+    mySeatIndex,
+    isSpectator,
+    /** 채팅에서 내 메시지를 구분하는 데 쓴다 (관전자도 채팅한다) */
+    myNickname: me?.nickname ?? null,
     roomError: state.roomError,
     isPlaying,
     isCountingDown: game !== null && !isPlaying,
@@ -220,7 +240,7 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
     remainingMs: game
       ? Math.max(0, Math.min(game.endsAt - game.startsAt, game.endsAt - now))
       : null,
-    opponent: state.opponent,
+    boards: state.boards,
     myFinalItems: state.myFinalItems,
     result: state.result,
     chat: state.chat,

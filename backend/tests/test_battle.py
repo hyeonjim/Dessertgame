@@ -13,7 +13,7 @@ from starlette.websockets import WebSocketDisconnect
 from app.api.routes.battle_ws import CLOSE_CODE_UNAUTHORIZED
 from app.main import app
 from app.schemas.battle import client_message_adapter
-from app.services.battle_room import BattleHub, Client, MatchResult
+from app.services.battle_room import SPECTATOR_LIMIT, BattleHub, Client, MatchResult
 
 COUNTDOWN_SECONDS = 0.01
 DURATION_SECONDS = 0.05
@@ -81,11 +81,12 @@ async def test_connect_sends_room_list(setup: Setup) -> None:
     _, connection = await setup.connect(1)
 
     rooms = connection.last("lobby.rooms")["rooms"]
-    assert [room["id"] for room in rooms] == [1, 2, 3, 4, 5]
+    assert [room["id"] for room in rooms] == list(range(1, 11))
     assert all(room["playerCount"] == 0 and not room["playing"] for room in rooms)
+    assert rooms[0]["nicknames"] == [None, None]
 
 
-async def test_players_sit_left_then_right_and_third_is_refused(setup: Setup) -> None:
+async def test_players_sit_left_then_right_and_third_spectates(setup: Setup) -> None:
     first, first_connection = await setup.connect(1)
     second, _ = await setup.connect(2)
     third, third_connection = await setup.connect(3)
@@ -94,10 +95,15 @@ async def test_players_sit_left_then_right_and_third_is_refused(setup: Setup) ->
     await setup.send(second, join(1))
     await setup.send(third, join(1))
 
-    seats = first_connection.last("room.state")["seats"]
+    seats = third_connection.last("room.state")["seats"]
     assert [seat["userId"] for seat in seats] == [1, 2]
-    assert third_connection.last("room.error")["code"] == "room_full"
-    assert third_connection.last("lobby.rooms")["rooms"][0]["playerCount"] == 2
+    assert third.room is not None
+    notice = first_connection.last("chat.message")
+    assert (notice["kind"], notice["nickname"]) == ("join", "사용자3")
+    room = third_connection.last("lobby.rooms")["rooms"][0]
+    assert room["playerCount"] == 2
+    assert room["spectatorCount"] == 1
+    assert room["nicknames"] == ["사용자1", "사용자2"]
 
 
 async def test_newcomer_takes_empty_left_seat(setup: Setup) -> None:
@@ -130,7 +136,8 @@ async def test_higher_score_wins_when_time_is_up(setup: Setup) -> None:
 
     await setup.send(left, game_state(120))
     await setup.send(right, game_state(80))
-    assert right_connection.last("opponent.state")["score"] == 120
+    board = right_connection.last("board.state")
+    assert (board["seat"], board["score"], len(board["items"])) == (0, 120, 1)
 
     await asyncio.sleep(DURATION_SECONDS * 2)
 
@@ -196,3 +203,74 @@ def test_socket_requires_login() -> None:
         websocket.receive_json()
 
     assert error.value.code == CLOSE_CODE_UNAUTHORIZED
+
+
+async def test_spectator_sees_both_boards_and_result(setup: Setup) -> None:
+    left, right, _, _ = await start_game(setup)
+    await setup.send(left, game_state(30))
+    spectator, spectator_connection = await setup.connect(3)
+
+    await setup.send(spectator, join(1))
+    # 게임 중에 들어오면 이미 시작한 판의 시간과 지금까지의 보드를 받는다.
+    assert spectator_connection.last("game.start")["startsInMs"] <= 0
+    boards = [m["payload"] for m in spectator_connection.messages if m["type"] == "board.state"]
+    assert [(board["seat"], board["score"]) for board in boards] == [(0, 30), (1, 0)]
+
+    await setup.send(right, game_state(70))
+    assert spectator_connection.last("board.state")["seat"] == 1
+    await asyncio.sleep(DURATION_SECONDS * 2)
+    assert spectator_connection.last("game.end")["winnerSeat"] == 1
+    assert setup.results[0].player_ids == (1, 2)
+
+
+async def test_spectator_cannot_play_and_leaving_keeps_game(setup: Setup) -> None:
+    left, _, left_connection, _ = await start_game(setup)
+    spectator, _ = await setup.connect(3)
+    await setup.send(spectator, join(1))
+    board_count = sum(m["type"] == "board.state" for m in left_connection.messages)
+
+    await setup.send(spectator, game_state(999))
+    await setup.send(spectator, {"type": "chat.send", "payload": {"text": "화이팅"}})
+    await setup.hub.disconnect(spectator)
+
+    assert sum(m["type"] == "board.state" for m in left_connection.messages) == board_count
+    assert left_connection.last("chat.message")["kind"] == "leave"
+    assert any(
+        m["type"] == "chat.message" and m["payload"]["text"] == "화이팅"
+        for m in left_connection.messages
+    )
+    assert left_connection.last("room.state")["playing"]
+    assert setup.results == []
+
+
+async def test_spectator_takes_empty_seat_by_pressing_ready(setup: Setup) -> None:
+    first, _ = await setup.connect(1)
+    second, second_connection = await setup.connect(2)
+    spectator, _ = await setup.connect(3)
+    await setup.send(first, join(1))
+    await setup.send(second, join(1))
+    await setup.send(spectator, join(1))
+
+    # 자리가 다 찼을 때는 준비를 눌러도 관전자로 남는다.
+    await setup.send(spectator, ready())
+    assert [seat["userId"] for seat in second_connection.last("room.state")["seats"]] == [1, 2]
+
+    await setup.send(first, {"type": "room.leave"})
+    await setup.send(spectator, ready())
+
+    seats = second_connection.last("room.state")["seats"]
+    assert seats[0] == {"userId": 3, "nickname": "사용자3", "ready": True}
+    assert second_connection.last("lobby.rooms")["rooms"][0]["spectatorCount"] == 0
+
+
+async def test_spectators_are_limited(setup: Setup) -> None:
+    # 선수 2명 + 관전자 SPECTATOR_LIMIT명
+    for user_id in range(1, 2 + SPECTATOR_LIMIT + 1):
+        client, _ = await setup.connect(user_id)
+        await setup.send(client, join(1))
+    latecomer, latecomer_connection = await setup.connect(100)
+
+    await setup.send(latecomer, join(1))
+
+    assert latecomer_connection.last("room.error")["code"] == "spectators_full"
+    assert latecomer.room is None

@@ -18,7 +18,6 @@ class User(Base):
     provider: Mapped[str] = mapped_column(String(10))  # 'kakao' | 'guest'
     provider_id: Mapped[str | None] = mapped_column(String(64))
     nickname: Mapped[str] = mapped_column(String(12))
-    profile_image_url: Mapped[str | None] = mapped_column(String(512))  # 카카오 사용자만
 
     best_score: Mapped[int] = mapped_column(default=0, server_default="0")
     best_score_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

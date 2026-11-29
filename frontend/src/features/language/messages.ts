@@ -4,7 +4,7 @@ import type { ChatKind, EndReason, JoinErrorCode } from '@/features/battle/proto
 
 import { useLanguageStore, type Language } from './store';
 
-type RoomStatus = 'playing' | 'full' | 'waiting' | 'empty';
+type RoomStatus = 'playing' | 'waiting' | 'empty';
 type Outcome = 'win' | 'lose' | 'draw';
 
 const ko = {
@@ -27,11 +27,9 @@ const ko = {
   },
   login: {
     title: '로그인',
-    nicknamePlaceholder: '닉네임 (2~12자, 한글·영문·숫자)',
-    start: '시작하기',
     kakao: '카카오로 시작하기',
     guest: '비회원으로 시작하기',
-    error: '로그인하지 못했어요. 닉네임을 확인해 주세요.',
+    error: '로그인하지 못했어요. 다시 시도해 주세요.',
     close: '닫기',
   },
   profile: {
@@ -56,20 +54,20 @@ const ko = {
   },
   roomList: {
     title: '1:1 대전',
-    hint: '상대와 실시간으로 대결해요',
+    hint: '실시간 5분 타임어택 대결',
     roomName: (roomId: number) => `${roomId}번 방`,
     seats: (playerCount: number, seatCount: number) => `${playerCount}/${seatCount}명`,
+    emptySeat: (seatNumber: number) => `Player ${seatNumber}`,
+    spectators: (spectatorCount: number) => `관전 ${spectatorCount}명`,
     status: {
       playing: '플레이 중',
-      full: '꽉 참',
       waiting: '대기 중',
       empty: '빈 방',
     } satisfies Record<RoomStatus, string>,
     joinError: {
       already_in_room: '이미 방에 들어가 있어요.',
       in_other_window: '다른 창에서 이미 방에 들어가 있어요.',
-      room_playing: '게임이 진행 중인 방이에요.',
-      room_full: '방이 꽉 찼어요.',
+      spectators_full: '관전자가 가득 찼어요.',
     } satisfies Record<JoinErrorCode, string>,
   },
   battleRoom: {
@@ -90,6 +88,8 @@ const ko = {
     myScore: '내 점수',
     startsWhenReady: '두 명 모두 준비하면 시작해요',
     waitingForRival: '상대를 기다리는 중…',
+    spectating: '관전 중',
+    seatOpen: '빈자리가 있어요. 준비를 누르면 참가해요',
     ready: '준비',
     cancelReady: '준비 취소',
     playAgain: '다시 하기',
@@ -115,7 +115,6 @@ const ko = {
   ranking: {
     title: '랭킹',
     myRank: '내 순위',
-    myRankValue: (rank: number, score: number) => `${rank}위 · ${score}점`,
     noRecord: '기록 없음',
     loading: '불러오는 중입니다.',
     loadError: '랭킹을 불러오지 못했습니다.',
@@ -139,6 +138,18 @@ const ko = {
   visits: {
     today: (count: string) => `오늘 ${count}`,
     total: (count: string) => `누적 ${count}`,
+  },
+  board: {
+    title: '버그 제보 및 문의',
+    submit: '등록',
+    commentPlaceholder: '버그나 궁금한 점을 남겨 주세요',
+    replyPlaceholder: '답글',
+    replies: (count: number) => `답글 ${count}`,
+    loading: '불러오는 중입니다.',
+    loadError: '불러오지 못했습니다.',
+    submitError: '등록하지 못했습니다.',
+    empty: '아직 댓글이 없습니다.',
+    guest: '비회원',
   },
   notFound: {
     title: '페이지를 찾을 수 없습니다',
@@ -168,11 +179,9 @@ const en: Messages = {
   },
   login: {
     title: 'Log in',
-    nicknamePlaceholder: 'Nickname (2–12 letters or numbers)',
-    start: 'Start',
     kakao: 'Continue with Kakao',
     guest: 'Play as guest',
-    error: "Couldn't log in. Please check your nickname.",
+    error: "Couldn't log in. Please try again.",
     close: 'Close',
   },
   profile: {
@@ -197,20 +206,20 @@ const en: Messages = {
   },
   roomList: {
     title: '1:1 Battle',
-    hint: 'Face off against a rival in real time',
+    hint: 'Real-time 5-minute time attack',
     roomName: (roomId) => `Room ${roomId}`,
     seats: (playerCount, seatCount) => `${playerCount}/${seatCount} players`,
+    emptySeat: (seatNumber) => `Player ${seatNumber}`,
+    spectators: (spectatorCount) => `${spectatorCount} watching`,
     status: {
       playing: 'Playing',
-      full: 'Full',
       waiting: 'Waiting',
       empty: 'Empty',
     },
     joinError: {
       already_in_room: "You're already in a room.",
       in_other_window: "You're already in a room in another window.",
-      room_playing: 'A game is in progress in this room.',
-      room_full: 'This room is full.',
+      spectators_full: 'This room has too many spectators.',
     },
   },
   battleRoom: {
@@ -231,6 +240,8 @@ const en: Messages = {
     myScore: 'MY SCORE',
     startsWhenReady: 'Starts when both players are ready',
     waitingForRival: 'Waiting for a rival…',
+    spectating: 'Spectating',
+    seatOpen: 'A seat is open. Press READY to join',
     ready: 'READY',
     cancelReady: 'CANCEL',
     playAgain: 'PLAY AGAIN',
@@ -256,7 +267,6 @@ const en: Messages = {
   ranking: {
     title: 'Ranking',
     myRank: 'My rank',
-    myRankValue: (rank, score) => `#${rank} · ${score} pts`,
     noRecord: 'No record',
     loading: 'Loading…',
     loadError: "Couldn't load the rankings.",
@@ -280,6 +290,18 @@ const en: Messages = {
   visits: {
     today: (count) => `Today ${count}`,
     total: (count) => `Total ${count}`,
+  },
+  board: {
+    title: 'Bugs & questions',
+    submit: 'Post',
+    commentPlaceholder: 'Report a bug or ask a question',
+    replyPlaceholder: 'Reply',
+    replies: (count) => `Replies ${count}`,
+    loading: 'Loading…',
+    loadError: "Couldn't load.",
+    submitError: "Couldn't post.",
+    empty: 'No comments yet.',
+    guest: 'Guest',
   },
   notFound: {
     title: 'Page not found',

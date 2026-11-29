@@ -1,5 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
+import type { Language } from '@/features/language/store';
 import { apiFetch } from '@/shared/api/client';
 import type { User } from '@/shared/api/types';
 
@@ -13,14 +14,16 @@ export const meQueryOptions = queryOptions({
   retry: false,
 });
 
-export function loginAsGuest(nickname: string) {
-  return apiFetch<User>('/auth/guest', { method: 'POST', body: JSON.stringify({ nickname }) });
+/** 비회원 로그인. 닉네임은 서버가 이 언어로 랜덤하게 정한다. */
+export function loginAsGuest(language: Language) {
+  return apiFetch<User>('/auth/guest', { method: 'POST', body: JSON.stringify({ language }) });
 }
 
 export function logout() {
   return apiFetch<null>('/auth/logout', { method: 'POST' });
 }
 
+/** 닉네임 변경. 카카오 회원만 할 수 있다. */
 export function updateNickname(nickname: string) {
   return apiFetch<User>('/users/me', { method: 'PATCH', body: JSON.stringify({ nickname }) });
 }

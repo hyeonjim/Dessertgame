@@ -20,6 +20,7 @@ from app.core.security import clear_auth_cookie, create_access_token, set_auth_c
 from app.models import User
 from app.schemas.user import GuestLoginRequest, UserResponse
 from app.services import kakao_client
+from app.services.random_nickname import create_random_nickname
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -68,7 +69,6 @@ async def kakao_callback(
         user = User(provider="kakao", provider_id=profile.kakao_id, nickname=profile.nickname)
         db.add(user)
     user.nickname = profile.nickname
-    user.profile_image_url = profile.profile_image_url
     user.last_login_at = func.now()
     await db.commit()
 
@@ -78,8 +78,8 @@ async def kakao_callback(
 
 @router.post("/guest", response_model=UserResponse, response_model_by_alias=True)
 async def login_as_guest(body: GuestLoginRequest, db: DbSession, response: Response) -> User:
-    """닉네임으로 비회원 사용자를 만들고 인증 쿠키를 발급한다."""
-    user = User(provider="guest", nickname=body.nickname)
+    """랜덤 닉네임으로 비회원 사용자를 만들고 인증 쿠키를 발급한다."""
+    user = User(provider="guest", nickname=create_random_nickname(body.language))
     db.add(user)
     await db.commit()
     await db.refresh(user)

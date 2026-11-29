@@ -15,6 +15,7 @@ import { StageChain } from '@/features/game/components/StageChain';
 import { useGameStore } from '@/features/game/store';
 import { useText } from '@/features/language/messages';
 import { TopRankingCard } from '@/features/ranking/components/TopRankingCard';
+import { playSingleGameEndSound } from '@/features/sound/sounds';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
 
 function randomSeed() {
@@ -46,6 +47,7 @@ export function PlayPage() {
     const gamePromise = startGame().catch(() => null);
     return useGameStore.subscribe((state, previousState) => {
       if (state.status !== 'over' || previousState.status !== 'playing') return;
+      playSingleGameEndSound();
       void gamePromise
         .then((game) => game && finishGame(game.gameId, state.score, state.maxLevel))
         .then(() => {

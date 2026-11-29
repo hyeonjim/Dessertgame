@@ -68,6 +68,31 @@
 
 /* ── 전역 기본 스타일 ────────────────────────── */
 @layer base {
+  /* 스크롤바: 기본 회색 대신 연한 라벤더 (페이지·채팅 등 모든 스크롤 영역) */
+  html {
+    scrollbar-color: #dccdf5 transparent;
+  }
+
+  /* scrollbar-color를 모르는 옛 브라우저(Safari 등)용 */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background: #dccdf5 padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #c9b4ef padding-box;
+  }
+
   body {
     @apply bg-cream font-sans text-base text-cocoa antialiased;
   }
@@ -171,17 +196,17 @@
 
   /* 모바일에서는 위 여백을 늘려 오른쪽 위 방문자 수와 로고가 겹치지 않게 한다 */
   .app-header {
-    @apply flex items-center justify-between pt-7 pb-3 sm:py-5;
+    @apply flex items-center justify-between gap-2 pt-7 pb-3 sm:py-5;
   }
 
   /* 로고와 그 오른쪽 소리 버튼 */
   .app-header-title {
-    @apply flex items-center gap-3 sm:gap-5;
+    @apply flex min-w-0 items-center gap-2 sm:gap-5;
   }
 
   /* ── 소리 설정 (배경음악·효과음) ── */
   .sound-controls {
-    @apply flex items-center gap-2;
+    @apply flex shrink-0 items-center gap-1.5 sm:gap-2;
   }
 
   /* 배경음악 버튼 + 곡 고르기 메뉴. 올리거나 포커스가 가면 메뉴가 열린다 */
@@ -196,7 +221,7 @@
 
   /* 동그란 젤리 버튼: 진한 갈색 테두리 + 아래 납작한 그림자 + 왼쪽 위 광택. 꺼지면 회색빛 */
   .sound-button {
-    @apply relative flex size-11 items-center justify-center rounded-full border-3 border-[#5b3a2e] text-[#5b3a2e] shadow-[0_3px_0_#5b3a2e] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#5b3a2e] aria-[pressed=false]:bg-[#ece6f2] aria-[pressed=false]:text-[#5b3a2e]/45;
+    @apply relative flex size-9 items-center justify-center rounded-full border-3 sm:size-11 border-[#5b3a2e] text-[#5b3a2e] shadow-[0_3px_0_#5b3a2e] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#5b3a2e] aria-[pressed=false]:bg-[#ece6f2] aria-[pressed=false]:text-[#5b3a2e]/45;
 
     &::before {
       @apply absolute top-1 left-2 h-1.5 w-3.5 rounded-full bg-white/70;
@@ -213,7 +238,7 @@
   }
 
   .sound-icon {
-    @apply size-6;
+    @apply size-5 sm:size-6;
   }
 
   .sound-icon-slash {
@@ -246,7 +271,7 @@
   }
 
   .app-logo {
-    @apply block transition hover:-translate-y-0.5;
+    @apply block min-w-0 transition hover:-translate-y-0.5;
   }
 
   /* 모바일 대전 방에서는 로고를 숨겨 헤더 줄 가운데에 시간을 띄운다 */
@@ -254,14 +279,10 @@
     @apply max-lg:hidden;
   }
 
-  /* 모바일 대전 방에서는 방문자 수도 숨긴다 (시간이 그 자리 위쪽에 붙는다) */
-  .app-shell:has(.battle-layout) .visitor-count {
-    @apply max-lg:hidden;
-  }
-
   /* 알파벳 이미지를 조합한 로고 (assets/logo/dessertgame.webp, 원본 높이 182px) */
+  /* 좁은 화면에서는 비율을 지킨 채 줄어든다 */
   .app-logo-image {
-    @apply h-10 w-auto select-none sm:h-14;
+    @apply h-auto max-h-10 w-auto max-w-full object-contain select-none sm:max-h-14;
   }
 
   /* 방문자 수: 페이지 너비와 상관없이 화면 오른쪽 위 끝.
@@ -275,7 +296,7 @@
   }
 
   /* ── 사용자 메뉴 (오른쪽 상단) ──
-   * 마카롱 모양: 크림색 알약에 분홍 테두리, 레몬 아바타, 분홍 로그아웃.
+   * 마카롱 모양: 크림색 알약에 분홍 테두리, 분홍 로그아웃.
    */
   /* 모바일(lg 미만)에서는 숨긴다 */
   .user-menu {
@@ -284,39 +305,25 @@
 
   /* 상단 오른쪽: 사용자 메뉴 + 한/영 스위치 */
   .app-header-actions {
-    @apply flex items-center gap-3;
+    @apply flex shrink-0 items-center gap-3;
   }
 
   /* 한/영 스위치: 사용자 메뉴와 같은 크림색 알약. 지금 언어 쪽만 분홍으로 채운다. */
   .language-switch {
-    @apply flex items-center gap-0.5 rounded-full border-2 border-[#e9a9c0] bg-[#fffaf3] p-1 text-sm font-bold text-[#b07a90] transition hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
+    @apply flex items-center gap-0.5 rounded-full border-2 border-[#e9a9c0] bg-[#fffaf3] p-1 text-xs font-bold text-[#b07a90] transition hover:-translate-y-0.5 focus-visible:outline-3 sm:text-sm focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
   }
 
   .language-switch-option {
-    @apply min-w-9 rounded-full px-2 py-1 text-center transition-colors;
+    @apply min-w-8 rounded-full px-1.5 py-1 sm:min-w-9 sm:px-2 text-center transition-colors;
   }
 
   .language-switch-option--active {
     @apply bg-[#f7a8c4] text-white;
   }
 
-  /* 닉네임 첫 글자. 레몬 마카롱 색 (butter 토큰과 같은 계열) */
-  .user-avatar {
-    @apply flex size-10 items-center justify-center rounded-full border-2 border-[#f0cf6e] bg-butter font-bold text-[#8a5a00];
-  }
-
-  /* 카카오 프로필 사진 */
-  .user-avatar-image {
-    @apply object-cover;
-  }
-
-  /* 아바타 + 닉네임: 누르면 프로필 창 */
+  /* 닉네임: 누르면 프로필 창 */
   .user-profile-button {
-    @apply flex items-center gap-2.5 rounded-full transition hover:opacity-80;
-  }
-
-  .user-nickname {
-    @apply mr-4 font-bold text-cocoa;
+    @apply self-stretch rounded-full pr-4 pl-3 font-bold text-cocoa transition hover:opacity-80;
   }
 
   /* 로그아웃: 연분홍 젤리 게임 버튼 (모양은 UserMenu.tsx의 SVG). 올리면 살짝 떠오르고 화살표가 밀려 나간다 */
@@ -354,11 +361,11 @@
     @apply text-sm text-berry;
   }
 
-  /* ── 프로필 모달 ──
+  /* ── 마카롱 모달 (프로필, 게시판) ──
    * 마카롱 상자: 크림 바탕 + 분홍 테두리 + 납작한 라벤더 그림자.
    * 전적 카드는 민트·딸기·레몬 마카롱 색.
    */
-  .profile-modal {
+  .macaron-modal {
     @apply relative space-y-5 overflow-visible rounded-[28px] border-[3px] border-[#e9a9c0] bg-[#fffaf3] px-6 pt-8 pb-6 shadow-[0_6px_0_var(--color-lavender)];
 
     &::backdrop {
@@ -367,40 +374,28 @@
   }
 
   /* 오른쪽 위 X: 진한 갈색 아이콘만 (누르기 쉽게 44px 영역) */
-  .profile-close {
+  .macaron-close {
     @apply absolute top-3 right-3 flex size-11 items-center justify-center text-cocoa focus-visible:outline-2 focus-visible:outline-cocoa;
   }
 
-  .profile-close-icon {
+  .macaron-close-icon {
     @apply size-5 fill-none;
   }
 
-  /* 아바타 + 닉네임 한 줄 (오른쪽 X 버튼 자리는 비워 둔다) */
-  .profile-header {
-    @apply flex items-center gap-4 pr-12;
+  /* 닉네임 한 줄 (오른쪽 X 버튼 자리는 비워 둔다) */
+  .macaron-header {
+    @apply flex pr-12;
   }
 
-  .profile-avatar {
-    @apply flex size-20 items-center justify-center overflow-hidden rounded-full border-[3px] border-[#f0cf6e] bg-butter text-3xl font-bold text-[#8a5a00] shadow-[0_4px_0_#f6dc8a];
-  }
-
-  .profile-avatar-image {
-    @apply size-full object-cover;
-  }
-
-  .profile-name {
+  .macaron-title {
     @apply min-w-0 truncate text-2xl font-bold text-plum;
   }
 
-  .profile-card {
-    @apply space-y-2 rounded-2xl border-2 p-4;
+  .macaron-card {
+    @apply space-y-2 rounded-2xl border-2 border-lilac bg-lavender/60 p-4;
   }
 
-  .profile-card--lilac {
-    @apply border-lilac bg-lavender/60;
-  }
-
-  .profile-label {
+  .macaron-label {
     @apply text-sm font-bold text-plum;
   }
 
@@ -408,12 +403,12 @@
     @apply flex gap-2;
   }
 
-  .profile-input {
+  .macaron-input {
     @apply w-full min-w-0 rounded-xl border-2 border-lilac bg-white px-4 py-2.5 text-cocoa outline-none focus:border-orchid;
   }
 
-  .profile-submit {
-    @apply min-h-11 shrink-0 rounded-xl border-2 border-[#4fb3e0] bg-[#9fd8f2] px-5 font-bold text-[#0b4f73] shadow-[0_3px_0_#4fb3e0] transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50;
+  .macaron-submit {
+    @apply min-h-11 w-fit shrink-0 rounded-xl border-2 border-[#4fb3e0] bg-[#9fd8f2] px-5 font-bold text-[#0b4f73] shadow-[0_3px_0_#4fb3e0] transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50;
   }
 
   .profile-success {
@@ -455,6 +450,123 @@
     @apply text-2xl font-bold tabular-nums;
   }
 
+  /* ── 버그 제보 및 문의 게시판 ── */
+  /*
+   * 픽셀아트 버튼: 둥근 모서리 대신 box-shadow로 사방 4px 테두리를 그려 모서리가 계단처럼 빠진다.
+   * 안쪽 왼쪽 위는 밝은 칸(하이라이트), 오른쪽 아래는 어두운 칸(음영), 바깥 아래는 진한 그림자 칸.
+   */
+  .board-button {
+    /* 모바일: 페이지 맨 아래 가운데에 조금 작게 / sm 이상: 오른쪽 아래에 고정 */
+    @apply mx-auto mt-6 mb-8 flex w-fit items-center gap-2 rounded-none bg-[#a98bef] pt-1.5 pr-3 pb-2.5 pl-4 text-sm font-bold sm:fixed sm:right-4 sm:bottom-4 sm:z-30 sm:m-0 sm:gap-2.5 sm:pt-2 sm:pr-4 sm:pb-3 sm:pl-6 sm:text-base tracking-wide text-white transition-transform duration-100 hover:-translate-y-0.5 active:translate-y-1;
+    box-shadow:
+      inset 4px 4px 0 0 #cdb9ff,
+      inset -4px -4px 0 0 #8f72d6,
+      0 -4px 0 0 #4f3591,
+      0 4px 0 0 #4f3591,
+      -4px 0 0 0 #4f3591,
+      4px 0 0 0 #4f3591,
+      0 8px 0 0 #8f72d6;
+    /* 글자도 번지지 않는 2px 픽셀 외곽선 */
+    text-shadow:
+      2px 0 0 #4f3591,
+      -2px 0 0 #4f3591,
+      0 2px 0 #4f3591,
+      0 -2px 0 #4f3591;
+    image-rendering: pixelated;
+
+    &:active {
+      box-shadow:
+        inset 4px 4px 0 0 #8f72d6,
+        inset -4px -4px 0 0 #cdb9ff,
+        0 -4px 0 0 #4f3591,
+        0 4px 0 0 #4f3591,
+        -4px 0 0 0 #4f3591,
+        4px 0 0 0 #4f3591;
+    }
+
+    &:focus-visible {
+      @apply outline-3 outline-offset-6 outline-orchid;
+    }
+  }
+
+  .board-button-icon {
+    @apply size-5 shrink-0 sm:size-6;
+    filter: drop-shadow(2px 2px 0 #4f3591);
+  }
+
+  .board-page {
+    @apply mx-auto w-full max-w-3xl pb-16;
+  }
+
+  /* 2D 게임 창: 굵은 보라 테두리 + 아래로 납작한 그림자 (게임 방법 창과 같은 색) */
+  .board-window {
+    @apply mt-30 rounded-3xl border-3 border-[#8f72d6] bg-[#ebe6fa] shadow-[0_6px_0_#8f72d6];
+  }
+
+  /* 제목 막대 */
+  .board-window-bar {
+    @apply rounded-t-[1.3rem] border-b-3 border-[#8f72d6] bg-[#b0a4fd] px-5 py-3;
+  }
+
+  .board-window-title {
+    @apply truncate text-xl font-bold text-white;
+  }
+
+  .board-window-body {
+    @apply space-y-4 p-4 sm:p-6;
+  }
+
+  /* 등록 버튼: 파란 면 + 아래 납작한 그림자. 누르면 살짝 내려앉는다 */
+  .board-game-button {
+    @apply inline-flex min-h-11 shrink-0 items-center rounded-2xl border-2 border-[#3d9ad1] bg-[#7cc4ec] px-5 text-sm font-bold whitespace-nowrap text-white shadow-[0_3px_0_#3d9ad1] transition hover:-translate-y-0.5 active:translate-y-0.5 disabled:opacity-50;
+  }
+
+  .board-notice {
+    @apply py-3 text-center text-sm text-[#8f72d6];
+  }
+
+  .board-list {
+    @apply space-y-2.5;
+  }
+
+  .board-input {
+    @apply w-full min-w-0 rounded-2xl border-2 border-[#c3adf4] bg-white px-4 py-2.5 text-cocoa outline-none focus:border-[#8f72d6];
+  }
+
+  .board-comment-form {
+    @apply flex gap-2;
+  }
+
+  /* 댓글: 흰 카드. 누르면 아래에 대댓글이 펼쳐진다 */
+  .board-comment {
+    @apply flex w-full flex-col gap-1 rounded-2xl border-2 border-[#c3adf4] bg-white px-4 py-2.5 text-left hover:bg-[#f7f3ff] aria-expanded:border-[#8f72d6];
+  }
+
+  .board-comment-header {
+    @apply flex items-center justify-between gap-3;
+  }
+
+  .board-nickname {
+    @apply shrink-0 text-xs text-[#8f72d6];
+  }
+
+  .board-reply-count {
+    @apply shrink-0 text-xs font-bold text-[#3d9ad1];
+  }
+
+  .board-text {
+    @apply text-sm break-words whitespace-pre-wrap;
+  }
+
+  /* 대댓글: 댓글 아래 왼쪽 선과 함께 들여 쓴다 */
+  .board-replies {
+    @apply mt-2 ml-4 space-y-2 border-l-3 border-[#c3adf4] pl-3;
+  }
+
+  .board-reply {
+    @apply rounded-2xl bg-white/70 px-4 py-2;
+  }
+
   /* ── 로그인 모달 ── */
   .login {
     @apply space-y-6 text-center;
@@ -475,9 +587,9 @@
     background-image: url('../assets/backgrounds/lobby.svg');
   }
 
-  /* 메뉴 위에서 소리 없이 반복 재생하는 플레이 영상. 원본(798px)보다 조금 작게, 모서리는 둥글게 */
+  /* 메뉴 위에서 소리 없이 반복 재생하는 플레이 영상. 원본(798px)보다 작게(모바일은 더 작게), 모서리는 둥글게 */
   .lobby-preview-video {
-    @apply w-full max-w-[400px] rounded-3xl;
+    @apply w-full max-w-[300px] rounded-3xl sm:max-w-[400px];
   }
 
   /* 영상과 게임 설명. sm 이상에서만 영상 오른쪽에 설명을 둔다 (모바일은 메뉴 버튼이 밀리지 않게 숨김) */
@@ -487,7 +599,7 @@
 
   /* 게임 방법: 보라 게임 창. 진한 보라 제목 막대 + 연보라 본문 */
   .lobby-intro {
-    @apply hidden w-full max-w-sm overflow-hidden rounded-3xl border-3 border-[#8f72d6] bg-[#ebe6fa] shadow-[0_6px_0_#8f72d6] sm:block;
+    @apply hidden w-full max-w-md overflow-hidden rounded-3xl border-3 border-[#8f72d6] bg-[#ebe6fa] shadow-[0_6px_0_#8f72d6] sm:block;
   }
 
   /* 제목 막대: 흰 글자 + 보라 외곽선 (1:1 대전 제목과 같은 글자 효과) */
@@ -517,9 +629,9 @@
     @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-[#b59cf0] text-sm text-white shadow-[0_2px_0_#8f72d6];
   }
 
-  /* 모바일: 두 버튼을 한 줄에 작게 / sm 이상: 넓게 띄운 큰 버튼 */
+  /* 모바일: 두 버튼을 위아래로 넉넉히 띄운다 / sm 이상: 넓게 띄운 큰 버튼 */
   .lobby-menu {
-    @apply flex flex-wrap items-center justify-center gap-x-6 gap-y-4 pt-0 pb-2 sm:gap-x-28 sm:gap-y-6 sm:pt-2 sm:pb-10;
+    @apply flex flex-wrap items-center justify-center gap-x-6 gap-y-8 pt-2 pb-4 sm:gap-x-28 sm:gap-y-6 sm:pt-2 sm:pb-10;
   }
 
   /* 구름 모양 이미지 버튼 (assets/buttons). 누르면 살짝 눌리고, 올리면 떠오른다. */
@@ -533,14 +645,14 @@
 
   /* 로비 랭킹: 화면 전체로 퍼지지 않게 너비를 줄이고 가운데에 둔다 */
   .lobby-ranking {
-    @apply mx-auto w-full max-w-4xl space-y-3;
+    @apply mx-auto w-full max-w-4xl space-y-3 pt-8 sm:pt-0;
   }
 
   .lobby-menu-title {
     @apply mb-1 text-lg font-bold;
   }
 
-  /* 로비 랭킹의 '전체 랭킹' 버튼. 레몬 마카롱 알약 모양 (사용자 아바타와 같은 노랑) */
+  /* 로비 랭킹의 '전체 랭킹' 버튼. 레몬 마카롱 알약 모양 */
   .ranking-more-link {
     @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[#f0cf6e] bg-[#ffdfc4] py-1.5 pr-3 pl-4 text-sm font-bold text-[#664405] shadow-[2px_2px_0_#f6dc8a] transition hover:-translate-y-0.5 hover:bg-butter focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#f0cf6e];
   }
@@ -567,7 +679,6 @@
     /* 얇은 글씨 없이 전부 굵게 */
     & .font-semibold,
     & .score-best,
-    & .my-rank,
     & .button {
       @apply font-bold;
     }
@@ -752,10 +863,6 @@
     @apply text-4xl text-plum tabular-nums;
   }
 
-  .my-rank {
-    @apply mt-4 text-3xl text-orchid;
-  }
-
   /* 전체 순위 상위 몇 명 (혼자 하기 화면) */
   /* 남는 높이를 채우고, 넘치는 줄은 잘라 낸다 */
   .top-ranking-card {
@@ -872,18 +979,24 @@
     @apply flex flex-col items-center gap-6 text-center mb-15;
   }
 
-  /* 제목: 보라 배너. 흰 글자 + 보라 외곽선 */
+  /* 제목: 분홍 배너. 흰 글자 + 분홍 외곽선 (로비 MULTIPLAY 버튼과 같은 계열) */
   .room-lobby-title {
-    @apply relative rounded-2xl border-3 border-[#8f72d6] bg-[#c3adf4] px-10 py-2 text-3xl tracking-wider text-white shadow-[0_5px_0_#8f72d6] sm:text-4xl;
+    @apply relative flex items-center gap-2 rounded-2xl border-3 border-[#e5709a] bg-[#f8afc8] px-4 py-2 text-3xl sm:gap-3 sm:px-6 tracking-wider text-white shadow-[0_5px_0_#e5709a] sm:text-4xl;
     text-shadow:
-      0 3px 0 #7a5cc4,
-      2px 0 0 #7a5cc4,
-      -2px 0 0 #7a5cc4,
-      0 -2px 0 #7a5cc4;
+      0 3px 0 #d4588a,
+      2px 0 0 #d4588a,
+      -2px 0 0 #d4588a,
+      0 -2px 0 #d4588a;
   }
 
+  /* 제목 양옆 교차한 칼 (CrossedSwordsIcon) */
+  .crossed-swords-icon {
+    @apply size-10 shrink-0 sm:size-12;
+  }
+
+  /* 부제: 흰 알약 + 연보라 테두리 */
   .room-lobby-hint {
-    @apply text-base text-[#636262];
+    @apply rounded-full border-2 border-[#c3adf4] bg-white/80 px-4 py-1 text-base font-bold text-plum shadow-[0_3px_0_#c3adf4];
   }
 
   .room-lobby-error {
@@ -891,7 +1004,7 @@
   }
 
   .room-list {
-    @apply grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5;
+    @apply grid grid-cols-2 gap-x-5 gap-y-15 sm:grid-cols-3 lg:grid-cols-5;
   }
 
   /* 방 카드: 창 모양 버튼. 올리면 떠오르고, 못 들어가는 방은 흐리게 */
@@ -922,48 +1035,59 @@
   }
 
   .room-card-body {
-    @apply flex flex-col items-center gap-2 px-3 pt-4 pb-4;
+    @apply flex flex-col items-center gap-6 px-3 pt-6 pb-6;
     background-image:
       linear-gradient(rgb(201 163 230 / 0.18) 1px, transparent 1px),
       linear-gradient(90deg, rgb(201 163 230 / 0.18) 1px, transparent 1px);
     background-size: 16px 16px;
   }
 
+  /* 자리 두 칸을 위아래로 */
   .room-card-seats {
-    @apply flex gap-1.5;
+    @apply flex w-full flex-col gap-4;
   }
 
   /* 자리 하트: 사람이 있으면 분홍으로 채운다 */
+  /* 자리 한 칸: 빈 자리는 점선 흰 알약, 앉은 자리는 파스텔 파란 테두리의 흰 알약에 닉네임 */
   .room-seat {
-    @apply size-9 fill-white stroke-lilac;
+    @apply truncate rounded-full border-2 border-dashed border-lilac bg-white px-2 py-1.5 text-center text-xs text-[#b09ad8];
   }
 
   .room-seat--filled {
-    @apply fill-[#ffa3cf] stroke-[#d65b9a];
-  }
-
-  .room-card-count {
-    @apply text-2xl tracking-wide text-[#7a5cc4] tabular-nums;
+    @apply border-solid border-[#a9cbf7] bg-white font-bold text-[#4a78b8];
   }
 
   .room-card-status {
-    @apply rounded-full border-2 px-3.5 py-0.5 text-sm;
+    @apply inline-flex items-center gap-1.5 rounded-full border-2 px-3.5 py-0.5 text-sm;
   }
 
   .room-card-status--empty {
     @apply border-lilac bg-white text-plum;
   }
 
+  /* 대기 중: 노란 알약 + 깜빡이는 점 (들어올 수 있어요) */
   .room-card-status--waiting {
-    @apply border-[#8fd8c9] bg-[#e3f8f3] text-[#1c6a60];
+    @apply border-[#e8c25a] bg-[#fff3c4] font-bold text-[#7a5a06] shadow-[0_2px_0_#e8c25a];
+
+    &::before {
+      @apply size-2 animate-pulse rounded-full bg-[#e0a92a];
+      content: '';
+    }
   }
 
-  .room-card-status--full {
-    @apply border-[#c9bfd8] bg-[#efeaf5] text-[#6b6080];
+  /* 관전자 수: 상태 알약 아래 작은 글씨 */
+  .room-card-spectators {
+    @apply -mt-4 text-xs text-[#8a72c0];
   }
 
+  /* 플레이 중: 진한 보라 알약 + 흰 재생 아이콘 */
   .room-card-status--playing {
-    @apply border-[#e9a9c0] bg-[#ffe3f0] text-[#a3366a];
+    @apply border-[#7a5cc4] bg-[#a98bef] font-bold text-white shadow-[0_2px_0_#7a5cc4];
+
+    &::before {
+      @apply text-[0.7em];
+      content: '▶';
+    }
   }
 
   /*
@@ -1026,6 +1150,29 @@
 
   /* ── 모바일 대전 배치 (lg 미만) ── */
   @media (width < 64rem) {
+    /* 관전: 두 보드를 같은 크기로 나란히. 다음 재료·합체 순서는 없다 */
+    .battle-layout--spectating {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'left right'
+        'scores scores'
+        'status status'
+        'chat chat';
+      grid-template-rows: none;
+
+      & > .battle-seat:first-child {
+        grid-area: left;
+      }
+
+      & > .battle-seat:not(:first-child) {
+        grid-area: right;
+      }
+
+      & .stage-chain-card {
+        @apply hidden;
+      }
+    }
+
     .battle-seat--mine {
       grid-area: mine;
     }
@@ -1262,7 +1409,7 @@
     @apply contents lg:flex lg:h-(--battle-column-height) lg:flex-col lg:gap-4;
 
     & .stage-chain-card {
-      @apply flex-none lg:h-[42%];
+      @apply flex-none lg:h-[32%];
 
       /* 대전 화면에서는 '순서' 제목을 숨긴다 (플레이 화면은 그대로) */
       & .card-label {
@@ -1432,8 +1579,21 @@
   }
 
   /* ── 랭킹 ── */
+  /* 내 순위: 순위표 줄과 같은 카드 모양에 분홍으로 구분한다. 순위·이름 위치도 표의 칸에 맞춘다 */
   .my-rank {
-    @apply font-semibold;
+    @apply flex items-center rounded-2xl border-2 border-b-4 border-[#e9a9c0] bg-blush/60 py-2.5 pr-4 sm:py-3.5 sm:pr-5;
+  }
+
+  .my-rank-position {
+    @apply flex w-16 shrink-0 justify-center sm:w-24;
+  }
+
+  .my-rank-label {
+    @apply flex-1 pl-2 font-bold text-plum max-sm:text-[14px] sm:pl-5;
+  }
+
+  .my-rank-score {
+    @apply text-lg font-bold tabular-nums max-sm:text-xs;
   }
 
   /* 순위표: 줄마다 떨어진 마카롱 카드처럼 보이게 칸 사이를 띄운다 (border-separate) */
@@ -1457,7 +1617,7 @@
     }
 
     & .col-rank {
-      @apply w-16 text-center sm:w-24;
+      @apply w-12 text-center sm:w-24;
     }
 
     /* 남는 너비를 닉네임 칸이 더 많이 가져서 점수가 오른쪽(날짜 쪽)으로 간다 */
@@ -1470,7 +1630,7 @@
     }
 
     & .col-score {
-      @apply text-right whitespace-nowrap tabular-nums pr-14;
+      @apply pr-4 text-right whitespace-nowrap tabular-nums sm:pr-14;
     }
 
     /* 점수는 최대 90,000점(6글자)까지라 그 너비면 충분하다 */
@@ -1522,6 +1682,16 @@
     @apply block whitespace-nowrap font-medium max-sm:text-[14px];
   }
 
+  /* 1등 닉네임 앞 왕관 (랭킹 표·상위 랭킹 카드) */
+  .ranking-crown {
+    @apply mr-1 inline-block h-[1.1em] w-auto align-[-0.2em] select-none;
+  }
+
+  /* 랭킹 페이지: 로비 랭킹과 같은 너비로 가운데에 둔다 */
+  .ranking-page {
+    @apply mx-auto w-full max-w-4xl;
+  }
+
   /* 랭킹 제목 옆 트로피 */
   .ranking-title {
     @apply flex items-center gap-2 text-xl font-bold sm:text-2xl;
@@ -1564,16 +1734,6 @@
 
   .rank-number {
     @apply inline-block w-10 text-center font-semibold tabular-nums sm:w-12;
-  }
-
-  /* 닉네임 + 카카오 프로필 사진 */
-  .ranking-player {
-    @apply inline-flex min-w-0 items-center gap-2 align-middle sm:gap-3;
-  }
-
-  /* 사용자 메뉴 아바타와 같은 크기·테두리 */
-  .ranking-avatar {
-    @apply size-8 shrink-0 rounded-full border-2 border-[#f0cf6e] object-cover sm:size-10;
   }
 
   /* ── 404 ── */

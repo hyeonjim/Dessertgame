@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import crownImage from '@/assets/ranking/crown.webp';
 import { useText } from '@/features/language/messages';
 
 import { getRankings } from '../api';
@@ -63,16 +64,9 @@ export function RankingTable({ limit }: { limit: number }) {
                 <RankBadge rank={entry.rank} />
               </td>
               <td className="col-name">
-                <span className="ranking-player">
-                  {entry.provider === 'kakao' && entry.profileImageUrl && (
-                    <img
-                      src={entry.profileImageUrl}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      className="ranking-avatar"
-                    />
-                  )}
-                  <span className="ranking-nickname">{entry.nickname}</span>
+                <span className="ranking-nickname">
+                  {entry.rank === 1 && <img src={crownImage} alt="" className="ranking-crown" />}
+                  {entry.nickname}
                 </span>
               </td>
               <td className="col-score">{entry.bestScore.toLocaleString()}</td>

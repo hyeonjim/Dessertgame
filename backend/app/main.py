@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api.routes import auth, battle_ws, games, health, rankings, users, visits
+from app.api.routes import auth, battle_ws, board, games, health, rankings, users, visits
 from app.core.config import get_settings
 from app.core.database import engine
 
@@ -29,7 +29,7 @@ def create_app() -> FastAPI:
     )
 
     # Nginx가 /api/*, /ws/* 를 그대로 넘겨주므로 경로 앞부분을 맞춘다.
-    for module in (health, auth, users, games, rankings, visits):
+    for module in (health, auth, users, games, rankings, visits, board):
         app.include_router(module.router, prefix="/api")
     app.include_router(battle_ws.router)
 

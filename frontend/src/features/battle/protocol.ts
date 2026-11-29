@@ -10,7 +10,7 @@ import type { BoardItem } from '@/features/game/engine/board';
 export type EndReason = 'timeout' | 'leave';
 
 /** 방에 못 들어간 이유. 화면 문구는 언어에 맞게 프론트엔드가 고른다. */
-export type JoinErrorCode = 'already_in_room' | 'in_other_window' | 'room_playing' | 'room_full';
+export type JoinErrorCode = 'already_in_room' | 'in_other_window' | 'spectators_full';
 
 /** message: 사용자가 보낸 채팅 / join·leave: 입장·퇴장 알림 (text는 빈 문자열) */
 export type ChatKind = 'message' | 'join' | 'leave';
@@ -19,6 +19,9 @@ export interface RoomSummary {
   id: number;
   playerCount: number;
   playing: boolean;
+  spectatorCount: number;
+  /** 자리 순서대로 닉네임. 빈 자리는 null */
+  nicknames: (string | null)[];
 }
 
 export interface Seat {
@@ -36,7 +39,7 @@ export interface RoomState {
 
 export interface GameStart {
   seed: number;
-  /** 몇 ms 뒤에 시작하는지 (카운트다운) */
+  /** 몇 ms 뒤에 시작하는지 (카운트다운). 게임 중에 들어온 관전자는 음수(이미 시작한 지 몇 ms)를 받는다. */
   startsInMs: number;
   durationMs: number;
 }
@@ -46,6 +49,13 @@ export interface GameEnd {
   winnerSeat: 0 | 1 | null;
   scores: [number, number];
   reason: EndReason;
+}
+
+/** 한 자리의 보드와 점수. 선수가 보내면 방의 다른 사람(상대·관전자)에게 전달된다. */
+export interface BoardState {
+  seat: 0 | 1;
+  items: BoardItem[];
+  score: number;
 }
 
 export interface ChatMessage {
@@ -68,7 +78,7 @@ export type ServerMessage =
   | { type: 'room.state'; payload: RoomState }
   | { type: 'room.error'; payload: { code: JoinErrorCode } }
   | { type: 'game.start'; payload: GameStart }
-  | { type: 'opponent.state'; payload: { items: BoardItem[]; score: number } }
+  | { type: 'board.state'; payload: BoardState }
   | { type: 'game.end'; payload: GameEnd }
   | { type: 'chat.message'; payload: ChatMessage };
 
