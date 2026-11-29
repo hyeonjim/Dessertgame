@@ -12,6 +12,7 @@ import {
   type ChatMessage,
   type ClientMessage,
   type GameEnd,
+  type JoinErrorCode,
   type RoomState,
   type RoomSummary,
   type ServerMessage,
@@ -40,7 +41,7 @@ interface BattleState {
   /** 들어가 있는(또는 들어가려는) 방 번호. 방을 나간 뒤 늦게 도착한 방 메시지를 거르는 데 쓴다. */
   roomId: number | null;
   room: RoomState | null;
-  roomError: string | null;
+  roomError: JoinErrorCode | null;
   game: GameSchedule | null;
   opponent: BoardState;
   /** 판이 끝났을 때 내 보드 모습. 결과 화면에서 멈춘 보드로 보여 준다. */
@@ -110,7 +111,7 @@ function battleReducer(state: BattleState, action: BattleAction): BattleState {
         : { ...state, room: action.payload };
     }
     case 'room.error':
-      return { ...state, roomId: null, roomError: action.payload.message };
+      return { ...state, roomId: null, roomError: action.payload.code };
     case 'game.scheduled':
       return { ...state, game: action.game, opponent: EMPTY_BOARD, myFinalItems: [], result: null };
     case 'opponent.state':

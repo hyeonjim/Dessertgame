@@ -9,6 +9,12 @@ import type { BoardItem } from '@/features/game/engine/board';
 /** timeout: 시간이 끝남 / leave: 한 명이 나가거나 연결이 끊김 */
 export type EndReason = 'timeout' | 'leave';
 
+/** 방에 못 들어간 이유. 화면 문구는 언어에 맞게 프론트엔드가 고른다. */
+export type JoinErrorCode = 'already_in_room' | 'in_other_window' | 'room_playing' | 'room_full';
+
+/** message: 사용자가 보낸 채팅 / join·leave: 입장·퇴장 알림 (text는 빈 문자열) */
+export type ChatKind = 'message' | 'join' | 'leave';
+
 export interface RoomSummary {
   id: number;
   playerCount: number;
@@ -43,8 +49,9 @@ export interface GameEnd {
 }
 
 export interface ChatMessage {
-  /** null이면 입장·퇴장 같은 시스템 메시지 */
-  nickname: string | null;
+  kind: ChatKind;
+  /** 보낸 사람. 입장·퇴장 알림이면 들어오거나 나간 사람 */
+  nickname: string;
   text: string;
   sentAt: string;
 }
@@ -59,7 +66,7 @@ export type ClientMessage =
 export type ServerMessage =
   | { type: 'lobby.rooms'; payload: { rooms: RoomSummary[] } }
   | { type: 'room.state'; payload: RoomState }
-  | { type: 'room.error'; payload: { message: string } }
+  | { type: 'room.error'; payload: { code: JoinErrorCode } }
   | { type: 'game.start'; payload: GameStart }
   | { type: 'opponent.state'; payload: { items: BoardItem[]; score: number } }
   | { type: 'game.end'; payload: GameEnd }

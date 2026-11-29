@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { BattleRoom } from '@/features/battle/components/BattleRoom';
 import { RoomList } from '@/features/battle/components/RoomList';
 import { useBattle } from '@/features/battle/useBattle';
+import { useText } from '@/features/language/messages';
 import type { BoardItem } from '@/features/game/engine/board';
 
 /**
@@ -13,16 +14,17 @@ import type { BoardItem } from '@/features/game/engine/board';
 export function BattlePage() {
   const snapshotRef = useRef<(() => BoardItem[]) | null>(null);
   const battle = useBattle(snapshotRef);
+  const text = useText();
 
   if (battle.connection === 'connecting') {
-    return <p className="battle-notice text-muted">대전 서버에 연결하는 중…</p>;
+    return <p className="battle-notice text-muted">{text.battlePage.connecting}</p>;
   }
   if (battle.connection === 'unauthorized') {
     return (
       <div className="battle-notice">
-        <p className="form-error">로그인이 필요해요.</p>
+        <p className="form-error">{text.battlePage.loginRequired}</p>
         <Link to="/" className="link">
-          로비에서 로그인하기
+          {text.battlePage.loginFromLobby}
         </Link>
       </div>
     );
@@ -30,9 +32,9 @@ export function BattlePage() {
   if (battle.connection === 'closed') {
     return (
       <div className="battle-notice">
-        <p className="form-error">대전 서버와 연결이 끊겼어요.</p>
+        <p className="form-error">{text.battlePage.disconnected}</p>
         <button type="button" onClick={battle.reconnect} className="button button-primary">
-          다시 연결
+          {text.battlePage.reconnect}
         </button>
       </div>
     );

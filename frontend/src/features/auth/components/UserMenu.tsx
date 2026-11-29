@@ -2,6 +2,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
+import { useText } from '@/features/language/messages';
+
 import { logout, meQueryOptions } from '../api';
 
 import { ProfileModal } from './ProfileModal';
@@ -14,6 +16,7 @@ export function UserMenu() {
   const { data: me } = useQuery(meQueryOptions);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const text = useText();
   const [profileOpen, setProfileOpen] = useState(false);
 
   if (!me) return null;
@@ -33,7 +36,12 @@ export function UserMenu() {
 
   return (
     <div className="user-menu">
-      <button type="button" onClick={openProfile} className="user-profile-button" title="내 프로필">
+      <button
+        type="button"
+        onClick={openProfile}
+        className="user-profile-button"
+        title={text.profile.title}
+      >
         {me.profileImageUrl ? (
           <img
             src={me.profileImageUrl}
@@ -52,8 +60,8 @@ export function UserMenu() {
         type="button"
         onClick={handleLogout}
         className="user-logout"
-        aria-label="로그아웃"
-        title="로그아웃"
+        aria-label={text.profile.logout}
+        title={text.profile.logout}
       >
         {/* 게임 버튼 느낌의 연분홍 사각 젤리 버튼: 밝은 테두리 + 그라데이션 면 + 광택 + 굵은 화살표 */}
         <svg viewBox="0 0 48 48" className="user-logout-icon" aria-hidden="true">

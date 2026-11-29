@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, type FormEvent } from 'react';
 
+import { useText } from '@/features/language/messages';
 import type { User } from '@/shared/api/types';
 
 import { meQueryOptions, updateNickname } from '../api';
@@ -15,6 +16,7 @@ interface ProfileModalProps {
 export function ProfileModal({ me, open, onClose }: ProfileModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const queryClient = useQueryClient();
+  const text = useText();
 
   const nicknameUpdate = useMutation({
     mutationFn: updateNickname,
@@ -51,17 +53,22 @@ export function ProfileModal({ me, open, onClose }: ProfileModalProps) {
       // 바깥(배경)을 누르면 닫는다.
       onClick={(e) => e.target === e.currentTarget && dialogRef.current?.close()}
       className="modal profile-modal"
-      aria-label="내 프로필"
+      aria-label={text.profile.title}
     >
       {/* 오른쪽 위 X 닫기 버튼 */}
       <button
         type="button"
         onClick={() => dialogRef.current?.close()}
         className="profile-close"
-        aria-label="닫기"
+        aria-label={text.profile.close}
       >
         <svg viewBox="0 0 24 24" className="profile-close-icon" aria-hidden="true">
-          <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+          <path
+            d="M6 6l12 12M18 6L6 18"
+            stroke="currentColor"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
         </svg>
       </button>
 
@@ -78,7 +85,7 @@ export function ProfileModal({ me, open, onClose }: ProfileModalProps) {
 
       <form onSubmit={handleSubmit} className="profile-card profile-card--lilac">
         <label className="profile-label" htmlFor="profile-nickname">
-          닉네임
+          {text.profile.nickname}
         </label>
         <div className="profile-nickname-row">
           {/* 저장에 성공해 닉네임이 바뀌면 key가 바뀌어 입력칸이 새 값으로 다시 그려진다. */}
@@ -94,26 +101,26 @@ export function ProfileModal({ me, open, onClose }: ProfileModalProps) {
             className="profile-input"
           />
           <button type="submit" disabled={nicknameUpdate.isPending} className="profile-submit">
-            변경
+            {text.profile.change}
           </button>
         </div>
-        {nicknameUpdate.isError && <p className="form-error">{nicknameUpdate.error.message}</p>}
-        {nicknameUpdate.isSuccess && <p className="profile-success">닉네임을 바꿨어요!</p>}
+        {nicknameUpdate.isError && <p className="form-error">{text.profile.changeError}</p>}
+        {nicknameUpdate.isSuccess && <p className="profile-success">{text.profile.changed}</p>}
       </form>
 
       <section className="profile-section">
-        <p className="profile-label">멀티플레이 전적</p>
+        <p className="profile-label">{text.profile.battleRecord}</p>
         <div className="profile-record">
           <div className="profile-stat profile-stat--sky">
-            <p className="profile-stat-label">승</p>
+            <p className="profile-stat-label">{text.profile.wins}</p>
             <p className="profile-record-value">{me.wins}</p>
           </div>
           <div className="profile-stat profile-stat--rose">
-            <p className="profile-stat-label">패</p>
+            <p className="profile-stat-label">{text.profile.losses}</p>
             <p className="profile-record-value">{me.losses}</p>
           </div>
           <div className="profile-stat profile-stat--aqua">
-            <p className="profile-stat-label">승률</p>
+            <p className="profile-stat-label">{text.profile.winRate}</p>
             <p className="profile-record-value">
               {totalGames ? `${Math.round((me.wins / totalGames) * 100)}%` : '-'}
             </p>

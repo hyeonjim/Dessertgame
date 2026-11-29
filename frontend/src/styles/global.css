@@ -282,6 +282,24 @@
     @apply flex items-center gap-2.5 rounded-full border-2 border-[#e9a9c0] bg-[#fffaf3] p-1.5 max-lg:hidden;
   }
 
+  /* 상단 오른쪽: 사용자 메뉴 + 한/영 스위치 */
+  .app-header-actions {
+    @apply flex items-center gap-3;
+  }
+
+  /* 한/영 스위치: 사용자 메뉴와 같은 크림색 알약. 지금 언어 쪽만 분홍으로 채운다. */
+  .language-switch {
+    @apply flex items-center gap-0.5 rounded-full border-2 border-[#e9a9c0] bg-[#fffaf3] p-1 text-sm font-bold text-[#b07a90] transition hover:-translate-y-0.5 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
+  }
+
+  .language-switch-option {
+    @apply min-w-9 rounded-full px-2 py-1 text-center transition-colors;
+  }
+
+  .language-switch-option--active {
+    @apply bg-[#f7a8c4] text-white;
+  }
+
   /* 닉네임 첫 글자. 레몬 마카롱 색 (butter 토큰과 같은 계열) */
   .user-avatar {
     @apply flex size-10 items-center justify-center rounded-full border-2 border-[#f0cf6e] bg-butter font-bold text-[#8a5a00];
@@ -457,9 +475,51 @@
     background-image: url('../assets/backgrounds/lobby.svg');
   }
 
+  /* 메뉴 위에서 소리 없이 반복 재생하는 플레이 영상. 원본(798px)보다 조금 작게, 모서리는 둥글게 */
+  .lobby-preview-video {
+    @apply w-full max-w-[400px] rounded-3xl;
+  }
+
+  /* 영상과 게임 설명. sm 이상에서만 영상 오른쪽에 설명을 둔다 (모바일은 메뉴 버튼이 밀리지 않게 숨김) */
+  .lobby-preview {
+    @apply flex items-center justify-center gap-10;
+  }
+
+  /* 게임 방법: 보라 게임 창. 진한 보라 제목 막대 + 연보라 본문 */
+  .lobby-intro {
+    @apply hidden w-full max-w-sm overflow-hidden rounded-3xl border-3 border-[#8f72d6] bg-[#ebe6fa] shadow-[0_6px_0_#8f72d6] sm:block;
+  }
+
+  /* 제목 막대: 흰 글자 + 보라 외곽선 (1:1 대전 제목과 같은 글자 효과) */
+  .lobby-intro-title {
+    @apply flex items-center gap-2 border-b-3 border-[#8f72d6] bg-[#b0a4fd] px-5 py-2.5 text-xl font-bold tracking-wider text-white;
+    /* 글자 외곽선. 테두리를 글자 뒤에 그려 매끈하게 */
+    -webkit-text-stroke: 5px #7a5cc4;
+    paint-order: stroke fill;
+  }
+
+  /* 보라 게임패드 아이콘. 보라 막대에 묻히지 않게 흰 테두리를 두른다 */
+  .lobby-intro-icon {
+    @apply h-8 w-auto shrink-0 drop-shadow-[0_0_1.5px_white] select-none;
+  }
+
+  .lobby-intro-steps {
+    @apply space-y-2.5 p-4;
+  }
+
+  /* 한 단계: 흰 말풍선 알약 */
+  .lobby-intro-step {
+    @apply flex items-center gap-3 rounded-2xl border-2 border-[#c3adf4] bg-white px-3 py-2 text-base font-bold break-keep text-plum shadow-[0_3px_0_#c3adf4];
+  }
+
+  /* 단계 번호: 보라 동그라미 */
+  .lobby-intro-step-number {
+    @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-[#b59cf0] text-sm text-white shadow-[0_2px_0_#8f72d6];
+  }
+
   /* 모바일: 두 버튼을 한 줄에 작게 / sm 이상: 넓게 띄운 큰 버튼 */
   .lobby-menu {
-    @apply flex flex-wrap items-center justify-center gap-x-6 gap-y-4 pt-6 pb-2 sm:gap-x-28 sm:gap-y-6 sm:pt-16 sm:pb-10;
+    @apply flex flex-wrap items-center justify-center gap-x-6 gap-y-4 pt-0 pb-2 sm:gap-x-28 sm:gap-y-6 sm:pt-2 sm:pb-10;
   }
 
   /* 구름 모양 이미지 버튼 (assets/buttons). 누르면 살짝 눌리고, 올리면 떠오른다. */
@@ -523,7 +583,12 @@
     }
 
     & .card-label {
-      @apply inline-block -rotate-3 rounded-lg border-2 border-lilac bg-white px-5 py-1 text-2xl tracking-[0.25em] text-orchid shadow-[3px_3px_0_var(--color-lavender)];
+      @apply inline-block -rotate-3 rounded-lg border-2 border-lilac bg-white px-5 py-1 text-xl tracking-[0.25em] text-orchid shadow-[3px_3px_0_var(--color-lavender)];
+    }
+
+    /* 순서 카드는 세로 flex라 제목이 카드 폭만큼 늘어난다. 글자 폭만큼만 가운데에 둔다. */
+    & .stage-chain-card .card-label {
+      @apply self-center;
     }
   }
 

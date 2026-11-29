@@ -34,6 +34,10 @@ BATTLE_DURATION_SECONDS = 300
 
 # timeout: 시간이 끝남 / leave: 한 명이 나가거나 연결이 끊김
 EndReason = Literal["timeout", "leave"]
+# 방에 못 들어간 이유. 화면에 보일 문장은 프론트엔드가 언어에 맞게 고른다.
+JoinErrorCode = Literal["already_in_room", "in_other_window", "room_playing", "room_full"]
+# message: 사용자가 보낸 채팅 / join·leave: 입장·퇴장 알림 (text는 빈 문자열)
+ChatKind = Literal["message", "join", "leave"]
 
 
 class Connection(Protocol):
@@ -143,7 +147,7 @@ class BattleHub:
         room = self.rooms[room_id]
         error = self._join_error(client, room)
         if error:
-            await self._send(client, {"type": "room.error", "payload": {"message": error}})
+            await self._send(client, {"type": "room.error", "payload": {"code": error}})
             return
 
         # 들어온 순서대로 왼쪽부터 채운다. 왼쪽 사람이 나갔으면 다음 사람이 왼쪽에 앉는다.
@@ -151,22 +155,22 @@ class BattleHub:
         client.room = room
         client.ready = False
         await self._broadcast(room.players, room.state_message())
-        await self._system_chat(room, f"{client.nickname}님이 들어왔어요.")
+        await self._broadcast_chat(room, "join", client.nickname)
         await self._broadcast_lobby()
 
-    def _join_error(self, client: Client, room: Room) -> str | None:
+    def _join_error(self, client: Client, room: Room) -> JoinErrorCode | None:
         if client.room:
-            return "이미 방에 들어가 있어요."
+            return "already_in_room"
         if any(
             player.user_id == client.user_id
             for other in self.rooms.values()
             for player in other.players
         ):
-            return "다른 창에서 이미 방에 들어가 있어요."
+            return "in_other_window"
         if room.playing:
-            return "게임이 진행 중인 방이에요."
+            return "room_playing"
         if None not in room.seats:
-            return "방이 꽉 찼어요."
+            return "room_full"
         return None
 
     async def _leave_room(self, client: Client) -> None:
@@ -181,7 +185,7 @@ class BattleHub:
         client.room = None
         client.ready = False
         await self._broadcast(room.players, room.state_message())
-        await self._system_chat(room, f"{client.nickname}님이 나갔어요.")
+        await self._broadcast_chat(room, "leave", client.nickname)
         await self._broadcast_lobby()
 
     async def _set_ready(self, client: Client, ready: bool) -> None:
@@ -288,19 +292,17 @@ class BattleHub:
 
     async def _chat(self, client: Client, text: str) -> None:
         if client.room:
-            await self._broadcast_chat(client.room, client.nickname, text)
+            await self._broadcast_chat(client.room, "message", client.nickname, text)
 
-    async def _system_chat(self, room: Room, text: str) -> None:
-        await self._broadcast_chat(room, None, text)
-
-    async def _broadcast_chat(self, room: Room, nickname: str | None, text: str) -> None:
-        """nickname이 None이면 입장·퇴장 같은 시스템 메시지다."""
+    async def _broadcast_chat(
+        self, room: Room, kind: ChatKind, nickname: str, text: str = ""
+    ) -> None:
         sent_at = datetime.now(UTC).isoformat()
         await self._broadcast(
             room.players,
             {
                 "type": "chat.message",
-                "payload": {"nickname": nickname, "text": text, "sentAt": sent_at},
+                "payload": {"kind": kind, "nickname": nickname, "text": text, "sentAt": sent_at},
             },
         )
 

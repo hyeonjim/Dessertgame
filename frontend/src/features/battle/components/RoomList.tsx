@@ -1,4 +1,6 @@
-import { SEAT_COUNT, type RoomSummary } from '../protocol';
+import { useText } from '@/features/language/messages';
+
+import { SEAT_COUNT, type JoinErrorCode, type RoomSummary } from '../protocol';
 
 type RoomStatus = 'playing' | 'full' | 'waiting' | 'empty';
 
@@ -8,17 +10,10 @@ function roomStatus(room: RoomSummary): RoomStatus {
   return room.playerCount > 0 ? 'waiting' : 'empty';
 }
 
-const STATUS_TEXT: Record<RoomStatus, string> = {
-  playing: '플레이 중',
-  full: '꽉 참',
-  waiting: '대기 중',
-  empty: '빈 방',
-};
-
 interface RoomListProps {
   rooms: RoomSummary[];
   /** 방에 못 들어갔을 때 서버가 알려 준 이유 */
-  error: string | null;
+  error: JoinErrorCode | null;
   onJoin: (roomId: number) => void;
 }
 
@@ -27,14 +22,16 @@ interface RoomListProps {
  * 게임 UI 느낌: 보라 테두리 창(제목줄 + 연보라 본문), 자리마다 하트, 상태 알약.
  */
 export function RoomList({ rooms, error, onJoin }: RoomListProps) {
+  const text = useText();
+
   return (
     <section className="room-lobby">
       <div className="play-background" aria-hidden />
       <header className="room-lobby-header">
-        <h1 className="room-lobby-title">1:1 대전</h1>
-        <p className="room-lobby-hint">상대와 실시간으로 대결해요</p>
+        <h1 className="room-lobby-title">{text.roomList.title}</h1>
+        <p className="room-lobby-hint">{text.roomList.hint}</p>
       </header>
-      {error && <p className="room-lobby-error">{error}</p>}
+      {error && <p className="room-lobby-error">{text.roomList.joinError[error]}</p>}
       <ul className="room-list">
         {rooms.map((room) => {
           const status = roomStatus(room);
@@ -47,7 +44,7 @@ export function RoomList({ rooms, error, onJoin }: RoomListProps) {
                 className="room-card"
               >
                 <span className="room-card-bar">
-                  <span className="room-card-name">{room.id}번 방</span>
+                  <span className="room-card-name">{text.roomList.roomName(room.id)}</span>
                   <span className="room-card-dots" aria-hidden>
                     <i />
                     <i />
@@ -55,7 +52,10 @@ export function RoomList({ rooms, error, onJoin }: RoomListProps) {
                   </span>
                 </span>
                 <span className="room-card-body">
-                  <span className="room-card-seats" aria-label={`${room.playerCount}/${SEAT_COUNT}명`}>
+                  <span
+                    className="room-card-seats"
+                    aria-label={text.roomList.seats(room.playerCount, SEAT_COUNT)}
+                  >
                     {Array.from({ length: SEAT_COUNT }, (_, seat) => (
                       <SeatHeart key={seat} filled={seat < room.playerCount} />
                     ))}
@@ -64,7 +64,7 @@ export function RoomList({ rooms, error, onJoin }: RoomListProps) {
                     {room.playerCount}/{SEAT_COUNT}
                   </span>
                   <span className={`room-card-status room-card-status--${status}`}>
-                    {STATUS_TEXT[status]}
+                    {text.roomList.status[status]}
                   </span>
                 </span>
               </button>

@@ -96,7 +96,7 @@ async def test_players_sit_left_then_right_and_third_is_refused(setup: Setup) ->
 
     seats = first_connection.last("room.state")["seats"]
     assert [seat["userId"] for seat in seats] == [1, 2]
-    assert third_connection.last("room.error")["message"] == "방이 꽉 찼어요."
+    assert third_connection.last("room.error")["code"] == "room_full"
     assert third_connection.last("lobby.rooms")["rooms"][0]["playerCount"] == 2
 
 
@@ -121,7 +121,7 @@ async def test_same_user_cannot_take_two_seats(setup: Setup) -> None:
     await setup.send(first_tab, join(1))
     await setup.send(second_tab, join(2))
 
-    assert "다른 창" in second_connection.last("room.error")["message"]
+    assert second_connection.last("room.error")["code"] == "in_other_window"
 
 
 async def test_higher_score_wins_when_time_is_up(setup: Setup) -> None:
@@ -177,11 +177,12 @@ async def test_chat_reaches_only_same_room(setup: Setup) -> None:
     await setup.send(first, {"type": "chat.send", "payload": {"text": "  안녕  "}})
 
     message = second_connection.last("chat.message")
+    assert message["kind"] == "message"
     assert message["nickname"] == "사용자1"
     assert message["text"] == "안녕"
     assert first_connection.last("chat.message")["text"] == "안녕"
     assert all(
-        m["payload"]["nickname"] is None
+        m["payload"]["kind"] == "join"
         for m in outsider_connection.messages
         if m["type"] == "chat.message"
     )

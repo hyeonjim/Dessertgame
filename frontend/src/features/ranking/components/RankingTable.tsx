@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { useText } from '@/features/language/messages';
+
 import { getRankings } from '../api';
 
 import { RankBadge } from './RankBadge';
@@ -14,6 +16,7 @@ function formatMonthDay(dateText: string) {
 
 /** 전체 기간 최고 점수 순위표. 로비(상위 일부)와 랭킹 페이지(상위 100명)에서 쓴다. */
 export function RankingTable({ limit }: { limit: number }) {
+  const text = useText();
   const {
     data: rankings,
     isPending,
@@ -24,21 +27,21 @@ export function RankingTable({ limit }: { limit: number }) {
   });
 
   const message = isPending
-    ? '불러오는 중입니다.'
+    ? text.ranking.loading
     : isError
-      ? '랭킹을 불러오지 못했습니다.'
+      ? text.ranking.loadError
       : rankings.length === 0
-        ? '아직 기록이 없습니다.'
+        ? text.ranking.empty
         : null;
 
   return (
     <table className="ranking-table">
       <thead>
         <tr>
-          <th className="col-rank">순위</th>
-          <th className="col-name">닉네임</th>
-          <th className="col-score">최고 점수</th>
-          <th className="col-date">날짜</th>
+          <th className="col-rank">{text.ranking.rank}</th>
+          <th className="col-name">{text.ranking.nickname}</th>
+          <th className="col-score">{text.ranking.bestScore}</th>
+          <th className="col-date">{text.ranking.date}</th>
         </tr>
       </thead>
       <tbody>

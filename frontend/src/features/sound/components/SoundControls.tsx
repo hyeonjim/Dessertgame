@@ -1,4 +1,6 @@
-import { BACKGROUND_MUSIC } from '../sounds';
+import { useText } from '@/features/language/messages';
+
+import { BACKGROUND_MUSIC_URLS } from '../sounds';
 import { useSoundStore } from '../store';
 
 /**
@@ -9,9 +11,11 @@ export function SoundControls() {
   const { musicEnabled, effectsEnabled, musicTrackIndex } = useSoundStore();
   const { toggleMusic, toggleEffects, selectMusicTrack } = useSoundStore.getState();
 
+  const text = useText();
+
   const trackOptions = [
-    { index: null, title: '랜덤' },
-    ...BACKGROUND_MUSIC.map((track, index) => ({ index, title: track.title })),
+    { index: null, title: text.sound.random },
+    ...BACKGROUND_MUSIC_URLS.map((_, index) => ({ index, title: text.sound.track(index + 1) })),
   ];
 
   return (
@@ -21,15 +25,15 @@ export function SoundControls() {
           type="button"
           onClick={toggleMusic}
           aria-pressed={musicEnabled}
-          title={musicEnabled ? '배경음악 끄기' : '배경음악 켜기'}
+          title={musicEnabled ? text.sound.musicOff : text.sound.musicOn}
           className="sound-button sound-button--music"
         >
           <MusicIcon />
           {!musicEnabled && <OffSlash />}
         </button>
-        <ul className="sound-track-menu" aria-label="배경음악 고르기">
+        <ul className="sound-track-menu" aria-label={text.sound.chooseMusic}>
           {trackOptions.map((option) => (
-            <li key={option.title}>
+            <li key={option.index ?? 'random'}>
               <button
                 type="button"
                 onClick={() => selectMusicTrack(option.index)}
@@ -49,7 +53,7 @@ export function SoundControls() {
         type="button"
         onClick={toggleEffects}
         aria-pressed={effectsEnabled}
-        title={effectsEnabled ? '효과음 끄기' : '효과음 켜기'}
+        title={effectsEnabled ? text.sound.effectsOff : text.sound.effectsOn}
         className="sound-button sound-button--effects"
       >
         <SpeakerIcon />

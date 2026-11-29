@@ -13,6 +13,7 @@ import { NextDessert } from '@/features/game/components/NextDessert';
 import { ScoreBoard } from '@/features/game/components/ScoreBoard';
 import { StageChain } from '@/features/game/components/StageChain';
 import { useGameStore } from '@/features/game/store';
+import { useText } from '@/features/language/messages';
 import { TopRankingCard } from '@/features/ranking/components/TopRankingCard';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
 
@@ -36,6 +37,7 @@ export function PlayPage() {
   const [seed, setSeed] = useState(randomSeed);
   const status = useGameStore((state) => state.status);
   const score = useGameStore((state) => state.score);
+  const text = useText();
   // 처음 들어올 때, 그리고 '다시 하기'를 누를 때마다 배경을 새로 뽑는다
   const [background, setBackground] = useState(pickBackground);
   useBackgroundMusic(status === 'playing');
@@ -73,8 +75,8 @@ export function PlayPage() {
         <GameCanvas seed={seed} />
         {status === 'over' && (
           <div className="game-over">
-            <p className="page-title">게임 오버</p>
-            <p>점수 {score}</p>
+            <p className="page-title">{text.game.gameOver}</p>
+            <p>{text.game.finalScore(score)}</p>
             <button
               type="button"
               onClick={() => {
@@ -83,7 +85,7 @@ export function PlayPage() {
               }}
               className="button button-light"
             >
-              다시 하기
+              {text.game.playAgain}
             </button>
           </div>
         )}

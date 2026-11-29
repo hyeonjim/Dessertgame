@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 
-import { BACKGROUND_MUSIC, BACKGROUND_MUSIC_VOLUME } from './sounds';
+import { BACKGROUND_MUSIC_URLS, BACKGROUND_MUSIC_VOLUME } from './sounds';
 import { useSoundStore } from './store';
 
 /**
  * active인 동안(플레이 중) 배경음악을 반복 재생한다.
- * 곡을 고르지 않았으면 시작할 때마다 목록(sounds.ts의 BACKGROUND_MUSIC) 중 하나를 무작위로 고른다.
+ * 곡을 고르지 않았으면 시작할 때마다 목록(sounds.ts의 BACKGROUND_MUSIC_URLS) 중 하나를 무작위로 고른다.
  */
 export function useBackgroundMusic(active: boolean) {
   const musicEnabled = useSoundStore((state) => state.musicEnabled);
@@ -13,10 +13,10 @@ export function useBackgroundMusic(active: boolean) {
 
   useEffect(() => {
     if (!active || !musicEnabled) return;
-    const trackIndex = musicTrackIndex ?? Math.floor(Math.random() * BACKGROUND_MUSIC.length);
-    const track = BACKGROUND_MUSIC[trackIndex];
-    if (!track) return;
-    const music = new Audio(track.url);
+    const trackIndex = musicTrackIndex ?? Math.floor(Math.random() * BACKGROUND_MUSIC_URLS.length);
+    const trackUrl = BACKGROUND_MUSIC_URLS[trackIndex];
+    if (!trackUrl) return;
+    const music = new Audio(trackUrl);
     music.loop = true;
     music.volume = BACKGROUND_MUSIC_VOLUME;
 

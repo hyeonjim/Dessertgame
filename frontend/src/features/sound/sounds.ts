@@ -12,12 +12,13 @@ const DROP_SOUND_VOLUME = 0.1;
 /** 배경음악 크기 (0 ~ 1) */
 export const BACKGROUND_MUSIC_VOLUME = 0.3;
 
-export const BACKGROUND_MUSIC = [
-  { title: '배경음악1', url: backgroundMusic1Url },
-  { title: '배경음악2', url: backgroundMusic2Url },
-  { title: '배경음악3', url: backgroundMusic3Url },
-  { title: '배경음악4', url: backgroundMusic4Url },
-  { title: '배경음악5', url: backgroundMusic5Url },
+/** 배경음악 파일. 메뉴에 보이는 곡 이름은 언어에 맞게 순서 번호로 만든다. (messages.ts의 sound.track) */
+export const BACKGROUND_MUSIC_URLS = [
+  backgroundMusic1Url,
+  backgroundMusic2Url,
+  backgroundMusic3Url,
+  backgroundMusic4Url,
+  backgroundMusic5Url,
 ];
 
 const dropSound = new Audio(dropSoundUrl);

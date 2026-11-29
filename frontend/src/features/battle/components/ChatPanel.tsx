@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
+import { useText } from '@/features/language/messages';
+
 import { CHAT_MAX_LENGTH, type ChatMessage } from '../protocol';
 
 interface ChatPanelProps {
@@ -12,6 +14,7 @@ interface ChatPanelProps {
 /** 방 채팅. 같은 방에 있는 사람끼리만 보이고, 입장·퇴장 알림도 함께 나온다. */
 export function ChatPanel({ messages, myNickname, onSend }: ChatPanelProps) {
   const [text, setText] = useState('');
+  const messagesText = useText();
   const listRef = useRef<HTMLOListElement>(null);
 
   // 새 메시지가 오면 맨 아래로 내린다.
@@ -31,16 +34,19 @@ export function ChatPanel({ messages, myNickname, onSend }: ChatPanelProps) {
     <aside className="card chat">
       <ol ref={listRef} className="chat-messages">
         {messages.map((message) => {
-          if (!message.nickname) {
+          if (message.kind !== 'message') {
             return (
               <li key={message.sentAt} className="chat-system">
-                {message.text}
+                {messagesText.chat.notice[message.kind](message.nickname)}
               </li>
             );
           }
           const isMine = message.nickname === myNickname;
           return (
-            <li key={message.sentAt} className={isMine ? 'chat-message chat-message--mine' : 'chat-message'}>
+            <li
+              key={message.sentAt}
+              className={isMine ? 'chat-message chat-message--mine' : 'chat-message'}
+            >
               {!isMine && <span className="chat-nickname">{message.nickname}</span>}
               <span className="chat-bubble">{message.text}</span>
             </li>
@@ -52,11 +58,16 @@ export function ChatPanel({ messages, myNickname, onSend }: ChatPanelProps) {
           value={text}
           onChange={(event) => setText(event.target.value)}
           maxLength={CHAT_MAX_LENGTH}
-          placeholder="메시지 입력"
-          aria-label="채팅 메시지"
+          placeholder={messagesText.chat.placeholder}
+          aria-label={messagesText.chat.input}
           className="chat-input"
         />
-        <button type="submit" className="chat-send" aria-label="보내기" title="보내기">
+        <button
+          type="submit"
+          className="chat-send"
+          aria-label={messagesText.chat.send}
+          title={messagesText.chat.send}
+        >
           <svg viewBox="0 0 24 24" className="chat-send-icon" aria-hidden>
             <path
               d="M4 11.5 19.5 4.5l-4.2 15-3.8-6.2Z"
@@ -65,7 +76,13 @@ export function ChatPanel({ messages, myNickname, onSend }: ChatPanelProps) {
               strokeWidth="1.6"
               strokeLinejoin="round"
             />
-            <path d="M11.5 13.3 19.5 4.5" fill="none" stroke="#c3adf4" strokeWidth="1.6" strokeLinecap="round" />
+            <path
+              d="M11.5 13.3 19.5 4.5"
+              fill="none"
+              stroke="#c3adf4"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+            />
           </svg>
         </button>
       </form>
