@@ -1,0 +1,273 @@
+import { useEffect, useState, type RefObject } from 'react';
+
+import { GameCanvas } from '@/features/game/components/GameCanvas';
+import { NextDessert } from '@/features/game/components/NextDessert';
+import { StageChain } from '@/features/game/components/StageChain';
+import type { BoardItem } from '@/features/game/engine/board';
+import { useGameStore } from '@/features/game/store';
+import { useText } from '@/features/language/messages';
+import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
+
+import { BATTLE_DURATION_SECONDS, type RoomState } from '../protocol';
+import type { Battle } from '../useBattle';
+
+import { BoardSnapshot } from './BoardSnapshot';
+import { ChatPanel } from './ChatPanel';
+
+/** 남은 시간이 이보다 적으면 시계를 빨갛게 바꾼다(ms) */
+const HURRY_MS = 60_000;
+
+/** 넘쳤다는 안내를 보여 주는 시간(ms) */
+const OVERFLOW_NOTICE_MS = 1500;
+
+function formatTime(milliseconds: number) {
+  const totalSeconds = Math.ceil(milliseconds / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+/** 닉네임을 자르지 않고 다 보여 주되, 길수록 글자를 작게 한다 (닉네임은 최대 12자) */
+function nicknameSizeClass(nickname: string) {
+  if (nickname.length > 9) return 'battle-seat-nickname battle-seat-nickname--xs';
+  if (nickname.length > 6) return 'battle-seat-nickname battle-seat-nickname--sm';
+  return 'battle-seat-nickname';
+}
+
+interface BattleRoomProps {
+  battle: Battle;
+  room: RoomState;
+  snapshotRef: RefObject<(() => BoardItem[]) | null>;
+}
+
+/**
+ * 대전 방. 왼쪽 보드(자리 0) / 가운데 시간·점수·다음 재료 / 오른쪽 보드(자리 1) / 채팅.
+ * 내 자리 보드만 직접 플레이하고, 상대 자리는 서버가 전달한 스냅샷을 그린다.
+ */
+export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
+  const myScore = useGameStore((state) => state.score);
+  const text = useText();
+  const [overflowNoticeAt, setOverflowNoticeAt] = useState<number | null>(null);
+  const mySeat = room.seats[battle.mySeatIndex];
+  const isFull = room.seats.every((seat) => seat !== null);
+  // 방에 들어와 있는 동안(대기·카운트다운·대전·결과) 계속 배경음악을 튼다.
+  useBackgroundMusic(true);
+
+  useEffect(() => {
+    if (overflowNoticeAt === null) return;
+    const timer = setTimeout(() => setOverflowNoticeAt(null), OVERFLOW_NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [overflowNoticeAt]);
+
+  const seatScore = (seatIndex: number) => {
+    if (battle.result) return battle.result.scores[seatIndex];
+    if (!battle.isPlaying) return 0;
+    return seatIndex === battle.mySeatIndex ? myScore : battle.opponent.score;
+  };
+
+  const seatBoard = (seatIndex: number) => {
+    if (seatIndex !== battle.mySeatIndex) return <BoardSnapshot items={battle.opponent.items} />;
+    if (!battle.isPlaying) return <BoardSnapshot items={battle.myFinalItems} />;
+    return (
+      <GameCanvas
+        seed={battle.seed}
+        snapshotRef={snapshotRef}
+        onOverflow={() => setOverflowNoticeAt(Date.now())}
+      />
+    );
+  };
+
+  const leave = () => {
+    if (room.playing && !window.confirm(text.battleRoom.leaveConfirm)) return;
+    battle.leaveRoom();
+  };
+
+  /** 판이 끝난 뒤 이 자리의 결과. 판이 끝나지 않았으면 null */
+  const seatOutcome = (seatIndex: number) => {
+    if (!battle.result || room.playing) return null;
+    if (battle.result.winnerSeat === null) return 'draw';
+    return battle.result.winnerSeat === seatIndex ? 'win' : 'lose';
+  };
+
+  const renderSeat = (seatIndex: number) => {
+    const seat = room.seats[seatIndex];
+    const isMine = seatIndex === battle.mySeatIndex;
+    const outcome = seatOutcome(seatIndex);
+    return (
+      <div className={isMine ? 'battle-seat battle-seat--mine' : 'battle-seat battle-seat--rival'}>
+        <div className="battle-board">
+          {seatBoard(seatIndex)}
+          {isMine && battle.isCountingDown && (
+            <p className="battle-board-notice">{battle.countdownSeconds}</p>
+          )}
+          {isMine && overflowNoticeAt !== null && (
+            <p className="battle-board-notice">{text.battleRoom.overflow}</p>
+          )}
+          {outcome === 'lose' && <div className="battle-board-dim" aria-hidden />}
+          {outcome === 'win' && (
+            <>
+              <div className="battle-confetti" aria-hidden />
+              <div className="battle-confetti battle-confetti--second" aria-hidden />
+            </>
+          )}
+          {outcome && (
+            <p className={`battle-outcome battle-outcome--${outcome}`}>
+              {text.battleRoom.outcome[outcome]}
+            </p>
+          )}
+        </div>
+        {/* 내 자리는 닉네임 앞 왕관으로 표시한다 */}
+        <p className="battle-seat-name">
+          {isMine && <CrownIcon />}
+          <span className={nicknameSizeClass(seat?.nickname ?? text.battleRoom.emptySeat)}>
+            {seat ? seat.nickname : text.battleRoom.emptySeat}
+          </span>
+          {seat?.ready && !room.playing && (
+            <span className="battle-ready-badge">{text.battleRoom.readyBadge}</span>
+          )}
+        </p>
+      </div>
+    );
+  };
+
+  const remainingMs = battle.remainingMs ?? BATTLE_DURATION_SECONDS * 1000;
+  const isHurry = room.playing && remainingMs < HURRY_MS;
+  const myOutcome = seatOutcome(battle.mySeatIndex);
+  // 점수 상자 순서: 내 자리 먼저
+  const scoreOrder = battle.mySeatIndex === 1 ? [1, 0] : [0, 1];
+
+  return (
+    <>
+      {/* 배경은 battle-layout 바깥에 둔다. battle-layout의 transform(-translate-x-1/2) 안에 있으면
+          fixed가 화면이 아니라 battle-layout 기준이 되어 배경이 잘린다. */}
+      <div className="play-background" aria-hidden />
+      <section className="battle-layout">
+        {renderSeat(0)}
+
+        <div className="battle-center">
+          {/* 모바일에서는 화면 맨 위(헤더 줄 가운데)에 뜬다 */}
+          <div className="card card--center battle-timer-card">
+            <p className={isHurry ? 'battle-timer battle-timer--hurry' : 'battle-timer'}>
+              <TimerIcon />
+              <span className="sr-only">{text.battleRoom.remainingTime}</span>
+              {formatTime(remainingMs)}
+            </p>
+          </div>
+
+          <div className="card card--center battle-score-card">
+            {/* 데스크톱: 위아래(내 점수 위) / 모바일: 왼쪽(내 점수)·오른쪽 */}
+            <div className="battle-scores">
+              {scoreOrder.map((seatIndex) => {
+                const isMine = seatIndex === battle.mySeatIndex;
+                return (
+                  <div
+                    key={seatIndex}
+                    className={
+                      isMine ? 'battle-score-box battle-score-box--mine' : 'battle-score-box'
+                    }
+                  >
+                    {isMine && <p className="battle-score-label">{text.battleRoom.myScore}</p>}
+                    <p className="battle-score">{seatScore(seatIndex)}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* 다음 재료: 내 것만 보여 준다 (판이 진행 중일 때) */}
+          {battle.isPlaying && (
+            <div className="battle-next">
+              <NextDessert />
+            </div>
+          )}
+
+          <div className="card card--center battle-status">
+            {myOutcome && (
+              <>
+                <p className={`battle-result battle-result--${myOutcome}`}>
+                  {text.battleRoom.outcome[myOutcome]}
+                </p>
+                {battle.result && (
+                  <p className="battle-result-reason">
+                    {text.battleRoom.endReason[battle.result.reason]}
+                  </p>
+                )}
+              </>
+            )}
+            {!room.playing && (
+              <>
+                {!myOutcome && (
+                  <p className="battle-result-reason">
+                    {isFull ? text.battleRoom.startsWhenReady : text.battleRoom.waitingForRival}
+                  </p>
+                )}
+                <button
+                  type="button"
+                  onClick={() => battle.setReady(!mySeat?.ready)}
+                  className={
+                    mySeat?.ready
+                      ? 'battle-button battle-button--pink'
+                      : 'battle-button battle-button--purple'
+                  }
+                >
+                  {mySeat?.ready
+                    ? text.battleRoom.cancelReady
+                    : battle.result
+                      ? text.battleRoom.playAgain
+                      : text.battleRoom.ready}
+                </button>
+              </>
+            )}
+            <button type="button" onClick={leave} className="battle-button">
+              {text.battleRoom.exit}
+            </button>
+          </div>
+        </div>
+
+        {renderSeat(1)}
+
+        {/* 오른쪽 열: 위에 합체 순서, 아래에 채팅 */}
+        <div className="battle-side">
+          <StageChain />
+          <ChatPanel
+            messages={battle.chat}
+            myNickname={mySeat?.nickname ?? null}
+            onSend={battle.sendChat}
+          />
+        </div>
+      </section>
+    </>
+  );
+}
+
+/** 시간 숫자 앞의 타이머 (글자색을 따른다: 1분 미만이면 빨강) */
+function TimerIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="battle-timer-icon" aria-hidden>
+      <circle cx="12" cy="13.5" r="7.5" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
+      <path
+        d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v3M18.2 6.6l1.4-1.4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** 내 닉네임 앞의 왕관 */
+function CrownIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="battle-crown" aria-hidden>
+      <path
+        d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5Z"
+        fill="#fff0b3"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

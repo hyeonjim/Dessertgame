@@ -1,5 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { useText } from '@/features/language/messages';
+
 import { getRankings } from '../api';
 
 import { RankBadge } from './RankBadge';
@@ -9,6 +11,7 @@ const TOP_RANKING_LIMIT = 5;
 
 /** 전체 순위 상위 몇 명을 짧게 보여 주는 카드. 혼자 하기 화면에서 쓴다. */
 export function TopRankingCard() {
+  const text = useText();
   const {
     data: rankings,
     isPending,
@@ -19,16 +22,16 @@ export function TopRankingCard() {
   });
 
   const message = isPending
-    ? '불러오는 중'
+    ? text.ranking.loadingShort
     : isError
-      ? '불러오지 못했습니다'
+      ? text.ranking.loadErrorShort
       : rankings.length === 0
-        ? '기록 없음'
+        ? text.ranking.noRecord
         : null;
 
   return (
     <div className="card card--center top-ranking-card">
-      <p className="card-label">랭킹</p>
+      <p className="card-label">{text.ranking.title}</p>
       {message ? (
         <p className="top-ranking-empty">{message}</p>
       ) : (

@@ -6,6 +6,7 @@ import {
   DEAD_LINE_Y,
   DROP_Y,
   OVERFLOW_GRACE_MS,
+  SPAWN_GRACE_MS,
   WALL_THICKNESS,
   clampDropX,
   type BoardItem,
@@ -99,6 +100,13 @@ export class GamePhysics {
     this.checkOverflow();
   }
 
+  /** 보드의 재료를 모두 치우고 다시 진행한다. (대전에서 넘쳤을 때) */
+  clear() {
+    for (const item of [...this.items.values()]) this.removeItem(item);
+    this.pendingMerges = [];
+    this.over = false;
+  }
+
   destroy() {
     Events.off(this.engine, 'collisionStart', this.handleCollision);
     Events.off(this.engine, 'collisionActive', this.handleCollision);
@@ -155,7 +163,7 @@ export class GamePhysics {
     const now = this.time;
     for (const item of this.items.values()) {
       const top = item.body.position.y - getStage(item.level).radius;
-      const settled = now - item.createdAt > OVERFLOW_GRACE_MS;
+      const settled = now - item.createdAt > SPAWN_GRACE_MS;
       if (!settled || top > DEAD_LINE_Y) {
         item.overSince = null;
         continue;

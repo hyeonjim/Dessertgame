@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react';
 
+import { useText } from '@/features/language/messages';
+
 import { STAGES } from '../engine/stages';
 import { useGameStore } from '../store';
 
@@ -9,10 +11,11 @@ const STEP_ANGLE = 360 / STAGES.length;
 /** 합체 순서 (1 → … → 11단계)를 시계 모양 원으로 보여 준다. 이번 판에서 만든 단계까지 강조한다. */
 export function StageChain() {
   const maxLevel = useGameStore((state) => state.maxLevel);
+  const text = useText();
 
   return (
     <div className="card card--center stage-chain-card">
-      <p className="card-label">순서</p>
+      <p className="card-label">{text.game.order}</p>
       <div className="stage-clock-area">
         <div className="stage-clock">
           <ClockwiseArrow />

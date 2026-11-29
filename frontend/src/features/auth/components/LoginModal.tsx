@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
+import { useText } from '@/features/language/messages';
+import { useLanguageStore } from '@/features/language/store';
+
 import { KAKAO_LOGIN_URL, loginAsGuest, meQueryOptions } from '../api';
 import { createRandomNickname } from '../randomNickname';
 
@@ -17,6 +20,8 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
   /** 비회원 닉네임 입력칸의 기본값. 값이 있으면 닉네임 입력 단계다. */
   const [defaultNickname, setDefaultNickname] = useState<string | null>(null);
   const queryClient = useQueryClient();
+  const text = useText();
+  const language = useLanguageStore((state) => state.language);
 
   const guestLogin = useMutation({
     mutationFn: loginAsGuest,
@@ -53,13 +58,13 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
       className="modal"
     >
       <div className="login">
-        <h2 className="page-title">로그인</h2>
+        <h2 className="page-title">{text.login.title}</h2>
 
         {defaultNickname !== null ? (
           <form className="login-form" onSubmit={handleGuestSubmit}>
             <input
               name="nickname"
-              placeholder="닉네임 (2~12자, 한글·영문·숫자)"
+              placeholder={text.login.nicknamePlaceholder}
               required
               minLength={2}
               maxLength={12}
@@ -69,32 +74,32 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
               onFocus={(e) => e.currentTarget.select()}
               className="input"
             />
-            {guestLogin.isError && <p className="form-error">{guestLogin.error.message}</p>}
+            {guestLogin.isError && <p className="form-error">{text.login.error}</p>}
             <button
               type="submit"
               disabled={guestLogin.isPending}
               className="button button-block button-primary"
             >
-              시작하기
+              {text.login.start}
             </button>
           </form>
         ) : (
           <div className="login-form">
             <a href={KAKAO_LOGIN_URL} className="button button-block button-kakao">
-              카카오로 시작하기
+              {text.login.kakao}
             </a>
             <button
               type="button"
-              onClick={() => setDefaultNickname(createRandomNickname())}
+              onClick={() => setDefaultNickname(createRandomNickname(language))}
               className="button button-block button-primary"
             >
-              비회원으로 시작하기
+              {text.login.guest}
             </button>
           </div>
         )}
 
         <button type="button" onClick={() => dialogRef.current?.close()} className="modal-close">
-          닫기
+          {text.login.close}
         </button>
       </div>
     </dialog>

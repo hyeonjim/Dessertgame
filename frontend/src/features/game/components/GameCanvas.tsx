@@ -5,6 +5,7 @@ import { GamePhysics } from '../engine/physics';
 import { render } from '../engine/renderer';
 import { createRandomGenerator, nextSpawnLevel } from '../engine/random';
 import { getStage } from '../engine/stages';
+import { playDropSound } from '@/features/sound/sounds';
 import { useGameStore } from '../store';
 
 interface GameCanvasProps {
@@ -12,15 +13,31 @@ interface GameCanvasProps {
   seed: number;
   /** 대전에서 내 보드를 상대에게 보내기 위해 현재 보드를 읽는 함수를 넣어 준다. */
   snapshotRef?: RefObject<(() => BoardItem[]) | null>;
+  /** 넣어 주면 넘쳐도 게임오버 대신 보드를 비우고 계속한다. (대전: 점수는 그대로) */
+  onOverflow?: () => void;
 }
 
-/** 게임 보드. 마우스를 움직여 위치를 고르고 클릭하면, 터치는 끌어서 고르고 손을 떼면 재료가 떨어진다. */
-export function GameCanvas({ seed, snapshotRef }: GameCanvasProps) {
+/** 짧은 탭으로 볼 최대 시간(ms)과 손가락이 움직여도 되는 거리(px). 넘으면 '꾹 누르기'로 본다. */
+const TAP_MAX_MS = 250;
+const TAP_MAX_MOVE_PX = 10;
+
+/**
+ * 게임 보드. 마우스는 움직여 위치를 고르고 클릭하면 떨어진다.
+ * 터치·펜은 짧게 탭하면 그 위치에 떨어지고, 꾹 누르거나 끌면 위치만 옮긴다(떼도 떨어지지 않는다).
+ */
+export function GameCanvas({ seed, snapshotRef, onOverflow }: GameCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  /** 매 렌더마다 새 함수가 와도 판을 다시 시작하지 않도록 ref로 들고 있는다. */
+  const onOverflowRef = useRef(onOverflow);
+  useEffect(() => {
+    onOverflowRef.current = onOverflow;
+  }, [onOverflow]);
   const dropXRef = useRef(BOARD_WIDTH / 2);
   const dropRef = useRef<() => void>(() => {});
-  /** 마지막으로 누른 입력 종류. 마우스는 클릭으로, 터치·펜은 손을 뗄 때 떨어뜨린다. */
+  /** 마지막으로 누른 입력 종류. 마우스는 클릭으로, 터치·펜은 짧은 탭으로 떨어뜨린다. */
   const pointerTypeRef = useRef('mouse');
+  /** 터치를 시작한 시각·위치. 뗄 때 짧은 탭인지 판단한다. */
+  const touchStartRef = useRef<{ time: number; x: number; y: number } | null>(null);
 
   useEffect(() => {
     const context = canvasRef.current?.getContext('2d');
@@ -31,7 +48,14 @@ export function GameCanvas({ seed, snapshotRef }: GameCanvasProps) {
 
     const physics = new GamePhysics({
       onMerge: (score, createdLevel) => useGameStore.getState().addScore(score, createdLevel),
-      onGameOver: () => useGameStore.getState().end(),
+      onGameOver: () => {
+        if (!onOverflowRef.current) {
+          useGameStore.getState().end();
+          return;
+        }
+        physics.clear();
+        onOverflowRef.current();
+      },
     });
     if (snapshotRef) snapshotRef.current = () => physics.snapshot();
 
@@ -41,6 +65,7 @@ export function GameCanvas({ seed, snapshotRef }: GameCanvasProps) {
       if (physics.isOver || now < cooldownUntil) return;
       const { currentLevel, advance } = useGameStore.getState();
       physics.drop(currentLevel, dropXRef.current);
+      playDropSound();
       advance(nextSpawnLevel(randomGenerator));
       cooldownUntil = now + DROP_COOLDOWN_MS;
     };
@@ -80,11 +105,22 @@ export function GameCanvas({ seed, snapshotRef }: GameCanvasProps) {
       onPointerDown={(event) => {
         pointerTypeRef.current = event.pointerType;
         updateDropX(event);
+        if (event.pointerType !== 'mouse') {
+          touchStartRef.current = { time: performance.now(), x: event.clientX, y: event.clientY };
+        }
       }}
       onPointerUp={(event) => {
-        if (event.pointerType === 'mouse') return;
-        updateDropX(event);
-        dropRef.current();
+        const start = touchStartRef.current;
+        touchStartRef.current = null;
+        if (event.pointerType === 'mouse' || !start) return;
+        // 짧은 탭일 때만 떨어뜨린다. 꾹 누르거나 끌었으면 위치만 옮기고 끝낸다.
+        const isTap =
+          performance.now() - start.time <= TAP_MAX_MS &&
+          Math.hypot(event.clientX - start.x, event.clientY - start.y) <= TAP_MAX_MOVE_PX;
+        if (isTap) dropRef.current();
+      }}
+      onPointerCancel={() => {
+        touchStartRef.current = null;
       }}
       onClick={() => {
         if (pointerTypeRef.current === 'mouse') dropRef.current();
