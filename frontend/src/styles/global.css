@@ -477,7 +477,7 @@
 
   /* 맨 아래 탈퇴: 위 내용과 떨어뜨려 실수로 누르지 않게 한다 */
   .profile-withdrawal {
-    @apply mt-10 space-y-2;
+    @apply mt-15 space-y-2;
   }
 
   .profile-withdraw {
@@ -1780,7 +1780,7 @@
   /* ── 랭킹 ── */
   /* 내 순위: 순위표 줄과 같은 카드 모양에 분홍으로 구분한다. 순위·이름 위치도 표의 칸에 맞춘다 */
   .my-rank {
-    @apply flex items-center rounded-2xl border-2 border-b-4 border-[#e9a9c0] bg-blush/60 py-2.5 pr-4 sm:py-3.5 sm:pr-5;
+    @apply flex items-center rounded-2xl border-2 border-b-4 border-[#f3a4c1] bg-[#fdf0f8] py-2.5 pr-4 sm:py-3.5 sm:pr-5;
   }
 
   .my-rank-position {
