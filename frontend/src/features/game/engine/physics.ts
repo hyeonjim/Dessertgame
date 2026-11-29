@@ -6,6 +6,7 @@ import {
   DEAD_LINE_Y,
   DROP_Y,
   OVERFLOW_GRACE_MS,
+  SPAWN_GRACE_MS,
   WALL_THICKNESS,
   clampDropX,
   type BoardItem,
@@ -162,7 +163,7 @@ export class GamePhysics {
     const now = this.time;
     for (const item of this.items.values()) {
       const top = item.body.position.y - getStage(item.level).radius;
-      const settled = now - item.createdAt > OVERFLOW_GRACE_MS;
+      const settled = now - item.createdAt > SPAWN_GRACE_MS;
       if (!settled || top > DEAD_LINE_Y) {
         item.overSince = null;
         continue;

@@ -5,6 +5,7 @@ import { UserMenu } from '@/features/auth/components/UserMenu';
 import { LanguageSwitch } from '@/features/language/components/LanguageSwitch';
 import { useText } from '@/features/language/messages';
 import { SoundControls } from '@/features/sound/components/SoundControls';
+import { useClickSound } from '@/features/sound/useClickSound';
 import { VisitorCount } from '@/features/visits/components/VisitorCount';
 
 /** 모든 페이지가 공유하는 레이아웃: 화면 오른쪽 위 끝 방문자 수, 상단(로고·소리 설정, 사용자 메뉴·한/영 스위치)과 본문 */
@@ -14,6 +15,7 @@ const SOUND_PAGES = ['/play', '/battle'];
 export function App() {
   const { pathname } = useLocation();
   const text = useText();
+  useClickSound();
 
   return (
     <div className="app-shell">

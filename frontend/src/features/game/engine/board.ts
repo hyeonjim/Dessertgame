@@ -12,8 +12,11 @@ export const DROP_Y = 50;
 /** 이 선보다 위로 재료가 쌓여 있으면 게임오버 */
 export const DEAD_LINE_Y = 110;
 
+/** 막 떨어뜨린(또는 합체로 생긴) 재료는 이 시간(ms) 동안 게임오버 판정에서 뺀다. 선 위에서 떨어지기 때문 */
+export const SPAWN_GRACE_MS = 1000;
+
 /** 재료가 선을 넘은 채로 이 시간(ms)이 지나면 게임오버 */
-export const OVERFLOW_GRACE_MS = 1500;
+export const OVERFLOW_GRACE_MS = 500;
 
 /** 한 번 떨어뜨린 뒤 다음 재료를 떨어뜨릴 수 있을 때까지 기다리는 시간(ms) */
 export const DROP_COOLDOWN_MS = 500;
