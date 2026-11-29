@@ -8,6 +8,8 @@ interface Reply {
   /** 카카오 회원만 닉네임이 있다. 비회원은 null */
   nickname: string | null;
   content: string;
+  /** 보는 사람이 지울 수 있는 글인지 (본인이 쓴 글, 관리자는 전부) */
+  canDelete: boolean;
 }
 
 interface Comment extends Reply {
@@ -31,6 +33,10 @@ export function createComment(content: string) {
     method: 'POST',
     body: JSON.stringify({ content }),
   });
+}
+
+export function deleteComment(commentId: number) {
+  return apiFetch<null>(`/board/comments/${commentId}`, { method: 'DELETE' });
 }
 
 export function createReply(commentId: number, content: string) {

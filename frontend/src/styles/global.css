@@ -558,6 +558,33 @@
     @apply text-sm break-words whitespace-pre-wrap;
   }
 
+  /* 삭제 X 버튼: 지울 수 있는 글의 오른쪽 위에 겹친다. 글은 버튼 자리를 비워 둔다. */
+  .board-item {
+    @apply relative;
+  }
+
+  .board-comment--deletable,
+  .board-reply--deletable {
+    @apply pr-12;
+  }
+
+  .board-delete {
+    @apply absolute top-1 right-1 flex size-10 items-center justify-center rounded-full text-[#8f72d6] transition hover:bg-[#ffe0e0] hover:text-[#9a2626] focus-visible:outline-2 focus-visible:outline-[#8f72d6];
+  }
+
+  .board-delete-icon {
+    @apply size-4 fill-none;
+  }
+
+  /* 삭제 확인 모달의 취소·삭제 버튼 */
+  .board-delete-actions {
+    @apply flex justify-end gap-3;
+  }
+
+  .board-delete-confirm {
+    @apply min-h-11 rounded-xl border-2 border-[#f29a9a] bg-[#ffe0e0] px-5 font-bold text-[#9a2626] shadow-[0_3px_0_#f29a9a] transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50;
+  }
+
   /* 대댓글: 댓글 아래 왼쪽 선과 함께 들여 쓴다 */
   .board-replies {
     @apply mt-2 ml-4 space-y-2 border-l-3 border-[#c3adf4] pl-3;

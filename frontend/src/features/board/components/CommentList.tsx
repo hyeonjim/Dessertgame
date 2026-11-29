@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useText } from '@/features/language/messages';
 
 import { commentsQueryOptions } from '../api';
+import { DeleteCommentButton } from './DeleteCommentButton';
 import { ReplyList } from './ReplyList';
 
 /** 댓글 목록. 댓글을 누르면 그 아래에 대댓글이 펼쳐진다. */
@@ -22,20 +23,30 @@ export function CommentList() {
         const isOpen = comment.id === openCommentId;
         return (
           <li key={comment.id}>
-            <button
-              type="button"
-              onClick={() => setOpenCommentId(isOpen ? null : comment.id)}
-              aria-expanded={isOpen}
-              className="board-comment"
-            >
-              <span className="board-comment-header">
-                <span className="board-nickname">{comment.nickname ?? text.board.guest}</span>
-                <span className="board-reply-count">
-                  {text.board.replies(comment.replyCount)} {isOpen ? '▲' : '▼'}
+            <div className="board-item">
+              <button
+                type="button"
+                onClick={() => setOpenCommentId(isOpen ? null : comment.id)}
+                aria-expanded={isOpen}
+                className={
+                  comment.canDelete ? 'board-comment board-comment--deletable' : 'board-comment'
+                }
+              >
+                <span className="board-comment-header">
+                  <span className="board-nickname">{comment.nickname ?? text.board.guest}</span>
+                  <span className="board-reply-count">
+                    {text.board.replies(comment.replyCount)} {isOpen ? '▲' : '▼'}
+                  </span>
                 </span>
-              </span>
-              <span className="board-text">{comment.content}</span>
-            </button>
+                <span className="board-text">{comment.content}</span>
+              </button>
+              {comment.canDelete && (
+                <DeleteCommentButton
+                  commentId={comment.id}
+                  description={text.board.deleteCommentDescription}
+                />
+              )}
+            </div>
             {isOpen && <ReplyList commentId={comment.id} />}
           </li>
         );

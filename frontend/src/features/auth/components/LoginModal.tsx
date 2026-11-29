@@ -24,6 +24,8 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
     mutationFn: loginAsGuest,
     onSuccess: (user) => {
       queryClient.setQueryData(meQueryOptions.queryKey, user);
+      // 게시판에서 지울 수 있는 글이 달라진다.
+      void queryClient.invalidateQueries({ queryKey: ['board'] });
       onLoggedIn();
     },
   });

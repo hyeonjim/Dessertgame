@@ -44,6 +44,8 @@
 - 오른쪽 아래 버튼을 누르면 게시판 페이지(`/board`)로 이동합니다.
 - 댓글을 남기고, 댓글을 누르면 대댓글을 보고 답글을 달 수 있습니다.
 - 로그인하지 않아도 쓸 수 있습니다. 카카오 회원은 닉네임, 그 밖에는 "비회원"으로 표시합니다.
+- 로그인해서 쓴 글은 본인이 X 버튼으로 삭제할 수 있습니다. 댓글을 지우면 답글도 함께 지워집니다.
+- 관리자는 모든 글을 삭제할 수 있습니다. DB에서 `UPDATE users SET is_admin = true WHERE id = ...;` 로 지정합니다.
 
 ### 그 밖에
 
@@ -107,6 +109,7 @@ GitHub push ─▶ GitHub Actions(검사·테스트) ─▶ 통과한 main 커�
 | POST | `/api/board/comments` | 댓글 쓰기 |
 | GET | `/api/board/comments/{id}/replies` | 대댓글 목록 |
 | POST | `/api/board/comments/{id}/replies` | 대댓글 쓰기 |
+| DELETE | `/api/board/comments/{id}` | 댓글·대댓글 삭제 (본인, 관리자) |
 | WS | `/ws/battle` | 실시간 1:1 대전 |
 
 ## 폴더 구조

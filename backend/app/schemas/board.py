@@ -16,13 +16,15 @@ class CommentCreateRequest(BaseModel):
 
 
 class ReplyResponse(BaseModel):
+    model_config = ConfigDict(alias_generator=to_camel, validate_by_name=True)
+
     id: int
     # 카카오 회원만 닉네임을 보여 준다. 비회원(게스트·로그인 안 함)은 None
     nickname: str | None
     content: str
+    # 보는 사람이 지울 수 있는 글인지 (본인이 쓴 글, 관리자는 전부)
+    can_delete: bool
 
 
 class CommentResponse(ReplyResponse):
-    model_config = ConfigDict(alias_generator=to_camel, validate_by_name=True)
-
     reply_count: int
