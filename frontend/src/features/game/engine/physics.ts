@@ -15,7 +15,7 @@ import {
 import { merge } from './rules';
 import { getOutline, getStage } from './stages';
 
-const { Bodies, Common, Composite, Engine, Events } = Matter;
+const { Bodies, Body, Common, Composite, Engine, Events } = Matter;
 
 // 별·하트처럼 오목한 외곽선을 볼록 조각 여러 개로 나눠 충돌체로 만들 수 있게 한다.
 Common.setDecomp(decomp);
@@ -26,10 +26,21 @@ Common.setDecomp(decomp);
  */
 const STEP_MS = 1000 / 60;
 
+/**
+ * 합체로 생긴 재료가 처음 생길 때의 크기 비율. 원래 크기로 바로 만들면 옆 재료를 깊이 품는데,
+ * 품은 재료가 볼록 조각 사이 이음매에 걸리면 양쪽 조각이 반대로 밀어 겹친 채 끼어 버린다.
+ */
+const MERGE_START_SCALE = 0.5;
+
+/** 합체로 생긴 재료가 원래 크기까지 커지는 시간(ms). 그동안 옆 재료가 조금씩 밀려난다. */
+const MERGE_GROW_MS = 150;
+
 /** 보드 위 재료 하나 */
 interface Item {
   body: Matter.Body;
   level: number;
+  /** 원래 크기 대비 현재 크기 비율. 합체로 막 생긴 재료는 1보다 작게 시작해 1까지 커진다. */
+  scale: number;
   /** 떨어뜨린(또는 합체로 생긴) 시뮬레이션 시각. 막 떨어진 재료는 게임오버 판정에서 잠시 제외한다. */
   createdAt: number;
   /** 게임오버 선을 넘기 시작한 시각 */
@@ -88,7 +99,7 @@ export class GamePhysics {
   /** 재료를 떨어뜨린다. */
   drop(level: number, x: number) {
     if (this.over) return;
-    this.addItem(level, clampDropX(x, level), DROP_Y);
+    this.addItem(level, clampDropX(x, level), DROP_Y, 1);
   }
 
   /** 현재 보드 위 재료들 */
@@ -108,6 +119,7 @@ export class GamePhysics {
       this.pendingTime -= STEP_MS;
       Engine.update(this.engine, STEP_MS);
       this.time += STEP_MS;
+      this.growItems();
       this.resolveMerges();
       this.checkOverflow();
     }
@@ -121,12 +133,12 @@ export class GamePhysics {
     this.items.clear();
   }
 
-  private addItem(level: number, x: number, y: number) {
+  private addItem(level: number, x: number, y: number, scale: number) {
     // 원 대신 디저트 외곽선(테두리에서 아주 약간 바깥)을 충돌체로 쓴다. 위치(x, y)는 외곽선 무게중심이다.
-    const { radius } = getStage(level);
+    const size = getStage(level).radius * scale;
     const vertices = getOutline(level).vertices.map(([vertexX, vertexY]) => ({
-      x: vertexX * radius,
-      y: vertexY * radius,
+      x: vertexX * size,
+      y: vertexY * size,
     }));
     const body = Bodies.fromVertices(x, y, [vertices], {
       label: 'item',
@@ -134,8 +146,19 @@ export class GamePhysics {
       friction: 0.2,
       density: 0.001,
     });
-    this.items.set(body.id, { body, level, createdAt: this.time, overSince: null });
+    this.items.set(body.id, { body, level, scale, createdAt: this.time, overSince: null });
     Composite.add(this.engine.world, body);
+  }
+
+  /** 합체로 막 생긴 재료를 한 간격만큼 원래 크기 쪽으로 키운다. */
+  private growItems() {
+    const growth = ((1 - MERGE_START_SCALE) * STEP_MS) / MERGE_GROW_MS;
+    for (const item of this.items.values()) {
+      if (item.scale >= 1) continue;
+      const nextScale = Math.min(item.scale + growth, 1);
+      Body.scale(item.body, nextScale / item.scale, nextScale / item.scale);
+      item.scale = nextScale;
+    }
   }
 
   private removeItem(item: Item) {
@@ -165,7 +188,7 @@ export class GamePhysics {
       const y = (itemA.body.position.y + itemB.body.position.y) / 2;
       this.removeItem(itemA);
       this.removeItem(itemB);
-      if (result.nextLevel !== null) this.addItem(result.nextLevel, x, y);
+      if (result.nextLevel !== null) this.addItem(result.nextLevel, x, y, MERGE_START_SCALE);
       this.callbacks.onMerge(result.score, result.nextLevel);
     }
     this.pendingMerges = [];
