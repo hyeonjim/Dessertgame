@@ -23,9 +23,14 @@ export function logout() {
   return apiFetch<null>('/auth/logout', { method: 'POST' });
 }
 
-/** 닉네임 변경. 카카오 회원만 할 수 있다. */
+/** 닉네임 변경 */
 export function updateNickname(nickname: string) {
   return apiFetch<User>('/users/me', { method: 'PATCH', body: JSON.stringify({ nickname }) });
+}
+
+/** 탈퇴. 내 기록이 모두 지워지고 로그아웃된다. */
+export function deleteAccount() {
+  return apiFetch<null>('/users/me', { method: 'DELETE' });
 }
 
 export function getMe() {

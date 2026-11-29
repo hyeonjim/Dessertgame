@@ -35,6 +35,8 @@ const ko = {
   profile: {
     title: '내 프로필',
     close: '닫기',
+    kakaoLogin: '카카오 로그인',
+    guest: '비회원',
     nickname: '닉네임',
     change: '변경',
     changed: '닉네임을 바꿨어요!',
@@ -44,6 +46,11 @@ const ko = {
     losses: '패',
     winRate: '승률',
     logout: '로그아웃',
+    withdraw: '탈퇴하기',
+    withdrawDescription:
+      '점수·전적과 내가 쓴 글(달린 답글 포함)이 모두 삭제되며 되돌릴 수 없어요. 탈퇴할까요?',
+    withdrawCancel: '취소',
+    withdrawError: '탈퇴하지 못했어요. 다시 시도해 주세요.',
   },
   battlePage: {
     connecting: '대전 서버에 연결하는 중…',
@@ -195,6 +202,8 @@ const en: Messages = {
   profile: {
     title: 'My profile',
     close: 'Close',
+    kakaoLogin: 'Kakao login',
+    guest: 'Guest',
     nickname: 'Nickname',
     change: 'Change',
     changed: 'Nickname updated!',
@@ -204,6 +213,11 @@ const en: Messages = {
     losses: 'Losses',
     winRate: 'Win rate',
     logout: 'Log out',
+    withdraw: 'Delete account',
+    withdrawDescription:
+      "Your scores, battle record, and posts (including their replies) will be deleted. This can't be undone. Delete your account?",
+    withdrawCancel: 'Cancel',
+    withdrawError: "Couldn't delete your account. Please try again.",
   },
   battlePage: {
     connecting: 'Connecting to the battle server…',

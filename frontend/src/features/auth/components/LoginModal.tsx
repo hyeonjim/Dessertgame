@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 
 import { useText } from '@/features/language/messages';
 import { useLanguageStore } from '@/features/language/store';
+import { KakaoIcon } from '@/shared/components/KakaoIcon';
 
 import { KAKAO_LOGIN_URL, loginAsGuest, meQueryOptions } from '../api';
 
@@ -54,6 +55,7 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
 
         <div className="login-form">
           <a href={KAKAO_LOGIN_URL} className="button button-block button-kakao">
+            <KakaoIcon className="button-kakao-icon" />
             {text.login.kakao}
           </a>
           <button

@@ -177,7 +177,11 @@
   }
 
   .button-kakao {
-    @apply bg-kakao text-black/85;
+    @apply flex items-center justify-center gap-2 bg-kakao text-black/85;
+  }
+
+  .button-kakao-icon {
+    @apply size-4.5;
   }
 
   .input {
@@ -412,7 +416,7 @@
     @apply size-5 fill-none;
   }
 
-  /* 닉네임 한 줄 (오른쪽 X 버튼 자리는 비워 둔다) */
+  /* 제목 영역 (오른쪽 X 버튼 자리는 비워 둔다) */
   .macaron-header {
     @apply flex pr-12;
   }
@@ -421,8 +425,25 @@
     @apply min-w-0 truncate text-2xl font-bold text-plum;
   }
 
+  /* 프로필 창 상단의 로그인 방식 표시 */
+  .profile-provider {
+    @apply flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold;
+  }
+
+  .profile-provider--kakao {
+    @apply bg-kakao text-black/85;
+  }
+
+  .profile-provider--guest {
+    @apply bg-gray-200 text-gray-600;
+  }
+
+  .profile-provider-icon {
+    @apply size-3.5;
+  }
+
   .macaron-card {
-    @apply space-y-2 rounded-2xl border-2 border-lilac bg-lavender/60 p-4;
+    @apply space-y-2 rounded-2xl border-2 border-lilac bg-lavender/30 p-4;
   }
 
   .macaron-label {
@@ -441,6 +462,11 @@
     @apply min-h-11 w-fit shrink-0 rounded-xl border-2 border-[#4fb3e0] bg-[#9fd8f2] px-5 font-bold text-[#0b4f73] shadow-[0_3px_0_#4fb3e0] transition hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50;
   }
 
+  /* 닉네임 변경 버튼은 더 연하게 */
+  .macaron-submit--soft {
+    @apply bg-[#eef8fd];
+  }
+
   .profile-success {
     @apply text-sm font-bold text-[#2f7d6d];
   }
@@ -449,27 +475,36 @@
     @apply space-y-2;
   }
 
+  /* 맨 아래 탈퇴: 위 내용과 떨어뜨려 실수로 누르지 않게 한다 */
+  .profile-withdrawal {
+    @apply mt-10 space-y-2;
+  }
+
+  .profile-withdraw {
+    @apply min-h-11 w-full rounded-xl border-2 border-gray-300 bg-white font-bold text-gray-500 shadow-[0_3px_0_var(--color-gray-300)] transition hover:-translate-y-0.5 active:translate-y-0;
+  }
+
   .profile-record {
     @apply grid grid-cols-3 gap-2.5;
   }
 
   .profile-stat {
-    @apply rounded-2xl border-2 px-2 py-3 text-center transition hover:-translate-y-0.5;
+    @apply rounded-2xl border-2 bg-white px-2 py-3 text-center transition hover:-translate-y-0.5;
   }
 
   /* 승: START 버튼의 하늘색 */
   .profile-stat--sky {
-    @apply border-[#6cc0e8] bg-[#d3eefa] text-[#0b5d87] shadow-[0_3px_0_#6cc0e8];
+    @apply border-[#6cc0e8] text-[#0b5d87] shadow-[0_3px_0_#6cc0e8];
   }
 
   /* 패: 파스텔 레드 */
   .profile-stat--rose {
-    @apply border-[#f29a9a] bg-[#ffe0e0] text-[#9a2626] shadow-[0_3px_0_#f29a9a];
+    @apply border-[#f29a9a] text-[#9a2626] shadow-[0_3px_0_#f29a9a];
   }
 
   /* 승률: 하늘색 옆의 아쿠아 */
   .profile-stat--aqua {
-    @apply border-[#76d3c8] bg-[#d5f5f1] text-[#1c6a60] shadow-[0_3px_0_#76d3c8];
+    @apply border-[#76d3c8] text-[#1c6a60] shadow-[0_3px_0_#76d3c8];
   }
 
   .profile-stat-label {

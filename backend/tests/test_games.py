@@ -1,8 +1,12 @@
+import secrets
+
 from httpx import AsyncClient
 
 
-async def login(client: AsyncClient) -> int:
+async def login(client: AsyncClient, nickname: str | None = None) -> int:
+    """새 비회원으로 로그인한다. 닉네임을 정하지 않으면 다른 기록과 겹치지 않는 값을 쓴다."""
     response = await client.post("/api/auth/guest", json={})
+    await client.patch("/api/users/me", json={"nickname": nickname or secrets.token_hex(4)})
     return response.json()["id"]
 
 
@@ -40,6 +44,21 @@ async def test_user_without_record_has_no_ranking(client: AsyncClient) -> None:
 
     assert response.status_code == 200
     assert response.json() is None
+
+
+async def test_same_nickname_is_ranked_once(client: AsyncClient) -> None:
+    nickname = secrets.token_hex(4)
+    best_user_id = await login(client, nickname)
+    await play(client, 200)
+    await login(client, nickname)
+    await play(client, 100)
+
+    rankings = (await client.get("/api/rankings?limit=100")).json()
+    my_ranking = (await client.get("/api/rankings/me")).json()
+
+    assert [entry["nickname"] for entry in rankings].count(nickname) <= 1
+    assert my_ranking["userId"] == best_user_id
+    assert my_ranking["bestScore"] == 200
 
 
 async def test_game_cannot_be_finished_twice(client: AsyncClient) -> None:

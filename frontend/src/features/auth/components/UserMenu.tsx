@@ -27,11 +27,17 @@ export function UserMenu() {
     setProfileOpen(true);
   };
 
-  const handleLogout = async () => {
-    await logout();
+  /** 로그아웃·탈퇴 뒤에 로그인하지 않은 상태의 로비로 돌아간다. */
+  const leaveAccount = async () => {
+    setProfileOpen(false);
     // 내 정보·내 순위 등 로그인 사용자 기준 데이터를 처음 상태로 되돌리고 다시 불러온다.
     await queryClient.resetQueries();
     void navigate('/');
+  };
+
+  const handleLogout = async () => {
+    await logout();
+    await leaveAccount();
   };
 
   return (
@@ -117,7 +123,12 @@ export function UserMenu() {
           </g>
         </svg>
       </button>
-      <ProfileModal me={me} open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <ProfileModal
+        me={me}
+        open={profileOpen}
+        onClose={() => setProfileOpen(false)}
+        onDeleted={() => void leaveAccount()}
+      />
     </div>
   );
 }
