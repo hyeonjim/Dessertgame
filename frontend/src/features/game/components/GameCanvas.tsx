@@ -4,7 +4,6 @@ import { BOARD_WIDTH, DROP_COOLDOWN_MS, clampDropX, type BoardItem } from '../en
 import { GamePhysics } from '../engine/physics';
 import { render } from '../engine/renderer';
 import { createRandomGenerator, nextSpawnLevel } from '../engine/random';
-import { getStage } from '../engine/stages';
 import { playDropSound } from '@/features/sound/sounds';
 import { useGameStore } from '../store';
 
@@ -79,7 +78,7 @@ export function GameCanvas({ seed, snapshotRef, onOverflow }: GameCanvasProps) {
       const canHold = !physics.isOver && now >= cooldownUntil;
       render(context, {
         items: physics.snapshot(),
-        held: canHold ? { level, x: clampDropX(dropXRef.current, getStage(level).radius) } : null,
+        held: canHold ? { level, x: clampDropX(dropXRef.current, level) } : null,
       });
       frameId = requestAnimationFrame(loop);
     });
