@@ -12,11 +12,13 @@ import stage9Image from '@/assets/desserts/09.webp';
 import stage10Image from '@/assets/desserts/10.webp';
 import stage11Image from '@/assets/desserts/11.webp';
 
+import { DESSERT_OUTLINES } from './dessertOutlines';
+
 export interface Stage {
   level: number;
   /** 화면에 보이는 이름. 정식 이름을 정하기 전까지는 단계 번호를 쓴다. */
   name: string;
-  /** 물리 반지름 (게임 보드 기준 px). 이미지는 지름 크기의 정사각형으로 그린다. */
+  /** 크기 기준 반지름 (게임 보드 기준 px). 이미지는 지름 크기의 정사각형으로 그리고, 충돌체는 외곽선을 이 배율로 키워 쓴다. */
   radius: number;
   /** 이 단계가 합체로 만들어질 때 얻는 점수 */
   score: number;
@@ -51,4 +53,11 @@ export function getStage(level: number): Stage {
   const stage = STAGES[level - 1];
   if (!stage) throw new RangeError(`존재하지 않는 단계입니다: ${level}`);
   return stage;
+}
+
+/** 단계별 디저트 외곽선(충돌체). 좌표 단위는 반지름이다. */
+export function getOutline(level: number) {
+  const outline = DESSERT_OUTLINES[level - 1];
+  if (!outline) throw new RangeError(`존재하지 않는 단계입니다: ${level}`);
+  return outline;
 }

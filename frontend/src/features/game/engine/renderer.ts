@@ -1,5 +1,5 @@
 import { BOARD_HEIGHT, BOARD_WIDTH, DROP_Y, type BoardItem } from './board';
-import { getStage } from './stages';
+import { getOutline, getStage } from './stages';
 
 interface RenderState {
   items: BoardItem[];
@@ -70,11 +70,18 @@ function drawItem(
   const image = getStageImage(level);
   if (!image.complete) return;
 
-  // 수박게임처럼 이미지가 물리 원(지름 = 반지름 × 2)을 꽉 채우도록 그린다.
+  // (x, y)는 외곽선 무게중심이다. 이미지(지름 크기 정사각형)를 외곽선과 겹치도록 옮겨 그린다.
   const { radius } = getStage(level);
+  const [imageCenterX, imageCenterY] = getOutline(level).imageCenter;
   context.save();
   context.translate(x, y);
   context.rotate(angle);
-  context.drawImage(image, -radius, -radius, radius * 2, radius * 2);
+  context.drawImage(
+    image,
+    (imageCenterX - 1) * radius,
+    (imageCenterY - 1) * radius,
+    radius * 2,
+    radius * 2,
+  );
   context.restore();
 }

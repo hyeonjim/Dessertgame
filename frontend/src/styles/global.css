@@ -1469,13 +1469,8 @@
       @apply w-1/6;
     }
 
-    /* 순위(메달)와 닉네임 사이 간격: 기본 44px → 88px로 두 배 (닉네임 왼쪽 여백 20px → 64px) */
-    & .col-name {
-      @apply pl-2 sm:pl-20;
-    }
-
     & .col-score {
-      @apply text-right whitespace-nowrap tabular-nums;
+      @apply text-right whitespace-nowrap tabular-nums pr-14;
     }
 
     /* 점수는 최대 90,000점(6글자)까지라 그 너비면 충분하다 */

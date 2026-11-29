@@ -1,4 +1,5 @@
 import Matter from 'matter-js';
+import decomp from 'poly-decomp';
 
 import {
   BOARD_HEIGHT,
@@ -12,9 +13,12 @@ import {
   type BoardItem,
 } from './board';
 import { merge } from './rules';
-import { getStage } from './stages';
+import { getOutline, getStage } from './stages';
 
-const { Bodies, Composite, Engine, Events } = Matter;
+const { Bodies, Common, Composite, Engine, Events } = Matter;
+
+// 별·하트처럼 오목한 외곽선을 볼록 조각 여러 개로 나눠 충돌체로 만들 수 있게 한다.
+Common.setDecomp(decomp);
 
 /** 보드 위 재료 하나 */
 interface Item {
@@ -76,8 +80,7 @@ export class GamePhysics {
   /** 재료를 떨어뜨린다. */
   drop(level: number, x: number) {
     if (this.over) return;
-    const { radius } = getStage(level);
-    this.addItem(level, clampDropX(x, radius), DROP_Y);
+    this.addItem(level, clampDropX(x, level), DROP_Y);
   }
 
   /** 현재 보드 위 재료들 */
@@ -116,8 +119,13 @@ export class GamePhysics {
   }
 
   private addItem(level: number, x: number, y: number) {
+    // 원 대신 디저트 외곽선(테두리에서 아주 약간 바깥)을 충돌체로 쓴다. 위치(x, y)는 외곽선 무게중심이다.
     const { radius } = getStage(level);
-    const body = Bodies.circle(x, y, radius, {
+    const vertices = getOutline(level).vertices.map(([vertexX, vertexY]) => ({
+      x: vertexX * radius,
+      y: vertexY * radius,
+    }));
+    const body = Bodies.fromVertices(x, y, [vertices], {
       label: 'item',
       restitution: 0.15,
       friction: 0.2,
@@ -135,8 +143,9 @@ export class GamePhysics {
   /** 충돌 이벤트 안에서는 월드를 바꾸지 않고, 합칠 쌍만 모아 둔다. */
   private handleCollision = (event: Matter.IEventCollision<Matter.Engine>) => {
     for (const { bodyA, bodyB } of event.pairs) {
-      const itemA = this.items.get(bodyA.id);
-      const itemB = this.items.get(bodyB.id);
+      // 오목한 디저트는 볼록 조각 여러 개로 이뤄져 있어, 충돌은 조각 단위로 온다. 조각의 부모가 재료다.
+      const itemA = this.items.get(bodyA.parent.id);
+      const itemB = this.items.get(bodyB.parent.id);
       if (itemA && itemB && itemA.level === itemB.level) this.pendingMerges.push([itemA, itemB]);
     }
   };
@@ -162,7 +171,7 @@ export class GamePhysics {
   private checkOverflow() {
     const now = this.time;
     for (const item of this.items.values()) {
-      const top = item.body.position.y - getStage(item.level).radius;
+      const top = item.body.bounds.min.y;
       const settled = now - item.createdAt > SPAWN_GRACE_MS;
       if (!settled || top > DEAD_LINE_Y) {
         item.overSince = null;
