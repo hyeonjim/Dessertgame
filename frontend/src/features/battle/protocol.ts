@@ -93,7 +93,17 @@ export const STATE_SEND_RATE_HZ = 10;
 /** 로그인하지 않았을 때 서버가 연결을 닫는 코드 */
 export const CLOSE_CODE_UNAUTHORIZED = 4401;
 
-export function battleSocketUrl(): string {
+/**
+ * 운영에서는 백엔드(Render)에 직접 연결한다. Vercel의 rewrite는 WebSocket을 넘겨주지 못한다.
+ * 로컬은 vite.config.ts의 '/ws' 프록시가 백엔드로 넘겨준다.
+ */
+const PRODUCTION_SOCKET_ORIGIN = 'wss://dessertgame-moon.onrender.com';
+
+/** ticket: POST /api/auth/battle-ticket 으로 받은 접속권. 도메인이 달라 로그인 쿠키 대신 쓴다. */
+export function battleSocketUrl(ticket: string): string {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}/ws/battle`;
+  const origin = import.meta.env.PROD
+    ? PRODUCTION_SOCKET_ORIGIN
+    : `${protocol}//${window.location.host}`;
+  return `${origin}/ws/battle?ticket=${encodeURIComponent(ticket)}`;
 }

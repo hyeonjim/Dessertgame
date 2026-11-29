@@ -4,6 +4,7 @@
 프론트엔드 features/battle/protocol.ts 와 맞춘다.
 type 값으로 어떤 모델로 검사할지 고른다. (Pydantic discriminated union)
 서버가 보내는 메시지는 services/battle_room.py 에서 만든다.
+접속권 발급 응답(BattleTicketResponse)도 여기 둔다.
 """
 
 from typing import Annotated, Literal
@@ -72,3 +73,9 @@ ClientMessage = Annotated[
 ]
 
 client_message_adapter: TypeAdapter[ClientMessage] = TypeAdapter(ClientMessage)
+
+
+class BattleTicketResponse(BaseModel):
+    """POST /api/auth/battle-ticket 응답. WebSocket 주소 뒤에 ?ticket= 으로 붙인다."""
+
+    ticket: str

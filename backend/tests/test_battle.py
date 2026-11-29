@@ -8,9 +8,11 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from httpx import AsyncClient
 from starlette.websockets import WebSocketDisconnect
 
 from app.api.routes.battle_ws import CLOSE_CODE_UNAUTHORIZED
+from app.core.security import AUTH_COOKIE_NAME, create_access_token, decode_battle_ticket
 from app.main import app
 from app.schemas.battle import client_message_adapter
 from app.services.battle_room import SPECTATOR_LIMIT, BattleHub, Client, MatchResult
@@ -203,6 +205,45 @@ def test_socket_requires_login() -> None:
         websocket.receive_json()
 
     assert error.value.code == CLOSE_CODE_UNAUTHORIZED
+
+
+def test_socket_rejects_login_token_as_ticket() -> None:
+    """접속권 자리에 로그인 토큰(쿠키 값)을 넣어도 받지 않는다."""
+    with (
+        pytest.raises(WebSocketDisconnect) as error,
+        TestClient(app).websocket_connect(
+            f"/ws/battle?ticket={create_access_token(1)}"
+        ) as websocket,
+    ):
+        websocket.receive_json()
+
+    assert error.value.code == CLOSE_CODE_UNAUTHORIZED
+
+
+async def test_battle_ticket_belongs_to_logged_in_user(client: AsyncClient) -> None:
+    login = await client.post("/api/auth/guest", json={})
+
+    response = await client.post("/api/auth/battle-ticket")
+
+    assert response.status_code == 200
+    assert decode_battle_ticket(response.json()["ticket"]) == login.json()["id"]
+
+
+async def test_battle_ticket_requires_login(client: AsyncClient) -> None:
+    response = await client.post("/api/auth/battle-ticket")
+
+    assert response.status_code == 401
+
+
+async def test_battle_ticket_cannot_be_used_as_login_cookie(client: AsyncClient) -> None:
+    await client.post("/api/auth/guest", json={})
+    ticket = (await client.post("/api/auth/battle-ticket")).json()["ticket"]
+
+    client.cookies.clear()
+    client.cookies.set(AUTH_COOKIE_NAME, ticket)
+    response = await client.get("/api/users/me")
+
+    assert response.status_code == 401
 
 
 async def test_spectator_sees_both_boards_and_result(setup: Setup) -> None:

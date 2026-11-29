@@ -6,13 +6,11 @@
 방 진행 규칙은 services/battle_room.py에 있다.
 """
 
-from typing import Annotated
-
-from fastapi import APIRouter, Cookie, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 from pydantic import ValidationError
 
 from app.core.database import SessionLocal
-from app.core.security import AUTH_COOKIE_NAME, decode_access_token
+from app.core.security import decode_battle_ticket
 from app.models import User
 from app.schemas.battle import client_message_adapter
 from app.services.battle_record import save_match_result
@@ -26,9 +24,9 @@ CLOSE_CODE_UNAUTHORIZED = 4401
 hub = BattleHub(save_result=save_match_result)
 
 
-async def find_user(access_token: str | None) -> User | None:
+async def find_user(ticket: str | None) -> User | None:
     """연결 내내 DB 세션을 붙잡지 않도록, 사용자만 읽고 세션을 바로 닫는다."""
-    user_id = decode_access_token(access_token) if access_token else None
+    user_id = decode_battle_ticket(ticket) if ticket else None
     if user_id is None:
         return None
     async with SessionLocal() as db:
@@ -36,12 +34,10 @@ async def find_user(access_token: str | None) -> User | None:
 
 
 @router.websocket("/battle")
-async def battle_socket(
-    websocket: WebSocket,
-    access_token: Annotated[str | None, Cookie(alias=AUTH_COOKIE_NAME)] = None,
-) -> None:
-    # 같은 도메인이라 로그인 쿠키가 WebSocket 연결 요청에도 붙어 온다.
-    user = await find_user(access_token)
+async def battle_socket(websocket: WebSocket, ticket: str | None = None) -> None:
+    # 운영에서는 프론트(Vercel)가 백엔드(Render)에 직접 연결해 로그인 쿠키가 붙지 않는다.
+    # 그래서 POST /api/auth/battle-ticket 으로 받은 접속권을 ?ticket= 으로 보낸다.
+    user = await find_user(ticket)
     await websocket.accept()
     if user is None:
         await websocket.close(code=CLOSE_CODE_UNAUTHORIZED)

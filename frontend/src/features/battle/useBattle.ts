@@ -5,6 +5,9 @@ import { meQueryOptions } from '@/features/auth/api';
 import type { BoardItem } from '@/features/game/engine/board';
 import { useGameStore } from '@/features/game/store';
 import { playBattleEndSound, playBattleStartSound } from '@/features/sound/sounds';
+import { ApiError } from '@/shared/api/client';
+
+import { getBattleTicket } from './api';
 
 import {
   CLOSE_CODE_UNAUTHORIZED,
@@ -178,20 +181,42 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
       }
     };
 
-    const socket = new WebSocket(battleSocketUrl());
-    socketRef.current = socket;
-    socket.onopen = () => dispatch({ type: 'connection', status: 'open' });
-    socket.onmessage = (event) => handleMessage(JSON.parse(event.data as string) as ServerMessage);
-    socket.onclose = (event) => {
-      socketRef.current = null;
-      const status = event.code === CLOSE_CODE_UNAUTHORIZED ? 'unauthorized' : 'closed';
-      dispatch({ type: 'connection', status });
+    /** 접속권을 받는 사이에 페이지를 떠나면 연결하지 않는다. */
+    let isCancelled = false;
+    let socket: WebSocket | null = null;
+
+    const connect = async () => {
+      let ticket: string;
+      try {
+        ({ ticket } = await getBattleTicket());
+      } catch (error) {
+        if (isCancelled) return;
+        const isUnauthorized = error instanceof ApiError && error.status === 401;
+        dispatch({ type: 'connection', status: isUnauthorized ? 'unauthorized' : 'closed' });
+        return;
+      }
+      if (isCancelled) return;
+
+      socket = new WebSocket(battleSocketUrl(ticket));
+      socketRef.current = socket;
+      socket.onopen = () => dispatch({ type: 'connection', status: 'open' });
+      socket.onmessage = (event) =>
+        handleMessage(JSON.parse(event.data as string) as ServerMessage);
+      socket.onclose = (event) => {
+        socketRef.current = null;
+        const status = event.code === CLOSE_CODE_UNAUTHORIZED ? 'unauthorized' : 'closed';
+        dispatch({ type: 'connection', status });
+      };
     };
+    void connect();
 
     // 페이지를 떠나면 연결을 끊는다. 일부러 끊는 것이므로 onclose(연결 끊김 표시)는 떼고 닫는다.
     return () => {
-      socket.onclose = null;
-      socket.close();
+      isCancelled = true;
+      if (socket) {
+        socket.onclose = null;
+        socket.close();
+      }
       socketRef.current = null;
     };
   }, [connectionAttempt, snapshotRef]);

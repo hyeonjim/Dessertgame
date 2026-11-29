@@ -4,6 +4,7 @@
 - GET  /auth/kakao/callback  카카오가 돌려보내는 주소. 로그인 후 로비(/)로 이동
 - POST /auth/guest
 - POST /auth/logout
+- POST /auth/battle-ticket   대전 WebSocket 접속권 발급
 """
 
 import secrets
@@ -14,10 +15,16 @@ from fastapi import APIRouter, Cookie, Response, status
 from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 
-from app.api.deps import DbSession
+from app.api.deps import CurrentUser, DbSession
 from app.core.config import get_settings
-from app.core.security import clear_auth_cookie, create_access_token, set_auth_cookie
+from app.core.security import (
+    clear_auth_cookie,
+    create_access_token,
+    create_battle_ticket,
+    set_auth_cookie,
+)
 from app.models import User
+from app.schemas.battle import BattleTicketResponse
 from app.schemas.user import GuestLoginRequest, UserResponse
 from app.services import kakao_client
 from app.services.random_nickname import create_random_nickname
@@ -90,3 +97,9 @@ async def login_as_guest(body: GuestLoginRequest, db: DbSession, response: Respo
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 async def logout(response: Response) -> None:
     clear_auth_cookie(response)
+
+
+@router.post("/battle-ticket")
+async def issue_battle_ticket(user: CurrentUser) -> BattleTicketResponse:
+    """대전 WebSocket 접속권. 주소 뒤에 ?ticket= 으로 붙인다. (이유: battle_ws.py)"""
+    return BattleTicketResponse(ticket=create_battle_ticket(user.id))
