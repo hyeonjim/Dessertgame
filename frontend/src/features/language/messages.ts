@@ -11,6 +11,7 @@ const ko = {
   app: {
     logo: '디저트게임',
     switchLanguage: '언어 바꾸기',
+    back: '뒤로 가기',
   },
   lobby: {
     singlePlay: '혼자 하기',
@@ -136,6 +137,7 @@ const ko = {
     date: '날짜',
   },
   sound: {
+    off: '끄기',
     random: '랜덤',
     track: (trackNumber: number) => `배경음악${trackNumber}`,
     chooseMusic: '배경음악 고르기',
@@ -178,6 +180,7 @@ const en: Messages = {
   app: {
     logo: 'Dessert Game',
     switchLanguage: 'Change language',
+    back: 'Back',
   },
   lobby: {
     singlePlay: 'Single play',
@@ -303,6 +306,7 @@ const en: Messages = {
     date: 'Date',
   },
   sound: {
+    off: 'Off',
     random: 'Random',
     track: (trackNumber) => `Track ${trackNumber}`,
     chooseMusic: 'Choose music',

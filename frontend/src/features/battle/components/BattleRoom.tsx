@@ -8,6 +8,7 @@ import type { BoardItem } from '@/features/game/engine/board';
 import { useGameStore } from '@/features/game/store';
 import { useText } from '@/features/language/messages';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
+import { BackIcon } from '@/shared/components/BackIcon';
 
 import { BATTLE_DURATION_SECONDS, type RoomState } from '../protocol';
 import type { Battle } from '../useBattle';
@@ -158,13 +159,23 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
       {/* 배경은 battle-layout 바깥에 둔다. battle-layout의 transform(-translate-x-1/2) 안에 있으면
           fixed가 화면이 아니라 battle-layout 기준이 되어 배경이 잘린다. */}
       <div className="play-background" aria-hidden />
+      {/* 모바일: 헤더의 소리 버튼 왼쪽에 두는 뒤로 가기. 나가기 버튼과 똑같이 방 목록으로 돌아간다 */}
+      <button
+        type="button"
+        onClick={leave}
+        aria-label={text.app.back}
+        title={text.app.back}
+        className="round-button round-button--back round-button--battle-room"
+      >
+        <BackIcon />
+      </button>
       <section
         className={battle.isSpectator ? 'battle-layout battle-layout--spectating' : 'battle-layout'}
       >
         {renderSeat(0)}
 
         <div className="battle-center">
-          {/* 모바일에서는 화면 맨 위(헤더 줄 가운데)에 뜬다 */}
+          {/* 모바일에서는 헤더 줄 오른쪽에 뜬다 */}
           <div className="card card--center battle-timer-card">
             <p className={isHurry ? 'battle-timer battle-timer--hurry' : 'battle-timer'}>
               <TimerIcon />

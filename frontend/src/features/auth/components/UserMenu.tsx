@@ -173,15 +173,15 @@ export function UserMenu() {
           <g className="user-logout-arrow">
             <path
               d="M13.5 20.5h10.5v-6l11 9.5-11 9.5v-6H13.5Z"
-              fill="#d9606b"
-              stroke="#b9505b"
+              fill="#e57d87"
+              stroke="#d06b76"
               strokeWidth="1.6"
               strokeLinejoin="round"
             />
             <path
               d="M15 22h10.5v-4"
               fill="none"
-              stroke="#f29aa2"
+              stroke="#f8b4ba"
               strokeWidth="1.2"
               strokeLinecap="round"
               strokeLinejoin="round"

@@ -68,9 +68,16 @@
 
 /* ── 전역 기본 스타일 ────────────────────────── */
 @layer base {
-  /* 스크롤바: 기본 회색 대신 연한 라벤더 (페이지·채팅 등 모든 스크롤 영역) */
+  /* 스크롤바: 기본 회색 대신 연한 라벤더 (채팅 등 페이지 안의 스크롤 영역) */
   html {
     scrollbar-color: #dccdf5 transparent;
+    /* 페이지 스크롤바는 숨긴다(휠·터치 스크롤은 그대로). 배경이 화면 끝까지 나오고,
+       스크롤이 있는 화면과 없는 화면을 오갈 때 가운데 위치가 밀리지 않는다 */
+    scrollbar-width: none;
+  }
+
+  html::-webkit-scrollbar {
+    display: none;
   }
 
   /* scrollbar-color를 모르는 옛 브라우저(Safari 등)용 */
@@ -213,18 +220,29 @@
     @apply flex shrink-0 items-center gap-1.5 sm:gap-2;
   }
 
-  /* 배경음악 버튼 + 곡 고르기 메뉴. 올리거나 포커스가 가면 메뉴가 열린다 */
+  /* 배경음악 버튼 + 곡 고르기 메뉴. 데스크톱은 올리거나 포커스가 가면, 모바일은 버튼을 누르면 열린다 */
   .sound-music {
     @apply relative;
 
-    &:hover .sound-track-menu,
-    &:focus-within .sound-track-menu {
-      @apply visible opacity-100;
+    @variant lg {
+      &:hover .sound-track-menu,
+      &:focus-within .sound-track-menu {
+        @apply visible opacity-100;
+      }
     }
   }
 
+  /* 방 목록에서는 배경음악이 나오지 않으므로 소리 버튼을 모두 숨긴다 */
+  .app-shell:has(.room-lobby) .sound-controls {
+    @apply hidden;
+  }
+
+  .sound-music--open .sound-track-menu {
+    @apply max-lg:visible max-lg:opacity-100;
+  }
+
   /* 동그란 젤리 버튼: 진한 갈색 테두리 + 아래 납작한 그림자 + 왼쪽 위 광택. 꺼지면 회색빛 */
-  .sound-button {
+  .round-button {
     @apply relative flex size-9 items-center justify-center rounded-full border-3 sm:size-11 border-[#5b3a2e] text-[#5b3a2e] shadow-[0_3px_0_#5b3a2e] transition hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_1px_0_#5b3a2e] aria-[pressed=false]:bg-[#ece6f2] aria-[pressed=false]:text-[#5b3a2e]/45;
 
     &::before {
@@ -233,15 +251,30 @@
     }
   }
 
-  .sound-button--music {
+  .round-button--music {
     @apply bg-butter;
   }
 
-  .sound-button--effects {
+  .round-button--effects {
     @apply bg-[#bee5f7];
   }
 
-  .sound-icon {
+  /* 뒤로 가기: 모바일 플레이·방 목록 화면에서만 보인다 */
+  .round-button--back {
+    @apply hidden shrink-0 bg-[#c8eebc];
+  }
+
+  /* 대전 방의 뒤로 가기: 방 화면이 그리지만 자리는 헤더 왼쪽 끝(app-shell·app-header 여백 위치)이다 */
+  .round-button--battle-room {
+    @apply absolute top-7 left-4 z-20 max-lg:flex sm:top-5 sm:left-8;
+  }
+
+  /* 그 버튼 자리만큼 소리 버튼을 오른쪽으로 민다 (버튼 너비 + 간격 1.25rem) */
+  .app-shell:has(.battle-layout) .app-header-title {
+    @apply max-lg:pl-14 max-lg:sm:pl-16;
+  }
+
+  .round-button-icon {
     @apply size-5 sm:size-6;
   }
 
@@ -250,9 +283,9 @@
   }
 
   /* 배경음악 버튼과 같은 노란 계열 카드 하나에 곡을 나열한다. 버튼과의 틈은 투명한 ::before로 메워 마우스를 옮겨도 닫히지 않게 한다.
-     숨겨져 있어도 화면 밖으로 넘치면 모바일 브라우저가 페이지를 축소하므로, 모바일에서는 버튼 오른쪽 끝에 맞춰 왼쪽으로 연다. */
+     모바일에서는 버튼이 화면 왼쪽에 있을 수 있어, 데스크톱처럼 버튼 왼쪽 끝에 맞춰 오른쪽으로 연다. */
   .sound-track-menu {
-    @apply invisible absolute top-[calc(100%+0.5rem)] left-0 z-20 w-max min-w-28 space-y-0.5 rounded-2xl border-2 border-[#efd27c] bg-[#fffdf2] p-1.5 opacity-0 transition max-lg:right-0 max-lg:left-auto;
+    @apply invisible absolute top-[calc(100%+0.5rem)] left-0 z-20 w-max min-w-28 space-y-0.5 rounded-2xl border-2 border-[#efd27c] bg-[#fffdf2] p-1.5 opacity-0 transition;
 
     &::before {
       @apply absolute inset-x-0 -top-2.5 h-2.5;
@@ -272,7 +305,24 @@
     @apply block min-w-0 transition hover:-translate-y-0.5;
   }
 
-  /* 모바일 대전 방에서는 로고를 숨겨 헤더 줄 가운데에 시간을 띄운다 */
+  /* 모바일 플레이·방 목록 화면에서는 로고 대신 뒤로 가기 버튼을 보여 주고, 소리 버튼과 살짝 띄운다 */
+  .app-shell:has(.play-layout, .room-lobby) {
+    @variant max-lg {
+      & .app-logo {
+        @apply hidden;
+      }
+
+      & .round-button--back {
+        @apply flex;
+      }
+
+      & .app-header-title {
+        @apply gap-5;
+      }
+    }
+  }
+
+  /* 모바일 대전 방에서는 로고를 숨겨 헤더 줄 오른쪽에 시간을 둔다 */
   .app-shell:has(.battle-layout) .app-logo {
     @apply max-lg:hidden;
   }
@@ -307,10 +357,10 @@
     @apply h-auto max-h-10 w-auto max-w-full object-contain select-none sm:max-h-14;
   }
 
-  /* 방문자 수: 페이지 너비와 상관없이 화면 오른쪽 위 끝.
+  /* 방문자 수: 페이지 너비와 상관없이 화면 위 끝 (모바일은 오른쪽, 데스크톱은 왼쪽).
      fixed로 두면 스크롤할 때 프로필 메뉴 위에 겹쳐서, 페이지 맨 위에 붙여 함께 올라가게 한다(absolute). */
   .visitor-count {
-    @apply absolute top-0.5 right-2 z-10 flex gap-3 text-xs leading-tight text-cocoa/70 tabular-nums;
+    @apply absolute top-0.5 right-2 z-10 flex gap-3 text-xs leading-tight text-cocoa/70 tabular-nums lg:right-auto lg:left-2;
   }
 
   .app-main {
@@ -328,6 +378,53 @@
   /* 상단 오른쪽: 사용자 메뉴 + 한/영 스위치 */
   .app-header-actions {
     @apply flex shrink-0 items-center gap-3;
+  }
+
+  /* 모바일 메인 화면(로그인 상태): 로고와 띄운 다음 줄 가운데에 사용자 메뉴와 한/영 스위치를 작게 한 줄로 둔다 */
+  .app-shell:has(.lobby) {
+    @variant max-lg {
+      & .app-header:has(.user-menu) {
+        @apply flex-wrap gap-y-5;
+
+        & .app-header-actions {
+          @apply w-full justify-center gap-5;
+        }
+
+        & .language-switch {
+          @apply p-0.5 text-[15px];
+        }
+
+        & .language-switch-option {
+          @apply min-w-8 px-1.5 py-0.5;
+        }
+      }
+
+      & .user-menu {
+        @apply flex gap-1 p-0.5 pr-1.5;
+      }
+
+      & .user-nickname {
+        @apply pr-0.5 pl-2 text-[15px] whitespace-nowrap;
+      }
+
+      & .user-profile-edit,
+      & .user-logout {
+        @apply size-7 rounded-[8px];
+      }
+    }
+  }
+
+  /* 모바일 방 목록에서는 한/영 스위치를 작게 */
+  .app-shell:has(.room-lobby) {
+    @variant max-lg {
+      & .language-switch {
+        @apply p-0.5 text-[13px];
+      }
+
+      & .language-switch-option {
+        @apply min-w-7 px-1 py-0.5;
+      }
+    }
   }
 
   /* 한/영 스위치: 사용자 메뉴와 같은 크림색 알약. 지금 언어 쪽만 분홍으로 채운다. */
@@ -532,7 +629,7 @@
    * 안쪽 왼쪽 위는 밝은 칸(하이라이트), 오른쪽 아래는 어두운 칸(음영), 바깥 아래는 진한 그림자 칸.
    */
   .board-button {
-    /* 모바일: 페이지 맨 아래 가운데에 조금 작게 / sm 이상: 오른쪽 아래에 고정 */
+    /* 모바일: 페이지 맨 아래 가운데에 조금 작게 / sm 이상: 오른쪽 아래에 고정 / lg 이상: 헤더의 한/영 스위치 오른쪽 */
     @apply mx-auto mt-6 mb-8 flex w-fit items-center gap-2 rounded-none bg-[#a98bef] pt-1.5 pr-3 pb-2.5 pl-4 text-sm font-bold sm:fixed sm:right-4 sm:bottom-4 sm:z-30 sm:m-0 sm:gap-2.5 sm:pt-2 sm:pr-4 sm:pb-3 sm:pl-6 sm:text-base tracking-wide text-white transition-transform duration-100 hover:-translate-y-0.5 active:translate-y-1;
     box-shadow:
       inset 4px 4px 0 0 #cdb9ff,
@@ -563,6 +660,23 @@
     &:focus-visible {
       @apply outline-3 outline-offset-6 outline-orchid;
     }
+  }
+
+  /* 데스크톱: 헤더의 한/영 스위치 오른쪽에 조금 작게. 이 버튼만 페이지 최대 너비(96rem) 밖으로 밀어 화면 오른쪽 끝과 2rem쯤 띄운다 */
+  .board-button--header {
+    @apply relative inset-auto left-[max(0px,(100vw-96rem)/2)] m-0 ml-1 gap-2 pt-1.5 pr-3 pb-2 pl-3.5 text-[17px] max-lg:hidden;
+
+    & .board-button-icon {
+      @apply size-5;
+    }
+  }
+
+  .app-shell:not(:has(.lobby)) .board-button--header {
+    @apply invisible;
+  }
+
+  .board-button--floating {
+    @apply lg:hidden;
   }
 
   .board-button-icon {
@@ -732,18 +846,18 @@
     @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-[#b59cf0] text-sm text-white shadow-[0_2px_0_#8f72d6];
   }
 
-  /* 모바일: 두 버튼을 위아래로 넉넉히 띄운다 / sm 이상: 넓게 띄운 큰 버튼 */
+  /* 모바일: 두 버튼을 한 줄에 / sm 이상: 넓게 띄운 큰 버튼 */
   .lobby-menu {
-    @apply flex flex-wrap items-center justify-center gap-x-6 gap-y-8 pt-2 pb-4 sm:gap-x-28 sm:gap-y-6 sm:pt-2 sm:pb-10;
+    @apply flex items-center justify-center gap-x-3 gap-y-8 pt-2 pb-4 sm:flex-wrap sm:gap-x-28 sm:gap-y-6 sm:pt-2 sm:pb-10;
   }
 
   /* 구름 모양 이미지 버튼 (assets/buttons). 누르면 살짝 눌리고, 올리면 떠오른다. */
   .lobby-menu-item {
-    @apply rounded-full transition hover:-translate-y-1 hover:drop-shadow-lg focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-sky-400 active:translate-y-0 active:scale-95;
+    @apply min-w-0 rounded-full transition hover:-translate-y-1 hover:drop-shadow-lg focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-sky-400 active:translate-y-0 active:scale-95;
   }
 
   .lobby-menu-image {
-    @apply h-20 w-auto select-none sm:h-32;
+    @apply h-auto max-h-20 w-auto max-w-full select-none sm:h-32 sm:max-h-none;
   }
 
   /* 로비 랭킹: 화면 전체로 퍼지지 않게 너비를 줄이고 가운데에 둔다 */
@@ -757,11 +871,11 @@
 
   /* 로비 랭킹의 '전체 랭킹' 버튼. 레몬 마카롱 알약 모양 */
   .ranking-more-link {
-    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[#f0cf6e] bg-[#ffdfc4] py-1.5 pr-3 pl-4 text-sm font-bold text-[#664405] shadow-[2px_2px_0_#f6dc8a] transition hover:-translate-y-0.5 hover:bg-butter focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#f0cf6e];
+    @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-[#f0cf6e] bg-[#ffdfc4] py-1.5 pr-3 pl-4 text-sm font-bold text-[#664405] shadow-[2px_2px_0_#f6dc8a] transition hover:-translate-y-0.5 hover:bg-butter focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-[#f0cf6e] max-lg:min-h-9 max-lg:gap-1 max-lg:py-1 max-lg:pr-2 max-lg:pl-3 max-lg:text-[16px];
   }
 
   .ranking-more-icon {
-    @apply size-5 transition-transform;
+    @apply size-5 transition-transform max-lg:size-4;
   }
 
   .ranking-more-link:hover .ranking-more-icon {
@@ -883,17 +997,15 @@
 
   .play-hud-label {
     @apply text-sm tracking-widest text-orchid;
-    text-shadow: 2px 2px 0 #fff;
   }
 
-  /* 반투명 비눗방울: 흰 테두리 + 안쪽 하이라이트 + 라벤더 그림자. 점수가 길어지면 알약으로 늘어난다 */
+  /* 반투명 비눗방울: 흰 테두리, 그림자 없음. 점수가 길어지면 알약으로 늘어난다 */
   .play-hud-bubble {
-    @apply flex h-18 min-w-18 items-center justify-center rounded-full border-2 border-white/90 bg-white/45 px-3 shadow-[inset_-4px_-6px_10px_rgb(255_255_255/0.7),inset_4px_4px_8px_rgb(201_163_230/0.25),4px_4px_0_var(--color-lavender)] backdrop-blur-sm;
+    @apply flex h-18 min-w-18 items-center justify-center rounded-full border-2 border-white/90 bg-white/45 px-3 backdrop-blur-sm;
   }
 
   .play-hud-score {
     @apply text-2xl tracking-wide text-orchid tabular-nums;
-    text-shadow: 2px 2px 0 #fff;
   }
 
   .play-hud-next {
@@ -1184,7 +1296,7 @@
 
   /* 제목: 분홍 배너. 흰 글자 + 분홍 외곽선 (로비 MULTIPLAY 버튼과 같은 계열) */
   .room-lobby-title {
-    @apply relative flex items-center gap-2 rounded-2xl border-3 border-[#e5709a] bg-[#f8afc8] px-4 py-2 text-3xl sm:gap-3 sm:px-6 tracking-wider text-white shadow-[0_5px_0_#e5709a] sm:text-4xl;
+    @apply relative flex items-center gap-2 rounded-2xl border-3 border-[#e5709a] bg-[#fccbdc] px-4 py-2 text-3xl sm:gap-3 sm:px-6 tracking-wider text-white shadow-[0_5px_0_#e5709a] sm:text-4xl;
     text-shadow:
       0 3px 0 #d4588a,
       2px 0 0 #d4588a,
@@ -1293,6 +1405,66 @@
     }
   }
 
+  /* 모바일 방 목록: 제목 배너는 절반 크기로, 그 아래 부제와 방 카드도 조금 작게 */
+  .room-lobby {
+    @variant max-sm {
+      @apply -mt-1;
+
+      & .room-lobby-header {
+        @apply mb-8 gap-3;
+      }
+
+      & .room-lobby-title {
+        @apply gap-1 rounded-lg border-2 px-2 py-0.5 text-[18px] shadow-[0_3px_0_#e5709a];
+        text-shadow:
+          0 1.5px 0 #d4588a,
+          1px 0 0 #d4588a,
+          -1px 0 0 #d4588a,
+          0 -1px 0 #d4588a;
+      }
+
+      & .crossed-swords-icon {
+        @apply size-5;
+      }
+
+      & .room-lobby-hint {
+        @apply px-3 py-0.5 text-[16px];
+      }
+
+      & .room-list {
+        @apply gap-y-7;
+      }
+
+      & .room-card-bar {
+        @apply py-1;
+      }
+
+      & .room-card-name {
+        @apply text-[19px];
+      }
+
+      & .room-card-body {
+        @apply gap-3 py-3.5;
+      }
+
+      & .room-card-seats {
+        @apply gap-2;
+      }
+
+      & .room-seat {
+        @apply py-1 text-[15px];
+      }
+
+      & .room-card-status {
+        @apply px-3 text-[16px];
+      }
+
+      & .room-card-spectators {
+        @apply -mt-2 text-[14px];
+      }
+    }
+  }
+
   /*
    * 대전 방. lg 이상: 왼쪽 보드 / 가운데(13.75rem) / 오른쪽 보드 / 채팅(21.25rem) 4단.
    * lg 미만: 보드 두 개를 나란히 두고, 그 아래에 가운데 정보와 채팅을 쌓는다.
@@ -1316,7 +1488,7 @@
      *   [        점수: 나 | 상대                       ]
      *   [        준비·나가기                           ]
      *   [        채팅                                  ]
-     * 시간은 화면 맨 위 가운데에 붙인다(.battle-timer-card).
+     * 시간은 헤더 줄 오른쪽 끝에 둔다(.battle-timer-card).
      */
     @media (width < 64rem) {
       /* 모바일 대전 화면은 글자를 전체적으로 2px씩 작게 */
@@ -1470,22 +1642,22 @@
       grid-area: chat;
     }
 
-    /* 시간: 화면 맨 위 가운데에 매달린다 */
+    /* 시간: 헤더 줄 오른쪽 끝의 상자 */
     .battle-layout .battle-timer-card {
-      @apply absolute top-0 left-1/2 z-20 -translate-x-1/2;
+      @apply absolute top-6.5 right-4 z-20 sm:top-5 sm:right-8;
     }
   }
 
   /*
-   * 시간: 화면 위쪽에 붙은 탭 (위쪽 모서리는 화면에 붙인다).
+   * 시간: 모바일은 네 모서리가 둥근 상자, 데스크톱은 화면 위쪽에 붙은 탭 (위쪽 모서리는 화면에 붙인다).
    * 데스크톱은 가운데 열(점수 상자) 위에 두고, 헤더(6rem) + 위 여백(1rem)만큼 끌어올린다.
    */
   .battle-layout .battle-timer-card {
-    @apply rounded-t-none rounded-b-[1.75rem] border-t-0 px-4 pt-0.5 pb-1.5 shadow-none lg:-mt-28 lg:self-center lg:px-3 lg:pt-1 lg:pb-2;
+    @apply rounded-xl px-3 py-1.5 shadow-[4px_4px_0_var(--color-lavender)] lg:-mt-28 lg:self-center lg:rounded-t-none lg:rounded-b-[1.75rem] lg:border-t-0 lg:px-3 lg:pt-1 lg:pb-2 lg:shadow-none;
 
     /* 아이콘과 숫자를 바짝 붙인다 */
     & .battle-timer {
-      @apply gap-1 text-2xl leading-none lg:gap-2 lg:text-5xl lg:font-black;
+      @apply gap-1 text-2xl leading-none max-lg:text-[26px] lg:gap-2 lg:text-5xl lg:font-black;
     }
 
     & .battle-timer-icon {
@@ -1676,7 +1848,7 @@
     }
 
     & .battle-button {
-      @apply max-lg:min-h-11 max-lg:w-auto max-lg:min-w-32 max-lg:flex-1 max-lg:text-xs;
+      @apply max-lg:min-h-9 max-lg:w-auto max-lg:min-w-24 max-lg:border-2 max-lg:px-4 max-lg:text-[15px];
     }
   }
 
@@ -1799,7 +1971,7 @@
   }
 
   .my-rank-label {
-    @apply flex-1 pl-2 font-bold text-plum max-sm:text-[14px] sm:pl-5;
+    @apply flex-1 pl-2 font-bold text-plum max-sm:text-[16px] sm:pl-5;
   }
 
   .my-rank-score {
@@ -1812,11 +1984,11 @@
 
     /* 제목은 한 줄로. 모바일의 좁은 순위 칸에서 '순위'가 두 줄로 나뉘지 않게 한다 */
     & th {
-      @apply px-2 pb-0 text-base font-semibold whitespace-nowrap text-cocoa/80 sm:px-5;
+      @apply px-2 pb-0 text-base font-semibold whitespace-nowrap text-cocoa/80 max-sm:px-1.5 max-sm:text-[16px] sm:px-5;
     }
 
     & td {
-      @apply border-y-2 border-b-4 border-dough bg-white/90 px-2 py-2.5 align-middle sm:px-5 sm:py-3.5;
+      @apply border-y-2 border-b-4 border-dough bg-white/90 px-2 py-2.5 align-middle max-sm:px-1.5 sm:px-5 sm:py-3.5;
     }
 
     & td:first-child {
@@ -1841,7 +2013,7 @@
     }
 
     & .col-score {
-      @apply pr-4 text-right whitespace-nowrap tabular-nums sm:pr-14;
+      @apply pr-4 text-right whitespace-nowrap tabular-nums max-sm:pr-2 sm:pr-14;
     }
 
     /* 점수는 최대 90,000점(6글자)까지라 그 너비면 충분하다 */
@@ -1890,7 +2062,7 @@
 
   /* 닉네임은 한 줄로. 최대 12자가 다 보이도록 모바일에서는 글자를 줄인다 */
   .ranking-nickname {
-    @apply block whitespace-nowrap font-medium max-sm:text-[14px];
+    @apply block whitespace-nowrap font-medium max-sm:text-[16px];
   }
 
   /* 랭킹 페이지: 로비 랭킹과 같은 너비로 가운데에 둔다 */
