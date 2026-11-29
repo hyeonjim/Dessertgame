@@ -14,6 +14,7 @@ import { ScoreBoard } from '@/features/game/components/ScoreBoard';
 import { StageChain } from '@/features/game/components/StageChain';
 import { useGameStore } from '@/features/game/store';
 import { TopRankingCard } from '@/features/ranking/components/TopRankingCard';
+import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
 
 function randomSeed() {
   return Math.floor(Math.random() * 2 ** 32);
@@ -37,6 +38,7 @@ export function PlayPage() {
   const score = useGameStore((state) => state.score);
   // 처음 들어올 때, 그리고 '다시 하기'를 누를 때마다 배경을 새로 뽑는다
   const [background, setBackground] = useState(pickBackground);
+  useBackgroundMusic(status === 'playing');
 
   useEffect(() => {
     const gamePromise = startGame().catch(() => null);
@@ -53,7 +55,9 @@ export function PlayPage() {
   }, [seed, queryClient]);
 
   return (
-    <section className="play-layout">
+    <section
+      className={background === nightBackground ? 'play-layout play-layout--dark' : 'play-layout'}
+    >
       <div
         className="play-background"
         aria-hidden

@@ -16,6 +16,10 @@ class GuestLoginRequest(BaseModel):
     nickname: Nickname
 
 
+class NicknameUpdateRequest(BaseModel):
+    nickname: Nickname
+
+
 class UserResponse(BaseModel):
     """프론트엔드 shared/api/types.ts 의 User 와 맞춘다. (camelCase 응답)"""
 

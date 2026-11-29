@@ -1,15 +1,28 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { logout, meQueryOptions } from '../api';
 
-/** 오른쪽 상단 사용자 영역: 프로필(카카오 사진, 없으면 닉네임 첫 글자) · 닉네임 · 로그아웃. 로그인하지 않았으면 보이지 않는다. */
+import { ProfileModal } from './ProfileModal';
+
+/**
+ * 오른쪽 상단 사용자 영역: 프로필(카카오 사진, 없으면 닉네임 첫 글자) · 닉네임 · 로그아웃. 로그인하지 않았으면 보이지 않는다.
+ * 프로필을 누르면 닉네임 변경·멀티플레이 전적 창이 열린다.
+ */
 export function UserMenu() {
   const { data: me } = useQuery(meQueryOptions);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [profileOpen, setProfileOpen] = useState(false);
 
   if (!me) return null;
+
+  const openProfile = () => {
+    // 대전이 끝나 승패가 바뀌었을 수 있으니 최신 정보를 다시 불러온다.
+    void queryClient.invalidateQueries({ queryKey: meQueryOptions.queryKey });
+    setProfileOpen(true);
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -20,19 +33,21 @@ export function UserMenu() {
 
   return (
     <div className="user-menu">
-      {me.profileImageUrl ? (
-        <img
-          src={me.profileImageUrl}
-          alt=""
-          referrerPolicy="no-referrer"
-          className="user-avatar user-avatar-image"
-        />
-      ) : (
-        <span className="user-avatar" aria-hidden>
-          {me.nickname.slice(0, 1)}
-        </span>
-      )}
-      <span className="user-nickname">{me.nickname}</span>
+      <button type="button" onClick={openProfile} className="user-profile-button" title="내 프로필">
+        {me.profileImageUrl ? (
+          <img
+            src={me.profileImageUrl}
+            alt=""
+            referrerPolicy="no-referrer"
+            className="user-avatar user-avatar-image"
+          />
+        ) : (
+          <span className="user-avatar" aria-hidden>
+            {me.nickname.slice(0, 1)}
+          </span>
+        )}
+        <span className="user-nickname">{me.nickname}</span>
+      </button>
       <button
         type="button"
         onClick={handleLogout}
@@ -106,6 +121,7 @@ export function UserMenu() {
           </g>
         </svg>
       </button>
+      <ProfileModal me={me} open={profileOpen} onClose={() => setProfileOpen(false)} />
     </div>
   );
 }

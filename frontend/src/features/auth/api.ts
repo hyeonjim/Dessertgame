@@ -21,6 +21,10 @@ export function logout() {
   return apiFetch<null>('/auth/logout', { method: 'POST' });
 }
 
+export function updateNickname(nickname: string) {
+  return apiFetch<User>('/users/me', { method: 'PATCH', body: JSON.stringify({ nickname }) });
+}
+
 export function getMe() {
   return apiFetch<User>('/users/me');
 }

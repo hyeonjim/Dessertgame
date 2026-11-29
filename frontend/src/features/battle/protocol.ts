@@ -1,41 +1,80 @@
 /**
  * 실시간 대전 WebSocket 메시지 규격 (/ws/battle).
- * 모든 메시지는 { type, payload } 형태의 JSON이다. 백엔드 battle_ws.py 와 맞춘다.
+ * 모든 메시지는 { type, payload } 형태의 JSON이다.
+ * 백엔드 schemas/battle.py(받는 쪽)·services/battle_room.py(보내는 쪽)와 맞춘다.
  */
 
 import type { BoardItem } from '@/features/game/engine/board';
 
-export type EndReason = 'overflow' | 'timeout' | 'disconnect';
+/** timeout: 시간이 끝남 / leave: 한 명이 나가거나 연결이 끊김 */
+export type EndReason = 'timeout' | 'leave';
+
+export interface RoomSummary {
+  id: number;
+  playerCount: number;
+  playing: boolean;
+}
+
+export interface Seat {
+  userId: number;
+  nickname: string;
+  ready: boolean;
+}
+
+/** seats[0] = 왼쪽, seats[1] = 오른쪽. 빈 자리는 null */
+export interface RoomState {
+  roomId: number;
+  playing: boolean;
+  seats: [Seat | null, Seat | null];
+}
+
+export interface GameStart {
+  seed: number;
+  /** 몇 ms 뒤에 시작하는지 (카운트다운) */
+  startsInMs: number;
+  durationMs: number;
+}
+
+export interface GameEnd {
+  /** null이면 무승부 */
+  winnerSeat: 0 | 1 | null;
+  scores: [number, number];
+  reason: EndReason;
+}
+
+export interface ChatMessage {
+  /** null이면 입장·퇴장 같은 시스템 메시지 */
+  nickname: string | null;
+  text: string;
+  sentAt: string;
+}
 
 export type ClientMessage =
-  | { type: 'queue.join'; payload?: undefined }
-  | { type: 'queue.leave'; payload?: undefined }
+  | { type: 'room.join'; payload: { roomId: number } }
+  | { type: 'room.leave'; payload?: undefined }
+  | { type: 'room.ready'; payload: { ready: boolean } }
   | { type: 'game.state'; payload: { items: BoardItem[]; score: number } }
-  | { type: 'game.over'; payload: { score: number } }
-  | { type: 'pong'; payload?: undefined };
+  | { type: 'chat.send'; payload: { text: string } };
 
 export type ServerMessage =
-  | {
-      type: 'match.found';
-      payload: { matchId: string; opponent: { nickname: string }; seed: number; startsAt: string };
-    }
+  | { type: 'lobby.rooms'; payload: { rooms: RoomSummary[] } }
+  | { type: 'room.state'; payload: RoomState }
+  | { type: 'room.error'; payload: { message: string } }
+  | { type: 'game.start'; payload: GameStart }
   | { type: 'opponent.state'; payload: { items: BoardItem[]; score: number } }
-  | {
-      type: 'match.end';
-      payload: {
-        winner: 'me' | 'opponent' | 'draw';
-        myScore: number;
-        opponentScore: number;
-        reason: EndReason;
-      };
-    }
-  | { type: 'ping'; payload?: undefined };
+  | { type: 'game.end'; payload: GameEnd }
+  | { type: 'chat.message'; payload: ChatMessage };
 
-/** 대전 규칙 상수 */
-export const BATTLE_COUNTDOWN_SECONDS = 3;
-export const BATTLE_DURATION_SECONDS = 120;
+/** 대전 시간. 판이 시작되기 전 타이머에 보여 준다. (실제 시간은 서버가 game.start로 보낸다: battle_room.py) */
+export const BATTLE_DURATION_SECONDS = 300;
+/** 방 하나의 자리 수 */
+export const SEAT_COUNT = 2;
+/** 채팅 한 번에 보낼 수 있는 글자 수 */
+export const CHAT_MAX_LENGTH = 100;
 /** 내 보드 상태를 보내는 횟수 (초당) */
 export const STATE_SEND_RATE_HZ = 10;
+/** 로그인하지 않았을 때 서버가 연결을 닫는 코드 */
+export const CLOSE_CODE_UNAUTHORIZED = 4401;
 
 export function battleSocketUrl(): string {
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
