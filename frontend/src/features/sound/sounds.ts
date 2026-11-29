@@ -7,6 +7,7 @@ import battleEndSoundUrl from '@/assets/sounds/battle-end.mp3';
 import battleStartSoundUrl from '@/assets/sounds/battle-start.mp3';
 import clickSoundUrl from '@/assets/sounds/click.wav';
 import dropSoundUrl from '@/assets/sounds/drop.mp3';
+import finalStageSoundUrl from '@/assets/sounds/final-stage.mp3';
 import singleGameEndSoundUrl from '@/assets/sounds/single-game-end.mp3';
 
 import { useSoundStore } from './store';
@@ -18,6 +19,8 @@ const CLICK_SOUND_VOLUME = 0.1;
 const START_SOUND_VOLUME = 0.3;
 /** 게임 끝·대전 끝 알림음 크기 */
 const END_SOUND_VOLUME = 0.15;
+/** 마지막 단계(11)를 완성했을 때의 효과음 크기 */
+const FINAL_STAGE_SOUND_VOLUME = 0.1;
 /** 클릭음 파일 앞부분의 무음 길이(초). 건너뛰어야 누르는 순간 바로 들린다. */
 const CLICK_SOUND_START_SECONDS = 0.095;
 /**
@@ -47,6 +50,9 @@ for (const sound of [singleGameEndSound, battleEndSound]) {
   sound.volume = END_SOUND_VOLUME;
 }
 
+const finalStageSound = new Audio(finalStageSoundUrl);
+finalStageSound.volume = FINAL_STAGE_SOUND_VOLUME;
+
 /** 빠르게 연달아 눌러도 처음부터 다시 재생한다. 효과음을 끄면 나지 않는다. */
 function playEffect(sound: HTMLAudioElement, startSeconds = 0) {
   if (!useSoundStore.getState().effectsEnabled) return;
@@ -58,6 +64,11 @@ function playEffect(sound: HTMLAudioElement, startSeconds = 0) {
 /** 디저트를 떨어뜨릴 때 나는 소리 */
 export function playDropSound() {
   playEffect(dropSound);
+}
+
+/** 마지막 단계(11) 디저트가 만들어질 때 나는 소리 */
+export function playFinalStageSound() {
+  playEffect(finalStageSound);
 }
 
 /** 게임 보드 밖을 마우스로 누를 때 나는 소리 */

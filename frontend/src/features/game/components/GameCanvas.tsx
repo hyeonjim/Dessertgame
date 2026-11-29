@@ -4,7 +4,8 @@ import { BOARD_WIDTH, DROP_COOLDOWN_MS, clampDropX, type BoardItem } from '../en
 import { GamePhysics } from '../engine/physics';
 import { render } from '../engine/renderer';
 import { createRandomGenerator, nextSpawnLevel } from '../engine/random';
-import { playDropSound } from '@/features/sound/sounds';
+import { MAX_LEVEL } from '../engine/stages';
+import { playDropSound, playFinalStageSound } from '@/features/sound/sounds';
 import { useGameStore } from '../store';
 
 interface GameCanvasProps {
@@ -46,7 +47,10 @@ export function GameCanvas({ seed, snapshotRef, onOverflow }: GameCanvasProps) {
     useGameStore.getState().start(nextSpawnLevel(randomGenerator), nextSpawnLevel(randomGenerator));
 
     const physics = new GamePhysics({
-      onMerge: (score, createdLevel) => useGameStore.getState().addScore(score, createdLevel),
+      onMerge: (score, createdLevel) => {
+        useGameStore.getState().addScore(score, createdLevel);
+        if (createdLevel === MAX_LEVEL) playFinalStageSound();
+      },
       onGameOver: () => {
         if (onOverflowRef.current) onOverflowRef.current();
         else useGameStore.getState().end();
