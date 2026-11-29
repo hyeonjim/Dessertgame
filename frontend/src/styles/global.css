@@ -245,9 +245,10 @@
     @apply absolute text-berry;
   }
 
-  /* 버튼 바로 아래에 붙여서(pt로 틈 메우기) 마우스를 메뉴로 옮겨도 닫히지 않게 한다 */
+  /* 버튼 바로 아래에 붙여서(pt로 틈 메우기) 마우스를 메뉴로 옮겨도 닫히지 않게 한다.
+     숨겨져 있어도 화면 밖으로 넘치면 모바일 브라우저가 페이지를 축소하므로, 모바일에서는 버튼 오른쪽 끝에 맞춰 왼쪽으로 연다. */
   .sound-track-menu {
-    @apply invisible absolute top-full left-0 z-20 w-max pt-2 opacity-0 transition;
+    @apply invisible absolute top-full left-0 z-20 w-max pt-2 opacity-0 transition max-lg:right-0 max-lg:left-auto;
 
     & li:first-child .sound-track-option {
       @apply rounded-t-xl;
@@ -335,6 +336,11 @@
   /* 한/영 스위치: 사용자 메뉴와 같은 크림색 알약. 지금 언어 쪽만 분홍으로 채운다. */
   .language-switch {
     @apply flex items-center gap-0.5 rounded-full border-2 border-[#caa9e9] bg-[#fffaf3] p-1 text-xs font-bold text-[#aa7ab0] transition hover:-translate-y-0.5 focus-visible:outline-3 sm:text-sm focus-visible:outline-offset-2 focus-visible:outline-[#e9a9c0];
+  }
+
+  /* 모바일 플레이 화면에서는 한/영 스위치를 숨긴다 */
+  .app-shell:has(.play-layout) .language-switch {
+    @apply max-lg:hidden;
   }
 
   .language-switch-option {
@@ -814,9 +820,10 @@
   }
 
   /* ── 모바일 상단 HUD: 점수 · 다음 재료 비눗방울 ── */
-  /* 헤더와의 위쪽 여백을 줄이려고 살짝 끌어올린다 */
+  /* 헤더와의 위쪽 여백을 줄이려고 살짝 끌어올린다.
+     보드 너비를 넘으면 모바일 브라우저가 페이지를 축소해 아래에 흰 여백이 생기고 화면이 좌우로 밀리므로, 보드 너비 안에 둔다. */
   .play-hud {
-    @apply -mt-4 flex w-[calc(var(--mobile-board-width)*0.8)] items-end justify-between lg:hidden;
+    @apply -mt-4 flex w-(--mobile-board-width) items-end justify-between lg:hidden;
   }
 
   .play-hud-item {
@@ -849,8 +856,8 @@
 
   /* 다음 재료 오른쪽의 합체 순서: 제목·카드 배경 없이 원만 */
   .play-hud-chain {
-    /* 오른쪽 아래로 조금 옮긴다 */
-    @apply size-38 shrink-0 translate-x-6 translate-y-5 self-end;
+    /* 아래로 조금 옮긴다. 좁은 폰에서는 보드 너비를 넘지 않게 원이 작아진다 */
+    @apply aspect-square w-38 min-w-0 translate-y-5 self-end;
 
     & .stage-chain-card {
       @apply size-full rounded-none border-0 bg-transparent p-0 shadow-none backdrop-blur-none;
@@ -867,15 +874,24 @@
    * 통(테두리 상자)은 게임오버 선 높이부터 그린다. 그 위는 재료를 들고 있는 빈 공간.
    * --board-frame-top = DEAD_LINE_Y / BOARD_HEIGHT (engine/board.ts의 110 / 640)
    * --board-frame-border = 통 테두리 두께. 캔버스 바깥으로 내보내서 재료를 가리지 않는다.
+   * 테두리·모서리·그림자는 보드 너비에 비례시켜(--board-pixel = 보드 너비 550px 기준 1px)
+   * 작은 모바일 보드에서도 데스크톱과 같은 비율로 보이게 한다.
    */
   .play-board {
     @apply relative aspect-board w-(--mobile-board-width) lg:h-[calc(var(--view-height)-9rem)] lg:w-auto;
+    container-type: inline-size;
     --board-frame-top: calc(110 / 640 * 100%);
-    --board-frame-border: 6px;
+    --board-pixel: calc(100cqw / 550);
+    /* 테두리 두께는 브라우저가 px 단위로 잘라 그리므로, 위치 계산과 어긋나지 않게 미리 1px 단위로 반올림한다 */
+    --board-frame-border: round(calc(var(--board-pixel) * 6), 1px);
+    /* 모서리 안쪽 곡선(둥글기 - 테두리)이 가장 작은 재료(1단계 반지름)보다 작아야 구석의 재료를 덮지 않는다 */
+    --board-frame-radius: calc(var(--board-pixel) * 20);
 
     &::before {
-      @apply pointer-events-none absolute rounded-b-[2rem] border-lilac bg-white/60 shadow-[10px_10px_0_var(--color-lavender)];
+      @apply pointer-events-none absolute rounded-b-(--board-frame-radius) border-lilac bg-white/60;
       content: '';
+      box-shadow: calc(var(--board-pixel) * 10) calc(var(--board-pixel) * 10) 0
+        var(--color-lavender);
       top: var(--board-frame-top);
       right: calc(var(--board-frame-border) * -1);
       bottom: calc(var(--board-frame-border) * -1);
@@ -890,7 +906,7 @@
 
     /* 게임 오버: 통 부분만 보라빛으로 어둡게 덮고 살짝 흐리게 */
     & .game-over {
-      @apply rounded-b-[2rem] bg-plum/40 backdrop-blur-[3px];
+      @apply rounded-b-(--board-frame-radius) bg-plum/40 backdrop-blur-[3px];
       top: var(--board-frame-top);
       right: calc(var(--board-frame-border) * -1);
       bottom: calc(var(--board-frame-border) * -1);
@@ -1756,8 +1772,9 @@
   .ranking-table {
     @apply w-full border-separate border-spacing-x-0 border-spacing-y-2 text-left text-base sm:border-spacing-y-3;
 
+    /* 제목은 한 줄로. 모바일의 좁은 순위 칸에서 '순위'가 두 줄로 나뉘지 않게 한다 */
     & th {
-      @apply px-2 pb-0 text-base font-semibold text-cocoa/80 sm:px-5;
+      @apply px-2 pb-0 text-base font-semibold whitespace-nowrap text-cocoa/80 sm:px-5;
     }
 
     & td {
