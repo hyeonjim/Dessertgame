@@ -10,6 +10,8 @@ release.env
 # Node / 프론트엔드
 node_modules/
 dist/
+dist-itch/
+dessertgame-itch.zip
 *.tsbuildinfo
 coverage/
 

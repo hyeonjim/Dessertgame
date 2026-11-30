@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:itch": "tsc --noEmit && vite build --mode itch",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

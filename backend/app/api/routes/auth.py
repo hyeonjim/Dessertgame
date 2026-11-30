@@ -3,6 +3,7 @@
 - GET  /auth/kakao/login     카카오 인가 페이지로 이동
 - GET  /auth/kakao/callback  카카오가 돌려보내는 주소. 로그인 후 로비(/)로 이동
 - POST /auth/guest
+- POST /auth/guest/token     itch.io 빌드용 비회원 로그인 (쿠키 대신 토큰 반환)
 - POST /auth/logout
 - POST /auth/battle-ticket   대전 WebSocket 접속권 발급
 """
@@ -25,7 +26,7 @@ from app.core.security import (
 )
 from app.models import User
 from app.schemas.battle import BattleTicketResponse
-from app.schemas.user import GuestLoginRequest, UserResponse
+from app.schemas.user import GuestLoginRequest, GuestTokenResponse, UserResponse
 from app.services import kakao_client
 from app.services.random_nickname import create_random_nickname
 
@@ -90,6 +91,19 @@ async def login_as_guest(body: GuestLoginRequest, db: DbSession, response: Respo
     await db.refresh(user)
     set_auth_cookie(response, create_access_token(user.id))
     return user
+
+
+@router.post("/guest/token", response_model=GuestTokenResponse)
+async def login_as_guest_with_token(body: GuestLoginRequest, db: DbSession) -> GuestTokenResponse:
+    """itch.io 빌드 전용. 다른 도메인의 iframe에서는 쿠키를 쓸 수 없어 토큰을 본문으로 준다.
+    프론트엔드가 이 토큰을 Authorization: Bearer 헤더로 보낸다. (deps.get_optional_user)"""
+    user = User(provider="guest", nickname=create_random_nickname(body.language))
+    db.add(user)
+    await db.commit()
+    await db.refresh(user)
+    return GuestTokenResponse(
+        access_token=create_access_token(user.id), user=UserResponse.model_validate(user)
+    )
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

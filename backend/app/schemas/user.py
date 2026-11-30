@@ -33,3 +33,10 @@ class UserResponse(CamelModel):
     best_score: int
     wins: int
     losses: int
+
+
+class GuestTokenResponse(CamelModel):
+    """itch.io 빌드용 비회원 로그인 응답. 쿠키 대신 토큰을 본문으로 돌려준다."""
+
+    access_token: str
+    user: UserResponse

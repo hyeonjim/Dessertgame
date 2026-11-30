@@ -6,7 +6,10 @@ import { defineConfig } from 'vitest/config';
 
 const API_TARGET = process.env.VITE_DEV_API_TARGET ?? 'http://localhost:8000';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  // itch.io 빌드는 서브 경로에서 서빙되므로 상대경로로 만들고, 결과물을 따로 둔다.
+  base: mode === 'itch' ? './' : '/',
+  build: { outDir: mode === 'itch' ? 'dist-itch' : 'dist' },
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
@@ -25,4 +28,4 @@ export default defineConfig({
     environment: 'node',
     include: ['src/**/*.test.ts'],
   },
-});
+}));

@@ -1,4 +1,12 @@
-/** API 호출 공통 래퍼. 같은 도메인이라 인증 쿠키가 자동으로 함께 전송된다. */
+/**
+ * API 호출 공통 래퍼.
+ * 웹 사이트는 같은 도메인이라 인증 쿠키가 자동으로 함께 전송된다.
+ * itch.io 빌드는 백엔드를 직접 부르고, 토큰을 Authorization 헤더로 보낸다. (shared/config/itch.ts)
+ */
+
+import { API_ORIGIN, IS_ITCH_BUILD } from '@/shared/config/itch';
+
+import { getAccessToken } from './token';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -17,11 +25,13 @@ interface RequestOptions {
 }
 
 export async function apiFetch<T>(path: string, { method, body }: RequestOptions = {}): Promise<T> {
-  const response = await fetch(`/api${path}`, {
+  const token = IS_ITCH_BUILD ? getAccessToken() : null;
+  const response = await fetch(`${API_ORIGIN}/api${path}`, {
     method,
     headers: {
       Accept: 'application/json',
       ...(body ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: body && JSON.stringify(body),
   });

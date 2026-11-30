@@ -2,6 +2,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import auth, battle_ws, board, games, health, rankings, users, visits
 from app.core.config import get_settings
@@ -26,6 +27,17 @@ def create_app() -> FastAPI:
         docs_url="/api/docs" if docs_enabled else None,
         redoc_url=None,
         openapi_url="/api/openapi.json" if docs_enabled else None,
+    )
+
+    # itch.io 빌드 전용. 그 빌드는 쿠키 대신 Authorization 헤더로 인증하므로
+    # 쿠키를 허용하지 않는다(allow_credentials=False).
+    # Vercel 사이트는 같은 도메인이라 CORS와 무관하다.
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=settings.cors_origin_regex,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
+        allow_headers=["Authorization", "Content-Type", "Accept"],
     )
 
     # 프론트엔드(Vercel rewrite, 로컬은 Vite 프록시)가 /api/*, /ws/* 를 그대로 넘겨주므로

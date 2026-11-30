@@ -1,6 +1,8 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { apiFetch } from '@/shared/api/client';
+import { setAccessToken } from '@/shared/api/token';
+import { IS_ITCH_BUILD } from '@/shared/config/itch';
 import type { User } from '@/types/api';
 import type { Language } from '@/types/common';
 
@@ -14,12 +16,27 @@ export const meQueryOptions = queryOptions({
   retry: false,
 });
 
-/** 비회원 로그인. 닉네임은 서버가 이 언어로 랜덤하게 정한다. */
-export function loginAsGuest(language: Language) {
-  return apiFetch<User>('/auth/guest', { method: 'POST', body: { language } });
+/**
+ * 비회원 로그인. 닉네임은 서버가 이 언어로 랜덤하게 정한다.
+ * itch.io 빌드는 쿠키를 쓸 수 없어 토큰을 받아 저장한다.
+ */
+export async function loginAsGuest(language: Language): Promise<User> {
+  if (!IS_ITCH_BUILD) {
+    return apiFetch<User>('/auth/guest', { method: 'POST', body: { language } });
+  }
+  const { accessToken, user } = await apiFetch<{ accessToken: string; user: User }>(
+    '/auth/guest/token',
+    { method: 'POST', body: { language } },
+  );
+  setAccessToken(accessToken);
+  return user;
 }
 
-export function logout() {
+export async function logout() {
+  if (IS_ITCH_BUILD) {
+    setAccessToken(null);
+    return null;
+  }
   return apiFetch<null>('/auth/logout', { method: 'POST' });
 }
 
@@ -29,6 +46,8 @@ export function updateNickname(nickname: string) {
 }
 
 /** 탈퇴. 내 기록이 모두 지워지고 로그아웃된다. */
-export function deleteAccount() {
-  return apiFetch<null>('/users/me', { method: 'DELETE' });
+export async function deleteAccount() {
+  const result = await apiFetch<null>('/users/me', { method: 'DELETE' });
+  setAccessToken(null);
+  return result;
 }

@@ -68,3 +68,50 @@ def test_access_token_round_trip() -> None:
 def test_tampered_token_is_rejected() -> None:
     token = create_access_token(user_id=42)
     assert decode_access_token(token[:-2] + "xx") is None
+
+
+async def test_guest_token_login_returns_token_without_cookie(client: AsyncClient) -> None:
+    response = await client.post("/api/auth/guest/token", json={"language": "en"})
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["user"]["provider"] == "guest"
+    assert decode_access_token(body["accessToken"]) == body["user"]["id"]
+    assert AUTH_COOKIE_NAME not in response.cookies
+
+
+async def test_me_accepts_bearer_token(client: AsyncClient) -> None:
+    login = await client.post("/api/auth/guest/token", json={})
+    token = login.json()["accessToken"]
+
+    response = await client.get("/api/users/me", headers={"Authorization": f"Bearer {token}"})
+
+    assert response.status_code == 200
+    assert response.json()["id"] == login.json()["user"]["id"]
+
+
+async def test_me_rejects_invalid_bearer_token(client: AsyncClient) -> None:
+    response = await client.get("/api/users/me", headers={"Authorization": "Bearer invalid"})
+
+    assert response.status_code == 401
+
+
+@pytest.mark.parametrize(
+    ("origin", "allowed"),
+    [
+        ("https://html.itch.zone", True),
+        ("https://html-classic.itch.zone", True),
+        ("https://v6p9d9t4.ssl.hwcdn.net", True),
+        ("https://evil-itch.zone.example.com", False),
+        ("http://html.itch.zone", False),
+    ],
+)
+async def test_cors_allows_only_itch_origins(
+    client: AsyncClient, origin: str, allowed: bool
+) -> None:
+    response = await client.options(
+        "/api/users/me",
+        headers={"Origin": origin, "Access-Control-Request-Method": "GET"},
+    )
+
+    assert (response.headers.get("access-control-allow-origin") == origin) is allowed

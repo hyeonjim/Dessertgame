@@ -8,6 +8,8 @@ import { useLanguageStore } from '@/features/language/store';
 import { Modal } from '@/shared/components/Modal';
 import type { Language, ModalControlProps } from '@/types/common';
 
+import { IS_ITCH_BUILD } from '@/shared/config/itch';
+
 import { KAKAO_LOGIN_URL, loginAsGuest, meQueryOptions } from '../api';
 
 /**
@@ -51,13 +53,16 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
         <h2 className="page-title">{text.login.title}</h2>
 
         <div className="login-form">
-          <a href={KAKAO_LOGIN_URL} className="login-kakao">
-            <img
-              src={KAKAO_BUTTON_IMAGES[language]}
-              alt={text.login.kakao}
-              className="login-kakao-image"
-            />
-          </a>
+          {/* 카카오 로그인은 iframe 안에서 열리지 않아 itch.io 빌드에서는 숨긴다. */}
+          {!IS_ITCH_BUILD && (
+            <a href={KAKAO_LOGIN_URL} className="login-kakao">
+              <img
+                src={KAKAO_BUTTON_IMAGES[language]}
+                alt={text.login.kakao}
+                className="login-kakao-image"
+              />
+            </a>
+          )}
           <button
             type="button"
             onClick={() => guestLogin.mutate(language)}
