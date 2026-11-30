@@ -57,24 +57,12 @@
 
 ## 아키텍처
 
-```
-브라우저 ── HTTPS ──▶ Vercel ─ React 정적 파일
-                        │  /api/* 를 그대로 넘김 (rewrite)
-                        ▼
-                      Render ─ FastAPI (Docker)
-                        │       REST API + WebSocket(/ws/battle)
-                        ▼
-               Supabase PostgreSQL
-
-GitHub push ─▶ GitHub Actions(검사·테스트) ─▶ 통과한 main 커밋만 Render 배포
-            └─▶ Vercel 이 프론트엔드를 바로 빌드·배포
-```
-
-브라우저는 Vercel 도메인만 보므로 CORS 없이 동작하고, 인증 쿠키도 같은 도메인 쿠키로 쓰입니다.
-
-대전 방 상태(입장·준비·타이머·채팅)는 서버 한 대의 메모리에서 관리하고, 끝난 대전의 결과만 DB에 저장합니다.
+<img src="docs/images/architecture.png" alt="시스템 아키텍처: 브라우저, Vercel, Render, Supabase 연결과 CI/CD 흐름" width="800">
 
 ## API
+
+<details>
+<summary>API 보기</summary>
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
@@ -98,7 +86,12 @@ GitHub push ─▶ GitHub Actions(검사·테스트) ─▶ 통과한 main 커�
 | DELETE | `/api/board/comments/{id}` | 댓글·대댓글 삭제 (본인, 관리자) |
 | WS | `/ws/battle` | 실시간 1:1 대전 |
 
+</details>
+
 ## 폴더 구조
+
+<details>
+<summary>폴더 구조 보기</summary>
 
 ```
 .
@@ -120,3 +113,5 @@ GitHub push ─▶ GitHub Actions(검사·테스트) ─▶ 통과한 main 커�
 ├── render.yaml            Render 백엔드 서비스 설정
 └── compose.yaml           로컬 개발용 (PostgreSQL + API)
 ```
+
+</details>
