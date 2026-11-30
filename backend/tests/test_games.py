@@ -73,7 +73,7 @@ class FakeConnection:
         self.messages.append(data)
 
 
-async def test_new_leader_is_announced_only_when_rank_changes(client: AsyncClient) -> None:
+async def test_leader_is_announced_when_best_score_is_updated(client: AsyncClient) -> None:
     nickname = secrets.token_hex(4)
     await login(client, nickname)
     rankings = (await client.get("/api/rankings?limit=1")).json()
@@ -89,7 +89,7 @@ async def test_new_leader_is_announced_only_when_rank_changes(client: AsyncClien
 
     assert connection.messages == [
         {"leader": {"rank": 1, "nickname": nickname}},
-        {"leader": None},
+        {"leader": {"rank": 1, "nickname": nickname}},
     ]
 
 

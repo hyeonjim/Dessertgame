@@ -18,7 +18,7 @@ from app.schemas.ranking import RankingLeader, RankingNotice
 
 router = APIRouter(prefix="/games", tags=["games"])
 
-# 이 등수 안에 새로 오르면 모두에게 알림창을 띄운다.
+# 이 등수 안에서 최고 점수를 갱신하면 모두에게 알림창을 띄운다.
 LEADER_RANK_LIMIT = 3
 
 
@@ -53,14 +53,11 @@ async def finish_game(
         await db.commit()
         return
 
-    my_rank = select(ranked_users.c.rank).where(ranked_users.c.user_id == user.id)
-    previous_rank = await db.scalar(my_rank)
     user.best_score = body.score
     user.best_score_at = func.now()
     await db.commit()
 
-    rank = await db.scalar(my_rank)
-    # 같은 등수에서 점수만 올린 것은 순위 변동으로 알리지 않는다.
-    is_new_leader = rank <= LEADER_RANK_LIMIT and rank != previous_rank
-    leader = RankingLeader(rank=rank, nickname=user.nickname) if is_new_leader else None
+    rank = await db.scalar(select(ranked_users.c.rank).where(ranked_users.c.user_id == user.id))
+    is_leader = rank <= LEADER_RANK_LIMIT
+    leader = RankingLeader(rank=rank, nickname=user.nickname) if is_leader else None
     background_tasks.add_task(broadcast_ranking_notice, RankingNotice(leader=leader))

@@ -21,5 +21,5 @@ class RankingLeader(CamelModel):
 class RankingNotice(CamelModel):
     """/ws/rankings 메시지. 프론트엔드 types/api.ts 의 RankingNotice 와 맞춘다."""
 
-    # 1~3등에 새로 오른 사람. 해당이 없으면 null
+    # 최고 점수를 갱신해 1~3등이 된 사람 (등수가 그대로여도 포함). 해당이 없으면 null
     leader: RankingLeader | None

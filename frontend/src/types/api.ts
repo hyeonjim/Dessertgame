@@ -21,7 +21,7 @@ export interface RankingEntry {
 
 /** /ws/rankings 메시지: 누군가 최고 점수를 갱신했다. 백엔드 schemas/ranking.py 의 RankingNotice 와 맞춘다. */
 export interface RankingNotice {
-  /** 1~3등에 새로 오른 사람. 해당이 없으면 null */
+  /** 최고 점수를 갱신해 1~3등이 된 사람 (등수가 그대로여도 포함). 해당이 없으면 null */
   leader: Pick<RankingEntry, 'rank' | 'nickname'> | null;
 }
 

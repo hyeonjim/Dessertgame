@@ -45,7 +45,7 @@ const EFFECTS = {
   battleStart: createEffect(battleStartSoundUrl, 0.3),
   /** 1:1 대전이 끝났을 때 */
   battleEnd: createEffect(battleEndSoundUrl, 0.06),
-  /** 1~3등이 바뀌어 알림창이 뜰 때 */
+  /** 누군가 1~3등 기록을 세워 알림창이 뜰 때 */
   rankChange: createEffect(rankChangeSoundUrl, 0.08),
 };
 

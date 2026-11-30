@@ -5,7 +5,7 @@ import { useRankingNotice } from '../useRankingNotice';
 
 import { RankBadge } from './RankBadge';
 
-/** 랭킹을 실시간으로 갱신하고, 1~3등이 바뀌면 오른쪽 위에 알림창을 띄운다. 로비와 혼자 하기에서 쓴다. */
+/** 랭킹을 실시간으로 갱신하고, 누군가 1~3등 기록을 세우면 오른쪽 위에 알림창을 띄운다. 로비와 혼자 하기에서 쓴다. */
 export function RankingToast() {
   const leader = useRankingNotice();
   const text = useText();
