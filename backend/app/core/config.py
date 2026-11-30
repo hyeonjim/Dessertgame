@@ -25,9 +25,12 @@ class Settings(BaseSettings):
     kakao_client_secret: str = ""
     kakao_redirect_uri: str = "http://localhost:5173/api/auth/kakao/callback"
 
-    # itch.io에 올린 빌드가 다른 도메인에서 API를 부를 수 있게 허용할 출처(정규식).
-    # itch.io는 HTML 게임을 *.itch.zone(예전 업로드는 *.hwcdn.net)에서 서빙한다.
-    cors_origin_regex: str = r"https://([a-z0-9-]+\.)*(itch\.zone|hwcdn\.net)"
+    # 게임 포털에 올린 빌드(pnpm build:itch)가 API를 부를 수 있게 허용할 출처(정규식).
+    # - itch.io: *.itch.zone (예전 업로드는 *.hwcdn.net)
+    # - 플레이닛: assets.playinit.net
+    cors_origin_regex: str = (
+        r"https://(([a-z0-9-]+\.)*(itch\.zone|hwcdn\.net)|assets\.playinit\.net)"
+    )
 
     @property
     def is_production(self) -> bool:

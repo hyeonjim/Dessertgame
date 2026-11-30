@@ -102,11 +102,13 @@ async def test_me_rejects_invalid_bearer_token(client: AsyncClient) -> None:
         ("https://html.itch.zone", True),
         ("https://html-classic.itch.zone", True),
         ("https://v6p9d9t4.ssl.hwcdn.net", True),
+        ("https://assets.playinit.net", True),
+        ("https://evil.assets.playinit.net", False),
         ("https://evil-itch.zone.example.com", False),
         ("http://html.itch.zone", False),
     ],
 )
-async def test_cors_allows_only_itch_origins(
+async def test_cors_allows_only_game_portal_origins(
     client: AsyncClient, origin: str, allowed: bool
 ) -> None:
     response = await client.options(
