@@ -51,6 +51,8 @@ interface Item {
   level: number;
   /** 원래 크기 대비 현재 크기 비율. 합체로 막 생긴 재료는 1보다 작게 시작해 1까지 커진다. */
   scale: number;
+  /** 원래 크기일 때의 회전 관성 */
+  inertia: number;
   /** 떨어뜨린(또는 합체로 생긴) 시뮬레이션 시각. 막 떨어진 재료는 게임오버 판정에서 잠시 제외한다. */
   createdAt: number;
   /** 게임오버 선을 넘기 시작한 시각 */
@@ -61,6 +63,31 @@ interface PhysicsCallbacks {
   /** 합체가 일어났을 때. createdLevel이 null이면 마지막 단계(11)끼리 합쳐져 사라진 것 */
   onMerge: (score: number, createdLevel: number | null) => void;
   onGameOver: () => void;
+}
+
+/** matter-js가 회전 관성에 곱하는 배율 (비공개 상수 Body._inertiaScale) */
+const INERTIA_SCALE = 4;
+
+/**
+ * 원래 크기로 막 만든 재료의 회전 관성. matter-js는 볼록 조각들의 관성을 그냥 더하기만 해서
+ * 실제보다 작고, 그러면 바닥 마찰에도 쉽게 돌아 멈추지 못하고 흔들린다.
+ * 그래서 조각이 중심에서 떨어진 만큼(질량 × 거리²)을 더한다.
+ */
+function calculateInertia(body: Matter.Body): number {
+  // 볼록한 재료는 조각이 없고 parts에 자기 자신만 있다.
+  if (body.parts.length === 1) return body.inertia;
+  return body.parts.slice(1).reduce((total, part) => {
+    const offsetX = part.position.x - body.position.x;
+    const offsetY = part.position.y - body.position.y;
+    return total + part.inertia + INERTIA_SCALE * part.mass * (offsetX ** 2 + offsetY ** 2);
+  }, 0);
+}
+
+/** 재료 크기를 바꾼다. Body.scale이 회전 관성을 다시 작게 계산하므로 크기에 맞는 값(배율의 4제곱)을 넣는다. */
+function setItemScale(item: Item, scale: number) {
+  if (scale !== item.scale) Body.scale(item.body, scale / item.scale, scale / item.scale);
+  Body.setInertia(item.body, item.inertia * scale ** 4);
+  item.scale = scale;
 }
 
 /**
@@ -162,8 +189,16 @@ export class GamePhysics {
     });
     // 작은 외곽선으로 바로 만들면 볼록 조각이 너무 작아 버려지고, 조각이 하나도 안 남으면 위치가 (0, 0)이 된다.
     // 그래서 원래 크기로 만든 뒤 줄인다.
-    if (scale < 1) Body.scale(body, scale, scale);
-    this.items.set(body.id, { body, level, scale, createdAt: this.time, overSince: null });
+    const item: Item = {
+      body,
+      level,
+      scale: 1,
+      inertia: calculateInertia(body),
+      createdAt: this.time,
+      overSince: null,
+    };
+    setItemScale(item, scale);
+    this.items.set(body.id, item);
     Composite.add(this.engine.world, body);
   }
 
@@ -172,9 +207,7 @@ export class GamePhysics {
     const growth = ((1 - MERGE_START_SCALE) * STEP_MS) / MERGE_GROW_MS;
     for (const item of this.items.values()) {
       if (item.scale >= 1) continue;
-      const nextScale = Math.min(item.scale + growth, 1);
-      Body.scale(item.body, nextScale / item.scale, nextScale / item.scale);
-      item.scale = nextScale;
+      setItemScale(item, Math.min(item.scale + growth, 1));
     }
   }
 
