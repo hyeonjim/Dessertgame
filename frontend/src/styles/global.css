@@ -1003,7 +1003,7 @@
     }
 
     & .card-label {
-      @apply px-5 py-1 text-xl;
+      @apply px-5 py-1 text-base;
     }
 
     /* 순서 카드는 세로 flex라 제목이 카드 폭만큼 늘어난다. 글자 폭만큼만 가운데에 둔다. */
@@ -1175,7 +1175,6 @@
   /* 노란 계열. 연한 배경에서도 읽히도록 진한 금색 + 흰 그림자 */
   .score-best-label {
     @apply flex items-center gap-1.5 text-xl tracking-widest text-[#fcce02];
-    text-shadow: 2px 2px 0 #fff;
   }
 
   .score-best-icon {
@@ -1183,7 +1182,8 @@
   }
 
   .score-best {
-    @apply text-4xl text-[#ebad03] tabular-nums;
+    @apply text-4xl text-[#fcce02] tabular-nums;
+    text-shadow: 2px 2px 0 #fff;
   }
 
   /* ── 전체 순위 상위 몇 명 카드 ── */
@@ -1193,7 +1193,7 @@
   }
 
   .top-ranking {
-    @apply mt-10 space-y-6 text-left text-base;
+    @apply mt-10 space-y-6 text-left text-sm;
   }
 
   .top-ranking-row {
