@@ -8,6 +8,7 @@ import battleStartSoundUrl from '@/assets/sounds/battle-start.mp3';
 import clickSoundUrl from '@/assets/sounds/click.mp3';
 import dropSoundUrl from '@/assets/sounds/drop.mp3';
 import finalStageSoundUrl from '@/assets/sounds/final-stage.mp3';
+import rankChangeSoundUrl from '@/assets/sounds/rank-change.mp3';
 import singleGameEndSoundUrl from '@/assets/sounds/single-game-end.mp3';
 
 import { useSoundStore } from './store';
@@ -44,6 +45,8 @@ const EFFECTS = {
   battleStart: createEffect(battleStartSoundUrl, 0.3),
   /** 1:1 대전이 끝났을 때 */
   battleEnd: createEffect(battleEndSoundUrl, 0.06),
+  /** 1~3등이 바뀌어 알림창이 뜰 때 */
+  rankChange: createEffect(rankChangeSoundUrl, 0.08),
 };
 
 /** 효과음 재생. 빠르게 연달아 불러도 처음부터 다시 재생한다. 효과음을 끄면 나지 않는다. */

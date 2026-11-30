@@ -2,6 +2,7 @@
 
 - GET  /auth/kakao/login     카카오 인가 페이지로 이동
 - GET  /auth/kakao/callback  카카오가 돌려보내는 주소. 로그인 후 로비(/)로 이동
+- GET  /auth/guest/nickname  비회원 입력 칸에 미리 채울 랜덤 닉네임
 - POST /auth/guest
 - POST /auth/guest/token     itch.io 빌드용 비회원 로그인 (쿠키 대신 토큰 반환)
 - POST /auth/logout
@@ -26,9 +27,14 @@ from app.core.security import (
 )
 from app.models import User
 from app.schemas.battle import BattleTicketResponse
-from app.schemas.user import GuestLoginRequest, GuestTokenResponse, UserResponse
+from app.schemas.user import (
+    GuestLoginRequest,
+    GuestTokenResponse,
+    RandomNicknameResponse,
+    UserResponse,
+)
 from app.services import kakao_client
-from app.services.random_nickname import create_random_nickname
+from app.services.random_nickname import Language, create_random_nickname
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -82,10 +88,15 @@ async def kakao_callback(
     return response
 
 
+@router.get("/guest/nickname")
+async def suggest_guest_nickname(language: Language = "ko") -> RandomNicknameResponse:
+    return RandomNicknameResponse(nickname=create_random_nickname(language))
+
+
 @router.post("/guest", response_model=UserResponse)
 async def login_as_guest(body: GuestLoginRequest, db: DbSession, response: Response) -> User:
-    """랜덤 닉네임으로 비회원 사용자를 만들고 인증 쿠키를 발급한다."""
-    user = User(provider="guest", nickname=create_random_nickname(body.language))
+    """비회원 사용자를 만들고 인증 쿠키를 발급한다."""
+    user = User(provider="guest", nickname=body.nickname or create_random_nickname(body.language))
     db.add(user)
     await db.commit()
     await db.refresh(user)
@@ -97,7 +108,7 @@ async def login_as_guest(body: GuestLoginRequest, db: DbSession, response: Respo
 async def login_as_guest_with_token(body: GuestLoginRequest, db: DbSession) -> GuestTokenResponse:
     """itch.io 빌드 전용. 다른 도메인의 iframe에서는 쿠키를 쓸 수 없어 토큰을 본문으로 준다.
     프론트엔드가 이 토큰을 Authorization: Bearer 헤더로 보낸다. (deps.get_optional_user)"""
-    user = User(provider="guest", nickname=create_random_nickname(body.language))
+    user = User(provider="guest", nickname=body.nickname or create_random_nickname(body.language))
     db.add(user)
     await db.commit()
     await db.refresh(user)

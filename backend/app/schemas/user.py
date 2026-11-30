@@ -15,9 +15,14 @@ Nickname = Annotated[
 
 
 class GuestLoginRequest(BaseModel):
-    """비회원 닉네임은 서버가 이 언어로 랜덤하게 만든다."""
+    """닉네임을 정하지 않으면 서버가 이 언어로 랜덤하게 만든다."""
 
     language: Language = "ko"
+    nickname: Nickname | None = None
+
+
+class RandomNicknameResponse(BaseModel):
+    nickname: str
 
 
 class NicknameUpdateRequest(BaseModel):

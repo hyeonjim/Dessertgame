@@ -16,17 +16,22 @@ export const meQueryOptions = queryOptions({
   retry: false,
 });
 
+/** 비회원 닉네임 입력 칸에 미리 채울 랜덤 닉네임 */
+export function suggestGuestNickname(language: Language) {
+  return apiFetch<{ nickname: string }>(`/auth/guest/nickname?language=${language}`);
+}
+
 /**
- * 비회원 로그인. 닉네임은 서버가 이 언어로 랜덤하게 정한다.
+ * 비회원 로그인. 닉네임을 정하지 않으면 서버가 이 언어로 랜덤하게 정한다.
  * itch.io 빌드는 쿠키를 쓸 수 없어 토큰을 받아 저장한다.
  */
-export async function loginAsGuest(language: Language): Promise<User> {
+export async function loginAsGuest(body: { language: Language; nickname?: string }): Promise<User> {
   if (!IS_ITCH_BUILD) {
-    return apiFetch<User>('/auth/guest', { method: 'POST', body: { language } });
+    return apiFetch<User>('/auth/guest', { method: 'POST', body });
   }
   const { accessToken, user } = await apiFetch<{ accessToken: string; user: User }>(
     '/auth/guest/token',
-    { method: 'POST', body: { language } },
+    { method: 'POST', body },
   );
   setAccessToken(accessToken);
   return user;

@@ -9,7 +9,7 @@ interface CommentFormProps {
   onSubmit: (content: string) => Promise<unknown>;
 }
 
-/** 댓글·대댓글 입력 칸. 로그인하지 않아도 쓸 수 있다. */
+/** 댓글·대댓글 입력 칸. 로그인하지 않아도 쓸 수 있다. Enter는 줄바꿈이고, 등록은 버튼으로만 한다. */
 export function CommentForm({ placeholder, onSubmit }: CommentFormProps) {
   const submission = useMutation({ mutationFn: onSubmit });
   const text = useText();
@@ -25,9 +25,10 @@ export function CommentForm({ placeholder, onSubmit }: CommentFormProps) {
   return (
     <>
       <form onSubmit={handleSubmit} className="board-comment-form">
-        <input
+        <textarea
           name="content"
           required
+          rows={2}
           maxLength={300}
           placeholder={placeholder}
           aria-label={placeholder}

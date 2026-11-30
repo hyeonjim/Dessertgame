@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
+import { playEffect } from '@/features/sound/sounds';
 import { socketUrl } from '@/shared/api/socket';
 import type { RankingNotice } from '@/types/api';
 
@@ -31,7 +32,9 @@ export function useRankingNotice() {
       socket.onmessage = (event) => {
         const notice = JSON.parse(event.data as string) as RankingNotice;
         refresh();
-        if (notice.leader) setLeader(notice.leader);
+        if (!notice.leader) return;
+        setLeader(notice.leader);
+        playEffect('rankChange');
       };
       socket.onclose = () => {
         reconnectTimer = window.setTimeout(connect, RECONNECT_DELAY_MS);

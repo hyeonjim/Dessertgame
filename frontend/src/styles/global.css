@@ -367,9 +367,9 @@
     @apply flex justify-end gap-3;
   }
 
-  /* 마카롱 모달 (프로필, 게시판 글 삭제): 크림 바탕 + 분홍 테두리 + 납작한 라벤더 그림자 */
+  /* 마카롱 모달 (로그인, 프로필, 게시판 글 삭제): 크림 바탕 + 분홍 테두리 + 납작한 라벤더 그림자 */
   .macaron-modal {
-    @apply relative space-y-5 overflow-visible rounded-[28px] border-[3px] border-macaron bg-ivory px-6 pt-8 pb-6 shadow-[0_6px_0_var(--color-lavender)];
+    @apply space-y-5 overflow-visible rounded-[28px] border-[3px] border-macaron bg-ivory px-6 pt-8 pb-6 shadow-[0_6px_0_var(--color-lavender)];
 
     &::backdrop {
       @apply bg-plum/40 backdrop-blur-[2px];
@@ -875,8 +875,13 @@
     @apply aspect-336/46 w-full rounded-[9px] p-0 text-[17px];
   }
 
-  .login-close {
-    @apply text-sm text-cocoa/70 underline;
+  .login-guest--gray {
+    @apply bg-gray-200 text-gray-700;
+  }
+
+  /* 닉네임 입력 칸 아래 안내 (로그인·프로필) */
+  .nickname-hint {
+    @apply text-xs text-cocoa/70;
   }
 
   /* ── 프로필 모달 ── */
@@ -1999,7 +2004,7 @@
 
     /* 제목은 한 줄로. 모바일의 좁은 순위 칸에서 '순위'가 두 줄로 나뉘지 않게 한다 */
     & th {
-      @apply px-2 pb-0 text-base font-semibold whitespace-nowrap text-cocoa/80 max-sm:px-1.5 max-sm:text-[16px] sm:px-5;
+      @apply px-2 pb-0 text-base font-semibold whitespace-nowrap text-cocoa/90 max-sm:px-1.5 max-sm:text-[16px] sm:px-5;
     }
 
     & td {
@@ -2067,13 +2072,13 @@
     @apply border-[#e8bf9f] bg-[#fdf0e6];
   }
 
-  /* 내 줄: 닉네임이 같은 사람이 있어도 알아보게 왼쪽 위 모서리에 ME 스티커를 비스듬히 붙인다 */
+  /* 내 줄: 닉네임이 같은 사람이 있어도 알아보게 왼쪽 위 모서리에 체리를 얹은 픽셀 ME 배지를 붙인다 */
   .ranking-row--mine td:first-child {
     @apply relative;
 
     &::before {
-      content: 'ME';
-      @apply absolute -top-2.5 -left-2.5 -rotate-30 rounded-full border-2 border-[#e0608f] bg-white px-2 py-0.5 text-xs leading-4 font-bold text-[#e0608f];
+      content: '';
+      @apply absolute -top-5 -left-2.5 h-[30px] w-[34px] bg-[url('../assets/ranking/me-badge.svg')] bg-contain bg-no-repeat;
     }
   }
 
@@ -2171,11 +2176,11 @@
 
   /* ── 댓글 쓰기 ── */
   .board-comment-form {
-    @apply flex gap-2;
+    @apply flex items-end gap-2;
   }
 
   .board-input {
-    @apply rounded-2xl border-wisteria focus:border-grape;
+    @apply resize-none rounded-2xl border-wisteria focus:border-grape;
   }
 
   /* ── 댓글: 흰 카드. 누르면 아래에 대댓글이 펼쳐진다 ── */
@@ -2188,7 +2193,7 @@
   }
 
   .board-comment {
-    @apply flex w-full flex-col gap-1 rounded-2xl border-2 border-wisteria bg-white px-4 py-2.5 text-left hover:bg-[#f7f3ff] aria-expanded:border-grape;
+    @apply flex w-full flex-col gap-5 rounded-2xl border-2 border-wisteria bg-white px-4 py-2.5 text-left hover:bg-[#f7f3ff] aria-expanded:border-grape;
   }
 
   .board-comment-header {
@@ -2196,7 +2201,7 @@
   }
 
   .board-nickname {
-    @apply shrink-0 text-xs text-grape;
+    @apply shrink-0 font-medium text-xs text-grape;
   }
 
   .board-reply-count {
@@ -2209,7 +2214,7 @@
   }
 
   .board-reply {
-    @apply relative rounded-2xl bg-white/70 px-4 py-2;
+    @apply relative flex flex-col gap-3 rounded-2xl bg-white px-4 py-2;
   }
 
   /* ── 삭제 X 버튼: 지울 수 있는 글의 오른쪽 위에 겹친다. 글은 버튼 자리를 비워 둔다 ── */

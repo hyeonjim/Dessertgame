@@ -10,6 +10,8 @@ import type { ModalControlProps } from '@/types/common';
 
 import { deleteAccount, meQueryOptions, updateNickname } from '../api';
 
+import { NicknameInput } from './NicknameInput';
+
 interface ProfileModalProps extends ModalControlProps {
   me: User;
   /** 탈퇴에 성공했을 때 */
@@ -72,16 +74,11 @@ export function ProfileModal({ me, open, onClose, onDeleted }: ProfileModalProps
         </label>
         <div className="profile-nickname-row">
           {/* 저장에 성공해 닉네임이 바뀌면 key가 바뀌어 입력칸이 새 값으로 다시 그려진다. */}
-          <input
+          <NicknameInput
             key={me.nickname}
             id="profile-nickname"
-            name="nickname"
             required
-            minLength={2}
-            maxLength={12}
-            pattern="[가-힣a-zA-Z0-9]+"
             defaultValue={me.nickname}
-            className="input"
           />
           <button
             type="submit"
@@ -91,6 +88,7 @@ export function ProfileModal({ me, open, onClose, onDeleted }: ProfileModalProps
             {text.profile.change}
           </button>
         </div>
+        <p className="nickname-hint">{text.profile.duplicateAllowed}</p>
         {nicknameUpdate.isError && <p className="form-error">{text.profile.changeError}</p>}
         {nicknameUpdate.isSuccess && <p className="profile-success">{text.profile.changed}</p>}
       </form>

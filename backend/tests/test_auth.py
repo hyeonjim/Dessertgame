@@ -18,11 +18,19 @@ async def test_guest_login_sets_cookie_and_returns_user(client: AsyncClient) -> 
     assert AUTH_COOKIE_NAME in response.cookies
 
 
-async def test_guest_cannot_choose_nickname(client: AsyncClient) -> None:
-    response = await client.post("/api/auth/guest", json={"nickname": "내가정할래"})
+async def test_guest_can_choose_nickname_at_login(client: AsyncClient) -> None:
+    invalid = await client.post("/api/auth/guest", json={"nickname": "특수!문자"})
+    response = await client.post("/api/auth/guest", json={"nickname": "  내가정함  "})
+
+    assert invalid.status_code == 422
+    assert response.json()["nickname"] == "내가정함"
+
+
+async def test_random_nickname_is_suggested(client: AsyncClient) -> None:
+    response = await client.get("/api/auth/guest/nickname?language=en")
 
     assert response.status_code == 200
-    assert response.json()["nickname"] != "내가정할래"
+    assert re.fullmatch(r"[a-zA-Z]+\d{1,2}", response.json()["nickname"])
 
 
 @pytest.mark.parametrize("language", ["ko", "en"])

@@ -36,7 +36,7 @@ interface MacaronModalProps extends Omit<ModalProps, 'className'> {
   closeLabel: string;
 }
 
-/** 오른쪽 위에 X 버튼이 있는 마카롱 모달 (프로필, 게시판 글 삭제) */
+/** 오른쪽 위에 X 버튼이 있는 마카롱 모달 (로그인, 프로필, 게시판 글 삭제) */
 export function MacaronModal({ closeLabel, children, ...modalProps }: MacaronModalProps) {
   return (
     <Modal {...modalProps} className="modal macaron-modal">
