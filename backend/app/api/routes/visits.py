@@ -12,7 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from app.api.deps import DbSession
-from app.core.config import get_settings
+from app.core.security import set_secure_cookie
 from app.models import DailyVisit
 from app.schemas.visit import VisitResponse
 
@@ -24,7 +24,7 @@ KOREA_TIMEZONE = timezone(timedelta(hours=9))
 VISIT_COOKIE_NAME = "visited_date"
 
 
-@router.post("", response_model=VisitResponse)
+@router.post("")
 async def record_visit(
     db: DbSession,
     response: Response,
@@ -42,13 +42,11 @@ async def record_visit(
                 set_={"count": DailyVisit.count + 1},
             )
         )
-        response.set_cookie(
-            key=VISIT_COOKIE_NAME,
-            value=today.isoformat(),
-            max_age=24 * 60 * 60,
-            httponly=True,
-            secure=get_settings().is_production,
-            samesite="lax",
+        set_secure_cookie(
+            response,
+            VISIT_COOKIE_NAME,
+            today.isoformat(),
+            max_age_seconds=24 * 60 * 60,
             path="/api/visits",
         )
     today_count = await db.scalar(select(DailyVisit.count).where(DailyVisit.visit_date == today))

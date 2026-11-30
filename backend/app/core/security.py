@@ -62,17 +62,24 @@ def decode_battle_ticket(ticket: str) -> int | None:
         return None
 
 
-def set_auth_cookie(response: Response, token: str) -> None:
-    settings = get_settings()
+def set_secure_cookie(
+    response: Response, name: str, value: str, *, max_age_seconds: int, path: str
+) -> None:
+    """스크립트가 읽을 수 없고(HttpOnly), 운영에서는 HTTPS로만 오가는 쿠키를 심는다."""
     response.set_cookie(
-        key=AUTH_COOKIE_NAME,
-        value=token,
-        max_age=settings.jwt_expire_days * 24 * 60 * 60,
+        key=name,
+        value=value,
+        max_age=max_age_seconds,
         httponly=True,
-        secure=settings.is_production,
+        secure=get_settings().is_production,
         samesite="lax",
-        path="/",
+        path=path,
     )
+
+
+def set_auth_cookie(response: Response, token: str) -> None:
+    max_age_seconds = get_settings().jwt_expire_days * 24 * 60 * 60
+    set_secure_cookie(response, AUTH_COOKIE_NAME, token, max_age_seconds=max_age_seconds, path="/")
 
 
 def clear_auth_cookie(response: Response) -> None:

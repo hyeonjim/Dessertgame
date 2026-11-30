@@ -25,8 +25,6 @@ class Settings(BaseSettings):
     kakao_client_secret: str = ""
     kakao_redirect_uri: str = "http://localhost:5173/api/auth/kakao/callback"
 
-    frontend_url: str = "http://localhost:5173"
-
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"

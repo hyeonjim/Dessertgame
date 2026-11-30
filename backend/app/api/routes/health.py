@@ -8,7 +8,7 @@ from app.schemas.health import HealthResponse
 router = APIRouter(tags=["health"])
 
 
-@router.get("/health", response_model=HealthResponse)
+@router.get("/health")
 async def health(db: DbSession, response: Response) -> HealthResponse:
     """서버와 DB 상태 확인. 외부 모니터링이 주기적으로 호출해 Supabase 일시 정지도 막는다."""
     try:

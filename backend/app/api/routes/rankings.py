@@ -21,7 +21,6 @@ records = (
     select(
         User.id.label("user_id"),
         User.nickname,
-        User.provider,
         User.best_score,
         User.best_score_at,
         func.row_number()
@@ -42,7 +41,6 @@ ranked_users = (
         .label("rank"),
         records.c.user_id,
         records.c.nickname,
-        records.c.provider,
         records.c.best_score,
         records.c.best_score_at,
     )
@@ -51,17 +49,17 @@ ranked_users = (
 )
 
 
-@router.get("", response_model=list[RankingEntry], response_model_by_alias=True)
+@router.get("")
 async def read_rankings(
     db: DbSession, limit: Annotated[int, Query(ge=1, le=100)] = 100
 ) -> list[RankingEntry]:
     rows = await db.execute(select(ranked_users).order_by(ranked_users.c.rank).limit(limit))
-    return [RankingEntry.model_validate(row, from_attributes=True) for row in rows]
+    return [RankingEntry.model_validate(row) for row in rows]
 
 
-@router.get("/me", response_model=RankingEntry | None, response_model_by_alias=True)
+@router.get("/me")
 async def read_my_ranking(user: CurrentUser, db: DbSession) -> RankingEntry | None:
     row = (
         await db.execute(select(ranked_users).where(ranked_users.c.nickname == user.nickname))
     ).one_or_none()
-    return RankingEntry.model_validate(row, from_attributes=True) if row else None
+    return RankingEntry.model_validate(row) if row else None

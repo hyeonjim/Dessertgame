@@ -36,7 +36,7 @@ def can_delete_column(user: User | None) -> ColumnElement[bool]:
     return func.coalesce(BoardComment.user_id == user.id, False).label("can_delete")
 
 
-@router.get("", response_model=list[CommentResponse])
+@router.get("")
 async def read_comments(user: OptionalUser, db: DbSession) -> list[CommentResponse]:
     reply = aliased(BoardComment)
     reply_count = select(func.count()).where(reply.parent_id == BoardComment.id).scalar_subquery()
@@ -53,10 +53,10 @@ async def read_comments(user: OptionalUser, db: DbSession) -> list[CommentRespon
         .order_by(BoardComment.id.desc())
         .limit(COMMENT_LIST_LIMIT)
     )
-    return [CommentResponse.model_validate(row, from_attributes=True) for row in rows]
+    return [CommentResponse.model_validate(row) for row in rows]
 
 
-@router.post("", response_model=CommentResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", status_code=status.HTTP_201_CREATED)
 async def create_comment(
     body: CommentCreateRequest, user: OptionalUser, db: DbSession
 ) -> CommentResponse:
@@ -79,7 +79,7 @@ async def ensure_comment_exists(comment_id: int, db: DbSession) -> None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="댓글이 없습니다.")
 
 
-@router.get("/{comment_id}/replies", response_model=list[ReplyResponse])
+@router.get("/{comment_id}/replies")
 async def read_replies(comment_id: int, user: OptionalUser, db: DbSession) -> list[ReplyResponse]:
     await ensure_comment_exists(comment_id, db)
     rows = await db.execute(
@@ -88,12 +88,10 @@ async def read_replies(comment_id: int, user: OptionalUser, db: DbSession) -> li
         .where(BoardComment.parent_id == comment_id)
         .order_by(BoardComment.id)
     )
-    return [ReplyResponse.model_validate(row, from_attributes=True) for row in rows]
+    return [ReplyResponse.model_validate(row) for row in rows]
 
 
-@router.post(
-    "/{comment_id}/replies", response_model=ReplyResponse, status_code=status.HTTP_201_CREATED
-)
+@router.post("/{comment_id}/replies", status_code=status.HTTP_201_CREATED)
 async def create_reply(
     comment_id: int, body: CommentCreateRequest, user: OptionalUser, db: DbSession
 ) -> ReplyResponse:

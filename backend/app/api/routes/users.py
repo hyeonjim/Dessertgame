@@ -15,12 +15,12 @@ from app.schemas.user import NicknameUpdateRequest, UserResponse
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-@router.get("/me", response_model=UserResponse, response_model_by_alias=True)
+@router.get("/me", response_model=UserResponse)
 async def read_me(user: CurrentUser) -> User:
     return user
 
 
-@router.patch("/me", response_model=UserResponse, response_model_by_alias=True)
+@router.patch("/me", response_model=UserResponse)
 async def update_me(body: NicknameUpdateRequest, user: CurrentUser, db: DbSession) -> User:
     user.nickname = body.nickname
     await db.commit()

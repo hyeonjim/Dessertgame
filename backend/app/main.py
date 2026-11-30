@@ -28,7 +28,8 @@ def create_app() -> FastAPI:
         openapi_url="/api/openapi.json" if docs_enabled else None,
     )
 
-    # Nginx가 /api/*, /ws/* 를 그대로 넘겨주므로 경로 앞부분을 맞춘다.
+    # 프론트엔드(Vercel rewrite, 로컬은 Vite 프록시)가 /api/*, /ws/* 를 그대로 넘겨주므로
+    # 경로 앞부분을 맞춘다.
     for module in (health, auth, users, games, rankings, visits, board):
         app.include_router(module.router, prefix="/api")
     app.include_router(battle_ws.router)

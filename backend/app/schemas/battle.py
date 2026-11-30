@@ -1,7 +1,7 @@
 """실시간 대전 WebSocket(/ws/battle)에서 클라이언트가 보내는 메시지.
 
 모든 메시지는 { "type": ..., "payload": ... } 형태의 JSON이다.
-프론트엔드 features/battle/protocol.ts 와 맞춘다.
+프론트엔드 types/battle.ts 와 맞춘다.
 type 값으로 어떤 모델로 검사할지 고른다. (Pydantic discriminated union)
 서버가 보내는 메시지는 services/battle_room.py 에서 만든다.
 접속권 발급 응답(BattleTicketResponse)도 여기 둔다.
@@ -9,8 +9,9 @@ type 값으로 어떤 모델로 검사할지 고른다. (Pydantic discriminated 
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter
-from pydantic.alias_generators import to_camel
+from pydantic import BaseModel, Field, StringConstraints, TypeAdapter
+
+from app.schemas.base import CamelModel
 
 ROOM_COUNT = 10
 CHAT_MAX_LENGTH = 100
@@ -19,10 +20,6 @@ BOARD_MAX_ITEMS = 300
 
 # 보드 위 재료 하나: [단계, x, y, 각도]
 BoardItem = tuple[int, float, float, float]
-
-
-class CamelModel(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, validate_by_name=True)
 
 
 class RoomJoinPayload(CamelModel):

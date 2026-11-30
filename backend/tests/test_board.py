@@ -1,14 +1,13 @@
-from collections.abc import Awaitable, Callable
-
 from httpx import AsyncClient
 from sqlalchemy import update
 
 from app.core.database import SessionLocal
 from app.models import User
+from tests.conftest import KakaoLogin
 
 
 async def test_comment_and_reply_can_be_written_and_read(
-    client: AsyncClient, log_in_with_kakao: Callable[[str], Awaitable[None]]
+    client: AsyncClient, log_in_with_kakao: KakaoLogin
 ) -> None:
     await log_in_with_kakao("회원")
     created = await client.post("/api/board/comments", json={"content": " 버그예요 "})

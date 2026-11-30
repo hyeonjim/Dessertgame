@@ -16,7 +16,7 @@ from app.schemas.game import GameFinishRequest, GameStartResponse
 router = APIRouter(prefix="/games", tags=["games"])
 
 
-@router.post("", response_model=GameStartResponse, response_model_by_alias=True)
+@router.post("")
 async def start_game(user: CurrentUser, db: DbSession) -> GameStartResponse:
     game = GameSession(user_id=user.id)
     db.add(game)

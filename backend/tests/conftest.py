@@ -1,10 +1,11 @@
 import secrets
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator
+from typing import Protocol
 
 import pytest
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, Response
 
-from app.api.routes.auth import KAKAO_STATE_COOKIE_NAME
+from app.api.routes.auth import KAKAO_STATE_COOKIE_NAME, KAKAO_STATE_COOKIE_PATH
 from app.main import app
 from app.services import kakao_client
 from app.services.kakao_client import KakaoProfile
@@ -18,22 +19,24 @@ async def client() -> AsyncIterator[AsyncClient]:
     (로컬: docker compose의 db, CI: GitHub Actions의 postgres 서비스)
     """
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as ac:
-        yield ac
+    async with AsyncClient(transport=transport, base_url="http://test") as test_client:
+        yield test_client
+
+
+class KakaoLogin(Protocol):
+    async def __call__(self, nickname: str, kakao_id: str | None = None) -> Response: ...
 
 
 @pytest.fixture
-def log_in_with_kakao(
-    client: AsyncClient, monkeypatch: pytest.MonkeyPatch
-) -> Callable[[str], Awaitable[None]]:
-    """카카오 서버 대신 가짜 프로필로 새 카카오 회원을 만들어 로그인한다."""
+def log_in_with_kakao(client: AsyncClient, monkeypatch: pytest.MonkeyPatch) -> KakaoLogin:
+    """카카오 서버 대신 가짜 프로필로 로그인한다. kakao_id를 정하지 않으면 새 회원이 된다."""
 
-    async def log_in(nickname: str) -> None:
+    async def log_in(nickname: str, kakao_id: str | None = None) -> Response:
         async def fake_fetch_profile(code: str) -> KakaoProfile:
-            return KakaoProfile(secrets.token_hex(8), nickname)
+            return KakaoProfile(kakao_id or secrets.token_hex(8), nickname)
 
         monkeypatch.setattr(kakao_client, "fetch_profile", fake_fetch_profile)
-        client.cookies.set(KAKAO_STATE_COOKIE_NAME, "same-state", path="/api/auth/kakao")
-        await client.get("/api/auth/kakao/callback?code=abc&state=same-state")
+        client.cookies.set(KAKAO_STATE_COOKIE_NAME, "same-state", path=KAKAO_STATE_COOKIE_PATH)
+        return await client.get("/api/auth/kakao/callback?code=abc&state=same-state")
 
     return log_in

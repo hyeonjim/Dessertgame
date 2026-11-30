@@ -28,8 +28,11 @@ class FakeConnection:
     async def send_json(self, data: Any) -> None:
         self.messages.append(data)
 
+    def payloads(self, message_type: str) -> list[dict[str, Any]]:
+        return [message["payload"] for message in self.messages if message["type"] == message_type]
+
     def last(self, message_type: str) -> dict[str, Any]:
-        return next(m for m in reversed(self.messages) if m["type"] == message_type)["payload"]
+        return self.payloads(message_type)[-1]
 
 
 class Setup:
@@ -191,9 +194,7 @@ async def test_chat_reaches_only_same_room(setup: Setup) -> None:
     assert message["text"] == "안녕"
     assert first_connection.last("chat.message")["text"] == "안녕"
     assert all(
-        m["payload"]["kind"] == "join"
-        for m in outsider_connection.messages
-        if m["type"] == "chat.message"
+        payload["kind"] == "join" for payload in outsider_connection.payloads("chat.message")
     )
 
 
@@ -254,7 +255,7 @@ async def test_spectator_sees_both_boards_and_result(setup: Setup) -> None:
     await setup.send(spectator, join(1))
     # 게임 중에 들어오면 이미 시작한 판의 시간과 지금까지의 보드를 받는다.
     assert spectator_connection.last("game.start")["startsInMs"] <= 0
-    boards = [m["payload"] for m in spectator_connection.messages if m["type"] == "board.state"]
+    boards = spectator_connection.payloads("board.state")
     assert [(board["seat"], board["score"]) for board in boards] == [(0, 30), (1, 0)]
 
     await setup.send(right, game_state(70))
@@ -268,18 +269,15 @@ async def test_spectator_cannot_play_and_leaving_keeps_game(setup: Setup) -> Non
     left, _, left_connection, _ = await start_game(setup)
     spectator, _ = await setup.connect(3)
     await setup.send(spectator, join(1))
-    board_count = sum(m["type"] == "board.state" for m in left_connection.messages)
+    board_count = len(left_connection.payloads("board.state"))
 
     await setup.send(spectator, game_state(999))
     await setup.send(spectator, {"type": "chat.send", "payload": {"text": "화이팅"}})
     await setup.hub.disconnect(spectator)
 
-    assert sum(m["type"] == "board.state" for m in left_connection.messages) == board_count
+    assert len(left_connection.payloads("board.state")) == board_count
     assert left_connection.last("chat.message")["kind"] == "leave"
-    assert any(
-        m["type"] == "chat.message" and m["payload"]["text"] == "화이팅"
-        for m in left_connection.messages
-    )
+    assert any(payload["text"] == "화이팅" for payload in left_connection.payloads("chat.message"))
     assert left_connection.last("room.state")["playing"]
     assert setup.results == []
 

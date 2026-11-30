@@ -1,11 +1,9 @@
-from collections.abc import Awaitable, Callable
-
 from httpx import AsyncClient
 
+from tests.conftest import KakaoLogin
 
-async def test_nickname_can_be_changed(
-    client: AsyncClient, log_in_with_kakao: Callable[[str], Awaitable[None]]
-) -> None:
+
+async def test_nickname_can_be_changed(client: AsyncClient, log_in_with_kakao: KakaoLogin) -> None:
     await log_in_with_kakao("바꾸기전")
 
     response = await client.patch("/api/users/me", json={"nickname": "  바꾼뒤  "})
@@ -16,7 +14,7 @@ async def test_nickname_can_be_changed(
 
 
 async def test_invalid_nickname_change_is_rejected(
-    client: AsyncClient, log_in_with_kakao: Callable[[str], Awaitable[None]]
+    client: AsyncClient, log_in_with_kakao: KakaoLogin
 ) -> None:
     await log_in_with_kakao("그대로")
 

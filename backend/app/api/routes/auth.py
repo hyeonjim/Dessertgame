@@ -16,12 +16,12 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbSession
-from app.core.config import get_settings
 from app.core.security import (
     clear_auth_cookie,
     create_access_token,
     create_battle_ticket,
     set_auth_cookie,
+    set_secure_cookie,
 )
 from app.models import User
 from app.schemas.battle import BattleTicketResponse
@@ -40,13 +40,11 @@ KAKAO_STATE_COOKIE_PATH = "/api/auth/kakao"
 async def kakao_login() -> RedirectResponse:
     state = secrets.token_urlsafe(16)
     response = RedirectResponse(kakao_client.authorize_url(state))
-    response.set_cookie(
-        key=KAKAO_STATE_COOKIE_NAME,
-        value=state,
-        max_age=10 * 60,
-        httponly=True,
-        secure=get_settings().is_production,
-        samesite="lax",
+    set_secure_cookie(
+        response,
+        KAKAO_STATE_COOKIE_NAME,
+        state,
+        max_age_seconds=10 * 60,
         path=KAKAO_STATE_COOKIE_PATH,
     )
     return response
@@ -83,7 +81,7 @@ async def kakao_callback(
     return response
 
 
-@router.post("/guest", response_model=UserResponse, response_model_by_alias=True)
+@router.post("/guest", response_model=UserResponse)
 async def login_as_guest(body: GuestLoginRequest, db: DbSession, response: Response) -> User:
     """랜덤 닉네임으로 비회원 사용자를 만들고 인증 쿠키를 발급한다."""
     user = User(provider="guest", nickname=create_random_nickname(body.language))

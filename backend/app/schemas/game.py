@@ -1,18 +1,15 @@
 import uuid
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
-from pydantic.alias_generators import to_camel
+from pydantic import Field
+
+from app.schemas.base import CamelModel
 
 
-class GameStartResponse(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, validate_by_name=True)
-
+class GameStartResponse(CamelModel):
     game_id: uuid.UUID
 
 
-class GameFinishRequest(BaseModel):
-    model_config = ConfigDict(alias_generator=to_camel, validate_by_name=True)
-
+class GameFinishRequest(CamelModel):
     score: Annotated[int, Field(ge=0)]
     max_stage: Annotated[int, Field(ge=1, le=11)]
