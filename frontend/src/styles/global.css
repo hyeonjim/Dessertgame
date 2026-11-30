@@ -560,35 +560,56 @@
     @apply flex shrink-0 items-center gap-1.5 sm:gap-2;
   }
 
-  /* 배경음악 버튼 + 곡 고르기 메뉴. 데스크톱은 올리거나 포커스가 가면, 모바일은 버튼을 누르면 열린다 */
+  /* 배경음악 버튼 + 메뉴(크기 조절, 끄기·곡 목록). 버튼을 누르면 열린다 */
   .sound-music {
     @apply relative;
-
-    @variant lg {
-      &:hover .sound-track-menu,
-      &:focus-within .sound-track-menu {
-        @apply visible opacity-100;
-      }
-    }
   }
 
-  .sound-music--open .sound-track-menu {
-    @apply max-lg:visible max-lg:opacity-100;
+  .sound-music--open .sound-menu {
+    @apply visible opacity-100;
   }
 
   .sound-icon-slash {
     @apply absolute text-berry;
   }
 
-  /* 배경음악 버튼과 같은 노란 계열 카드 하나에 곡을 나열한다. 버튼과의 틈은 투명한 ::before로 메워 마우스를 옮겨도 닫히지 않게 한다.
-     모바일에서는 버튼이 화면 왼쪽에 있을 수 있어, 데스크톱처럼 버튼 왼쪽 끝에 맞춰 오른쪽으로 연다. */
-  .sound-track-menu {
-    @apply invisible absolute top-[calc(100%+0.5rem)] left-0 z-20 w-max min-w-28 space-y-0.5 rounded-2xl border-2 border-[#efd27c] bg-[#fffdf2] p-1.5 opacity-0 transition;
+  /* 배경음악 버튼과 같은 노란 계열 카드. 모바일에서는 버튼이 화면 왼쪽에 있을 수 있어 버튼 왼쪽 끝에 맞춰 오른쪽으로 연다. */
+  .sound-menu {
+    @apply invisible absolute top-[calc(100%+0.5rem)] left-0 z-20 w-max rounded-2xl border-2 border-[#efd27c] bg-[#fffdf2] p-1.5 opacity-0 transition;
+  }
 
-    &::before {
-      @apply absolute inset-x-0 -top-2.5 h-2.5;
-      content: '';
+  .sound-volume {
+    @apply flex items-center gap-2 px-2 py-1.5 text-[#a2700f];
+  }
+
+  /* 배경음악이 꺼져 있을 때 */
+  .sound-volume--off {
+    @apply opacity-45;
+  }
+
+  .sound-volume-icon {
+    @apply size-5 shrink-0;
+  }
+
+  /* 왼쪽부터 크기(--volume)만큼 진하게 칠한다 */
+  .sound-volume-slider {
+    @apply h-2 w-28 cursor-pointer touch-none appearance-none rounded-full bg-[linear-gradient(to_right,var(--color-lemon)_var(--volume),#f5ead0_var(--volume))];
+
+    &::-webkit-slider-thumb {
+      @apply size-5 appearance-none rounded-full border-3 border-chocolate bg-butter;
     }
+
+    &::-moz-range-thumb {
+      @apply box-border size-5 rounded-full border-3 border-chocolate bg-butter;
+    }
+  }
+
+  .sound-volume-value {
+    @apply w-8 text-right text-[16px] tabular-nums;
+  }
+
+  .sound-track-list {
+    @apply mt-1 space-y-0.5 border-t-2 border-[#f7e6b0] pt-1.5;
   }
 
   .sound-track-option {

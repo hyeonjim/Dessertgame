@@ -1,35 +1,26 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { useText } from '@/features/language/messages';
 import { Icon } from '@/shared/components/Icon';
 import { withModifier } from '@/shared/utils/className';
+import type { ClassNameProps } from '@/types/common';
 
 import { BACKGROUND_MUSIC_TRACKS } from '../sounds';
 import { useSoundStore } from '../store';
 
-/** Tailwind의 lg 미만 화면 (global.css의 max-lg와 같은 기준) */
-const mobileQuery = window.matchMedia('(width < 64rem)');
-
-function subscribeMobileQuery(onChange: () => void) {
-  mobileQuery.addEventListener('change', onChange);
-  return () => mobileQuery.removeEventListener('change', onChange);
-}
-
 /**
  * 상단 제목 오른쪽: 배경음악·효과음 설정.
- * 데스크톱: 배경음악 버튼을 누르면 켜고 끄며, 마우스를 올리면(또는 포커스가 가면) 곡 목록이 열린다.
- * 모바일: 배경음악 버튼을 누르면 곡 목록이 열리고, 목록의 첫 항목으로 끈다.
+ * 배경음악 버튼을 누르면 크기 조절과 끄기·곡 목록이 담긴 메뉴가 열린다.
  */
 export function SoundControls() {
-  const { musicEnabled, effectsEnabled, musicTrackIndex } = useSoundStore();
-  const { toggleMusic, toggleEffects, selectMusicTrack } = useSoundStore.getState();
+  const { musicEnabled, effectsEnabled, musicTrackIndex, musicVolume } = useSoundStore();
+  const { turnOffMusic, toggleEffects, selectMusicTrack, setMusicVolume } =
+    useSoundStore.getState();
   const text = useText();
-  const isMobile = useSyncExternalStore(subscribeMobileQuery, () => mobileQuery.matches);
-  /** 모바일에서 곡 목록이 열려 있는지 */
   const [menuOpen, setMenuOpen] = useState(false);
   const musicRef = useRef<HTMLDivElement>(null);
 
-  // 목록 바깥을 누르면 닫는다
+  // 메뉴 바깥을 누르면 닫는다
   useEffect(() => {
     if (!menuOpen) return;
     const handlePointerDown = (event: PointerEvent) => {
@@ -39,11 +30,6 @@ export function SoundControls() {
     return () => document.removeEventListener('pointerdown', handlePointerDown);
   }, [menuOpen]);
 
-  const musicTitle = isMobile
-    ? text.sound.chooseMusic
-    : musicEnabled
-      ? text.sound.musicOff
-      : text.sound.musicOn;
   const optionClassName = (selected: boolean) =>
     withModifier('sound-track-option', selected && 'selected');
 
@@ -57,22 +43,36 @@ export function SoundControls() {
       <div ref={musicRef} className={withModifier('sound-music', menuOpen && 'open')}>
         <button
           type="button"
-          onClick={isMobile ? () => setMenuOpen(!menuOpen) : toggleMusic}
+          onClick={() => setMenuOpen(!menuOpen)}
           aria-pressed={musicEnabled}
-          aria-expanded={isMobile ? menuOpen : undefined}
-          title={musicTitle}
+          aria-expanded={menuOpen}
+          title={text.sound.musicSettings}
           className="round-button round-button--music"
         >
           <MusicIcon />
           {!musicEnabled && <OffSlash />}
         </button>
-        <ul className="sound-track-menu" aria-label={text.sound.chooseMusic}>
-          {isMobile && (
+        <div className="sound-menu">
+          <div className={withModifier('sound-volume', !musicEnabled && 'off')}>
+            <SpeakerIcon className="sound-volume-icon" />
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={musicVolume}
+              onChange={(event) => setMusicVolume(event.target.valueAsNumber)}
+              aria-label={text.sound.musicVolume}
+              style={{ '--volume': `${musicVolume}%` } as CSSProperties}
+              className="sound-volume-slider"
+            />
+            <span className="sound-volume-value">{musicVolume}</span>
+          </div>
+          <ul className="sound-track-list">
             <li>
               <button
                 type="button"
                 onClick={() => {
-                  if (musicEnabled) toggleMusic();
+                  turnOffMusic();
                   setMenuOpen(false);
                 }}
                 className={optionClassName(!musicEnabled)}
@@ -80,25 +80,23 @@ export function SoundControls() {
                 {text.sound.off}
               </button>
             </li>
-          )}
-          {trackOptions.map((option) => (
-            <li key={option.index ?? 'random'}>
-              <button
-                type="button"
-                onClick={() => {
-                  selectMusicTrack(option.index);
-                  setMenuOpen(false);
-                }}
-                // 모바일에서 꺼져 있으면 '끄기'만 고른 것으로 보여 준다
-                className={optionClassName(
-                  option.index === musicTrackIndex && (musicEnabled || !isMobile),
-                )}
-              >
-                {option.title}
-              </button>
-            </li>
-          ))}
-        </ul>
+            {trackOptions.map((option) => (
+              <li key={option.index ?? 'random'}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    selectMusicTrack(option.index);
+                    setMenuOpen(false);
+                  }}
+                  // 꺼져 있으면 '끄기'만 고른 것으로 보여 준다
+                  className={optionClassName(musicEnabled && option.index === musicTrackIndex)}
+                >
+                  {option.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
       <button
         type="button"
@@ -107,7 +105,7 @@ export function SoundControls() {
         title={effectsEnabled ? text.sound.effectsOff : text.sound.effectsOn}
         className="round-button round-button--effects"
       >
-        <SpeakerIcon />
+        <SpeakerIcon className="round-button-icon" />
         {!effectsEnabled && <OffSlash />}
       </button>
     </div>
@@ -124,9 +122,9 @@ function MusicIcon() {
   );
 }
 
-function SpeakerIcon() {
+function SpeakerIcon({ className }: ClassNameProps) {
   return (
-    <Icon className="round-button-icon">
+    <Icon className={className}>
       <path
         d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"
         fill="currentColor"
