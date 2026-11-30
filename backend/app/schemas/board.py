@@ -18,7 +18,7 @@ class CommentCreateRequest(BaseModel):
 
 class ReplyResponse(CamelModel):
     id: int
-    # 카카오 회원만 닉네임을 보여 준다. 비회원(게스트·로그인 안 함)은 None
+    # 로그인하지 않고 쓴 글은 None
     nickname: str | None
     content: str
     # 보는 사람이 지울 수 있는 글인지 (본인이 쓴 글, 관리자는 전부)
@@ -27,3 +27,10 @@ class ReplyResponse(CamelModel):
 
 class CommentResponse(ReplyResponse):
     reply_count: int
+
+
+class CommentPageResponse(CamelModel):
+    comments: list[CommentResponse]
+    # 실제로 보낸 페이지 번호 (1부터)
+    page: int
+    total_pages: int

@@ -5,7 +5,7 @@ import { useText } from '@/features/language/messages';
 import { CloseIcon } from '@/shared/components/CloseIcon';
 import { MacaronModal } from '@/shared/components/Modal';
 
-import { commentsQueryOptions, deleteComment, repliesQueryOptions } from '../api';
+import { COMMENTS_QUERY_KEY, deleteComment, repliesQueryOptions } from '../api';
 
 interface DeleteCommentButtonProps {
   commentId: number;
@@ -53,7 +53,7 @@ function DeleteConfirmModal({
     onSuccess: () => {
       // 지운 댓글의 대댓글 목록은 다시 불러오지 않는다. (404가 난다)
       queryClient.removeQueries({ queryKey: repliesQueryOptions(commentId).queryKey });
-      return queryClient.invalidateQueries({ queryKey: commentsQueryOptions.queryKey });
+      return queryClient.invalidateQueries({ queryKey: COMMENTS_QUERY_KEY });
     },
   });
 

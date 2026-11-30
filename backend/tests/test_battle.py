@@ -62,8 +62,9 @@ def ready(value: bool = True) -> dict[str, Any]:
     return {"type": "room.ready", "payload": {"ready": value}}
 
 
-def game_state(score: int) -> dict[str, Any]:
-    return {"type": "game.state", "payload": {"items": [[1, 100, 200, 0]], "score": score}}
+def game_state(score: int, overflowed: bool = False) -> dict[str, Any]:
+    payload = {"items": [[1, 100, 200, 0]], "score": score, "overflowed": overflowed}
+    return {"type": "game.state", "payload": payload}
 
 
 @pytest.fixture
@@ -161,6 +162,22 @@ async def test_equal_score_is_draw(setup: Setup) -> None:
     await asyncio.sleep(DURATION_SECONDS * 2)
 
     assert left_connection.last("game.end")["winnerSeat"] is None
+
+
+async def test_game_ends_at_once_when_both_overflow(setup: Setup) -> None:
+    left, right, left_connection, right_connection = await start_game(setup)
+
+    await setup.send(left, game_state(90, overflowed=True))
+    assert right_connection.last("board.state")["overflowed"]
+    assert setup.results == []
+
+    await setup.send(right, game_state(40, overflowed=True))
+
+    end = left_connection.last("game.end")
+    assert end == {"winnerSeat": 0, "scores": [90, 40], "reason": "overflow"}
+    # 타이머가 취소되어 시간이 지나도 결과가 두 번 나오지 않는다.
+    await asyncio.sleep(DURATION_SECONDS * 2)
+    assert len(setup.results) == 1
 
 
 async def test_leaving_during_game_loses(setup: Setup) -> None:

@@ -24,6 +24,6 @@ class BattleMatch(Base):
     )
     player1_score: Mapped[int] = mapped_column(default=0)
     player2_score: Mapped[int] = mapped_column(default=0)
-    end_reason: Mapped[str] = mapped_column(String(16))  # 'timeout' | 'leave'
+    end_reason: Mapped[str] = mapped_column(String(16))  # 'timeout' | 'overflow' | 'leave'
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     ended_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

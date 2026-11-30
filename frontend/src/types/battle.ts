@@ -6,8 +6,8 @@
 
 import type { PlayerBoard } from './game';
 
-/** timeout: 시간이 끝남 / leave: 한 명이 나가거나 연결이 끊김 */
-export type EndReason = 'timeout' | 'leave';
+/** timeout: 시간이 끝남 / overflow: 두 사람 모두 통이 넘침 / leave: 한 명이 나가거나 연결이 끊김 */
+export type EndReason = 'timeout' | 'overflow' | 'leave';
 
 /** 방에 못 들어간 이유. 화면 문구는 언어에 맞게 프론트엔드가 고른다. */
 export type JoinErrorCode = 'already_in_room' | 'in_other_window' | 'spectators_full';

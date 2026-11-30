@@ -1016,14 +1016,15 @@
     }
   }
 
-  /* 양쪽 열은 보드 높이(화면 높이 기준)에 맞춰 페이지에 스크롤이 생기지 않게 한다 */
+  /* 양쪽 열은 보드 높이(화면 높이 기준)를 넘지 않게 해 페이지에 스크롤이 생기지 않게 한다 */
   .play-side {
-    @apply hidden flex-col gap-5 lg:flex lg:h-[calc(var(--view-height)-9rem)];
+    @apply hidden flex-col gap-5 lg:flex;
 
     /*
      * 가운데 보드는 그대로 두고 양쪽 열만 줄인다. 창 크기가 달라도 비율이 유지되도록
      * Tailwind 유틸리티가 쓰는 --spacing, --text-* 를 이 열에서만 바꾼다.
-     * 간격 한 칸 = (보드 높이 / 200)과 (남는 열 너비 / 96) 중 작은 쪽, 열 너비 = 간격 96칸
+     * 간격 한 칸 = (보드 높이 / 200)과 (남는 열 너비 / 96) 중 작은 쪽, 열 크기 = 가로 96칸 × 세로 200칸
+     * 높이도 간격을 따라 줄어야 위아래 상자의 비율이 유지된다.
      */
     @variant lg {
       --column-height: calc(var(--view-height) - 9rem);
@@ -1039,6 +1040,7 @@
       --text-4xl: calc(var(--spacing) * 9);
       --text-7xl: calc(var(--spacing) * 18);
       width: calc(var(--spacing) * 96);
+      height: calc(var(--spacing) * 200);
     }
   }
 
@@ -1167,7 +1169,7 @@
 
   /* 노란 계열. 연한 배경에서도 읽히도록 진한 금색 + 흰 그림자 */
   .score-best-label {
-    @apply flex items-center gap-1.5 text-xl tracking-widest text-honey;
+    @apply flex items-center gap-1.5 text-xl tracking-widest text-[#fcce02];
     text-shadow: 2px 2px 0 #fff;
   }
 
@@ -1176,7 +1178,7 @@
   }
 
   .score-best {
-    @apply text-4xl text-plum tabular-nums;
+    @apply text-4xl text-[#ebad03] tabular-nums;
   }
 
   /* ── 전체 순위 상위 몇 명 카드 ── */
@@ -1464,13 +1466,14 @@
 
   /*
    * ── 배치 ──
-   * lg 이상: 왼쪽 보드 / 가운데(13.75rem) / 오른쪽 보드 / 채팅(21.25rem) 4단.
+   * lg 이상: 왼쪽 보드 / 가운데(최대 13.75rem) / 오른쪽 보드 / 채팅(최대 21.25rem) 4단.
+   * 화면이 좁아지면 보드와 함께 가운데·채팅 열도 줄어든다.
    * lg 미만: 보드 두 개를 나란히 두고, 그 아래에 가운데 정보와 채팅을 쌓는다.
    * lg 이상에서는 페이지 최대 너비를 벗어나 화면 너비를 다 쓰고, 화면 아래까지 꽉 채운다.
    * 전체를 오른쪽으로 붙여(justify-end) 채팅이 오른쪽 끝에 오고, 남는 너비는 왼쪽 여백이 된다.
    */
   .battle-layout {
-    @apply mt-2 grid gap-3 font-bold text-plum lg:relative lg:left-1/2 lg:mt-4 lg:w-[calc(100vw-4rem)] lg:-translate-x-1/2 lg:grid-cols-[auto_13.75rem_auto_21.25rem] lg:items-stretch lg:justify-end lg:gap-6;
+    @apply mt-2 grid gap-3 font-bold text-plum lg:relative lg:left-1/2 lg:mt-4 lg:w-[calc(100vw-4rem)] lg:-translate-x-1/2 lg:grid-cols-[auto_var(--battle-center-width)_auto_var(--battle-side-width)] lg:items-stretch lg:justify-end lg:gap-6;
     /* 세로 공간 = 화면 높이 - (헤더 6rem + 위 여백 1rem + 아래 여백 1rem) */
     --battle-column-height: calc(100dvh - 8rem);
     /* 모바일 내 보드: 혼자 하기 화면의 모바일 보드와 같은 크기 (.play-layout의 --mobile-board-width) */
@@ -1478,9 +1481,19 @@
 
     /* 데스크톱 보드: 세로 공간 - 이름표(약 3.25rem). 혼자 하기 화면 보드와 거의 같은 크기 */
     @variant lg {
+      /* 네 열이 나눠 쓰는 너비 = 화면 너비 - (좌우 여백 4rem + 열 사이 4.5rem) */
+      --battle-width: calc(100vw - 8.5rem);
+      /*
+       * 보드가 우선이다. 보드 두 개를 최대 크기로 두고 남는 너비를 가운데·채팅 열이 쓴다.
+       * 모자라면 채팅 열 → 가운데 열 → 보드 순서로 줄인다. 하한(10rem·8rem)보다는 좁히지 않는다.
+       */
+      --battle-board-max: calc((100dvh - 11.25rem) * 440 / 640);
+      --battle-spare: calc(var(--battle-width) - var(--battle-board-max) * 2);
+      --battle-side-width: clamp(10rem, var(--battle-spare) - 13.75rem, 21.25rem);
+      --battle-center-width: clamp(8rem, var(--battle-spare) - var(--battle-side-width), 13.75rem);
       --battle-board-width: min(
-        calc((100dvh - 11.25rem) * 440 / 640),
-        calc((100vw - 4rem - 13.75rem - 21.25rem - 4.5rem) / 2)
+        var(--battle-board-max),
+        (var(--battle-width) - var(--battle-center-width) - var(--battle-side-width)) / 2
       );
     }
 
@@ -1490,6 +1503,37 @@
 
     & .card-label {
       @apply px-4 py-0.5 text-lg;
+    }
+  }
+
+  /*
+   * 좁아진 열 안의 내용도 같은 비율로 줄인다. (.play-side와 같은 방식)
+   * 간격 한 칸 = 열 너비 / (최대 너비일 때의 칸 수). 최대 너비에서는 기본값(4px)과 같다.
+   */
+  .battle-center,
+  .battle-side {
+    @variant lg {
+      --text-xs: calc(var(--spacing) * 4.5);
+      --text-sm: calc(var(--spacing) * 5);
+      --text-base: calc(var(--spacing) * 5.5);
+      --text-lg: calc(var(--spacing) * 6);
+      --text-2xl: calc(var(--spacing) * 7.5);
+      --text-4xl: calc(var(--spacing) * 9);
+      --text-5xl: calc(var(--spacing) * 12);
+      font-size: var(--text-base);
+    }
+  }
+
+  .battle-center {
+    @variant lg {
+      --spacing: calc(var(--battle-center-width) / 55);
+    }
+  }
+
+  .battle-side {
+    @variant lg {
+      /* 열이 많이 좁아져도 채팅 글자는 읽을 수 있게 하한을 둔다 */
+      --spacing: max(var(--battle-side-width) / 85, 2.25px);
     }
   }
 
@@ -1515,7 +1559,7 @@
   /* 오른쪽 열: 합체 순서(고정 높이) + 채팅(남는 높이).
      데스크톱: 헤더 오른쪽(프로필·한/영 전환)을 숨긴 만큼 위로 올려 화면 위쪽부터 채운다 */
   .battle-side {
-    @apply contents lg:-mt-24 lg:flex lg:h-[calc(var(--battle-column-height)+6rem)] lg:flex-col lg:gap-4;
+    @apply contents lg:-mt-[6rem] lg:flex lg:h-[calc(var(--battle-column-height)+6rem)] lg:flex-col lg:gap-4;
 
     & .stage-chain-card {
       @apply flex-none lg:h-[32%];
@@ -1605,6 +1649,13 @@
         @apply text-2xl;
       }
 
+      /* 작은 보드에 맞춰 넘침 안내도 작게 */
+      & .battle-board-notice {
+        @apply text-xs;
+        --layer-front: 1px;
+        --layer-back: 2px;
+      }
+
       /* 상대 닉네임: 이름표 배경·테두리 없이 글자만 */
       & .battle-seat-name {
         @apply bare min-h-0 gap-1 rounded-none;
@@ -1667,7 +1718,7 @@
    * 데스크톱은 가운데 열(점수 상자) 위에 두고, 헤더(6rem) + 위 여백(1rem)만큼 끌어올린다.
    */
   .battle-layout .battle-timer-card {
-    @apply rounded-xl px-3 py-1.5 shadow-[4px_4px_0_var(--color-lavender)] max-lg:absolute max-lg:top-6.5 max-lg:right-4 max-lg:z-20 max-lg:sm:top-5 max-lg:sm:right-8 lg:-mt-28 lg:self-center lg:rounded-t-none lg:rounded-b-[1.75rem] lg:border-t-0 lg:pt-1 lg:pb-2 lg:shadow-none;
+    @apply rounded-xl px-3 py-1.5 shadow-[4px_4px_0_var(--color-lavender)] max-lg:absolute max-lg:top-6.5 max-lg:right-4 max-lg:z-20 max-lg:sm:top-5 max-lg:sm:right-8 lg:-mt-[7rem] lg:self-center lg:rounded-t-none lg:rounded-b-[1.75rem] lg:border-t-0 lg:pt-1 lg:pb-2 lg:shadow-none;
   }
 
   /* 아이콘과 숫자를 바짝 붙인다 */
@@ -1787,13 +1838,13 @@
     @apply grid w-full grid-cols-2 items-stretch gap-4 lg:flex lg:flex-col;
   }
 
-  /* 점수 상자: 흰 면. 테두리 색으로 나(보라)와 상대(분홍)를 구분한다. 내용(라벨·숫자)은 가로·세로 가운데에 둔다 */
+  /* 점수 상자: 흰 면. 테두리 색으로 나(파랑)와 상대(분홍)를 구분한다. 내용(라벨·숫자)은 가로·세로 가운데에 둔다 */
   .battle-score-box {
     @apply flex min-w-0 flex-col items-center justify-center gap-3 rounded-2xl border-2 border-[#e8838f] bg-white px-2 py-2 text-center text-[#c23a50];
   }
 
   .battle-score-box--mine {
-    @apply border-lilac text-mulberry;
+    @apply border-[#6c89e8] text-[#2e5ddf];
   }
 
   .battle-score-label {
@@ -1809,7 +1860,7 @@
   }
 
   .battle-score {
-    @apply text-2xl tabular-nums lg:text-3xl;
+    @apply text-3xl tabular-nums lg:text-[length:calc(var(--spacing)*10.5)];
   }
 
   /* ── 결과와 버튼 ── */
@@ -1844,6 +1895,15 @@
    */
   .chat {
     @apply flex h-80 flex-col gap-3 lg:h-auto lg:min-h-0 lg:flex-1;
+  }
+
+  /* 왼쪽 위의 방 인원수 */
+  .chat-member-count {
+    @apply flex items-center gap-1 self-start text-xs text-grape tabular-nums;
+  }
+
+  .chat-member-icon {
+    @apply size-5;
   }
 
   .chat-messages {
@@ -2054,7 +2114,7 @@
   }
 
   .board-window {
-    @apply mt-30;
+    @apply mt-10;
   }
 
   .board-window-bar {
@@ -2128,6 +2188,19 @@
 
   .board-delete-icon {
     @apply size-4;
+  }
+
+  /* ── 페이지 번호: 지금 페이지만 보라로 채운다 ── */
+  .board-pagination {
+    @apply flex justify-center gap-1.5;
+  }
+
+  .board-page-button {
+    @apply focus-ring-orchid size-10 rounded-xl border-2 border-wisteria bg-white text-sm text-grape hover:bg-[#f7f3ff] disabled:opacity-40;
+  }
+
+  .board-page-button--current {
+    @apply border-grape bg-iris text-white hover:bg-iris;
   }
 
   /* ════════════════════════════════════════════════

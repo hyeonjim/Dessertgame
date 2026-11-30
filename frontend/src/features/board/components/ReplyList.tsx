@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useText } from '@/features/language/messages';
 import { withModifier } from '@/shared/utils/className';
 
-import { commentsQueryOptions, createReply, repliesQueryOptions } from '../api';
+import { COMMENTS_QUERY_KEY, createReply, repliesQueryOptions } from '../api';
 import { CommentForm } from './CommentForm';
 import { DeleteCommentButton } from './DeleteCommentButton';
 
@@ -16,7 +16,7 @@ export function ReplyList({ commentId }: { commentId: number }) {
   const handleSubmit = async (content: string) => {
     await createReply(commentId, content);
     // 대댓글 목록과 댓글의 답글 수를 함께 새로 고친다.
-    await queryClient.invalidateQueries({ queryKey: commentsQueryOptions.queryKey });
+    await queryClient.invalidateQueries({ queryKey: COMMENTS_QUERY_KEY });
   };
 
   return (

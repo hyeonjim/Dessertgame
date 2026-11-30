@@ -60,8 +60,8 @@ type BattleAction =
   | Exclude<ServerMessage, { type: 'game.start' | 'game.end' }>;
 
 const EMPTY_BOARDS: SeatBoards = [
-  { items: [], score: 0 },
-  { items: [], score: 0 },
+  { items: [], score: 0, overflowed: false },
+  { items: [], score: 0, overflowed: false },
 ];
 /** 채팅은 최근 이만큼만 보관한다. */
 const CHAT_HISTORY_LIMIT = 100;
@@ -118,9 +118,9 @@ function battleReducer(state: BattleState, action: BattleAction): BattleState {
     case 'game.scheduled':
       return { ...state, game: action.game, boards: EMPTY_BOARDS, myFinalItems: [], result: null };
     case 'board.state': {
-      const { seat, items, score } = action.payload;
+      const { seat, items, score, overflowed } = action.payload;
       const boards: SeatBoards = [...state.boards];
-      boards[seat] = { items, score };
+      boards[seat] = { items, score, overflowed };
       return { ...state, boards };
     }
     case 'game.ended':
@@ -145,6 +145,8 @@ export function useBattle(snapshotRef: SnapshotRef) {
   /** 값이 바뀌면 다시 연결한다. */
   const [connectionAttempt, setConnectionAttempt] = useState(0);
   const [now, setNow] = useState(Date.now);
+  /** 내 보드가 넘친 판의 시드 */
+  const [overflowedSeed, setOverflowedSeed] = useState<number | null>(null);
 
   useEffect(() => {
     const handleMessage = (message: ServerMessage) => {
@@ -220,6 +222,8 @@ export function useBattle(snapshotRef: SnapshotRef) {
   /** 방에 있지만 자리에 앉지 않았으면 관전자 */
   const isSpectator = state.room !== null && mySeatIndex === -1;
 
+  const isOverflowed = isPlaying && overflowedSeed === game.seed;
+
   // 카운트다운·남은 시간 표시용 시계
   useEffect(() => {
     if (!game) return;
@@ -234,11 +238,15 @@ export function useBattle(snapshotRef: SnapshotRef) {
       const items = snapshotRef.current?.() ?? [];
       sendMessage(socketRef.current, {
         type: 'game.state',
-        payload: { items, score: useGameStore.getState().score },
+        payload: { items, score: useGameStore.getState().score, overflowed: isOverflowed },
       });
     }, 1000 / STATE_SEND_RATE_HZ);
     return () => clearInterval(timer);
-  }, [isPlaying, isSpectator, snapshotRef]);
+  }, [isPlaying, isSpectator, isOverflowed, snapshotRef]);
+
+  // 방에 있는 사람 수(선수 + 관전자)는 방 목록에 담겨 온다.
+  const roomSummary = state.rooms.find((summary) => summary.id === state.roomId);
+  const memberCount = roomSummary ? roomSummary.playerCount + roomSummary.spectatorCount : 0;
 
   return {
     connection: state.connection,
@@ -247,10 +255,14 @@ export function useBattle(snapshotRef: SnapshotRef) {
     /** 내 자리 (0 = 왼쪽, 1 = 오른쪽). 방에 없거나 관전 중이면 -1 */
     mySeatIndex,
     isSpectator,
+    memberCount,
     /** 채팅에서 내 메시지를 구분하는 데 쓴다 (관전자도 채팅한다) */
     myNickname: me?.nickname ?? null,
     roomError: state.roomError,
     isPlaying,
+    /** 내 보드가 넘쳤는지. 그 판이 끝날 때까지 유지된다. */
+    isOverflowed,
+    markOverflowed: () => setOverflowedSeed(game?.seed ?? null),
     isCountingDown: game !== null && !isPlaying,
     seed: game?.seed ?? 0,
     countdownSeconds: game ? Math.max(0, Math.ceil((game.startsAt - now) / 1000)) : 0,

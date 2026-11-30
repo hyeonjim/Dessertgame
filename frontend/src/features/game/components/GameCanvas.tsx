@@ -51,7 +51,8 @@ export function GameCanvas({ seed, snapshotRef, onOverflow }: GameCanvasProps) {
     const physics = new GamePhysics({
       onMerge: (score, createdLevel) => {
         useGameStore.getState().addScore(score, createdLevel);
-        if (createdLevel === MAX_LEVEL) playEffect('finalStage');
+        // null은 11단계끼리 합쳐져 사라진 것
+        if (createdLevel === MAX_LEVEL || createdLevel === null) playEffect('finalStage');
       },
       onGameOver: () => {
         if (onOverflowRef.current) onOverflowRef.current();

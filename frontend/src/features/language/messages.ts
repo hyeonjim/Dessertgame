@@ -79,6 +79,7 @@ const ko = {
   battleRoom: {
     endReason: {
       timeout: '시간 종료',
+      overflow: '둘 다 넘쳤어요',
       leave: '상대가 나갔어요',
     } satisfies Record<EndReason, string>,
     outcome: {
@@ -88,6 +89,7 @@ const ko = {
     } satisfies Record<Outcome, string>,
     leaveConfirm: '지금 나가면 패배로 기록돼요. 나갈까요?',
     overflow: '넘쳤어요! 점수가 고정돼요',
+    rivalOverflow: '넘쳤어요!',
     emptySeat: '빈 자리',
     readyBadge: '준비',
     remainingTime: '남은 시간 ',
@@ -106,6 +108,7 @@ const ko = {
     placeholder: '메시지 입력',
     input: '채팅 메시지',
     send: '보내기',
+    memberCount: (count: number) => `방 인원 ${count}명`,
     notice: {
       join: (nickname: string) => `${nickname}님이 들어왔어요.`,
       leave: (nickname: string) => `${nickname}님이 나갔어요.`,
@@ -152,6 +155,9 @@ const ko = {
     submit: '등록',
     commentPlaceholder: '버그나 궁금한 점을 남겨 주세요',
     replyPlaceholder: '답글',
+    pagination: '페이지 이동',
+    previousPage: '이전 페이지',
+    nextPage: '다음 페이지',
     replies: (count: number) => `답글 ${count}`,
     loading: '불러오는 중입니다.',
     loadError: '불러오지 못했습니다.',
@@ -247,6 +253,7 @@ const en: Messages = {
   battleRoom: {
     endReason: {
       timeout: "Time's up",
+      overflow: 'Both overflowed',
       leave: 'Your rival left',
     },
     outcome: {
@@ -256,6 +263,7 @@ const en: Messages = {
     },
     leaveConfirm: 'Leaving now counts as a loss. Leave anyway?',
     overflow: 'Overflowed! Your score is locked.',
+    rivalOverflow: 'Overflowed!',
     emptySeat: 'Empty seat',
     readyBadge: 'Ready',
     remainingTime: 'Time left ',
@@ -274,6 +282,7 @@ const en: Messages = {
     placeholder: 'Type a message',
     input: 'Chat message',
     send: 'Send',
+    memberCount: (count) => `${count} in this room`,
     notice: {
       join: (nickname) => `${nickname} joined.`,
       leave: (nickname) => `${nickname} left.`,
@@ -320,6 +329,9 @@ const en: Messages = {
     submit: 'Post',
     commentPlaceholder: 'Report a bug or ask a question',
     replyPlaceholder: 'Reply',
+    pagination: 'Pagination',
+    previousPage: 'Previous page',
+    nextPage: 'Next page',
     replies: (count) => `Replies ${count}`,
     loading: 'Loading…',
     loadError: "Couldn't load.",

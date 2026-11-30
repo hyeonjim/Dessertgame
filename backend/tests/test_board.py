@@ -20,7 +20,7 @@ async def test_comment_and_reply_can_be_written_and_read(
     )
     assert reply.status_code == 201
 
-    comments = (await client.get("/api/board/comments")).json()
+    comments = (await client.get("/api/board/comments")).json()["comments"]
     assert comments[0] == {
         "id": comment_id,
         "nickname": "회원",
@@ -34,16 +34,16 @@ async def test_comment_and_reply_can_be_written_and_read(
     ]
 
 
-async def test_non_members_are_shown_without_nickname(client: AsyncClient) -> None:
+async def test_only_anonymous_comments_have_no_nickname(client: AsyncClient) -> None:
     anonymous = await client.post("/api/board/comments", json={"content": "로그인 안 함"})
-    await client.post("/api/auth/guest", json={})
+    user = (await client.post("/api/auth/guest", json={})).json()
     guest = await client.post("/api/board/comments", json={"content": "게스트 로그인"})
 
     assert anonymous.status_code == 201
     assert anonymous.json()["nickname"] is None
-    assert guest.json()["nickname"] is None
-    comments = (await client.get("/api/board/comments")).json()
-    assert [item["nickname"] for item in comments[:2]] == [None, None]
+    assert guest.json()["nickname"] == user["nickname"]
+    comments = (await client.get("/api/board/comments")).json()["comments"]
+    assert [item["nickname"] for item in comments[:2]] == [user["nickname"], None]
 
 
 async def test_blank_content_and_invalid_parent_are_rejected(client: AsyncClient) -> None:
@@ -94,6 +94,23 @@ async def test_admin_can_delete_any_comment(client: AsyncClient) -> None:
         await db.execute(update(User).where(User.id == admin_id).values(is_admin=True))
         await db.commit()
 
-    comments = (await client.get("/api/board/comments")).json()
+    comments = (await client.get("/api/board/comments")).json()["comments"]
     assert comments[0]["canDelete"] is True
     assert (await client.delete(f"/api/board/comments/{comment_id}")).status_code == 204
+
+
+async def test_comments_are_paged_by_ten(client: AsyncClient) -> None:
+    ids = [
+        (await client.post("/api/board/comments", json={"content": f"글 {number}"})).json()["id"]
+        for number in range(11)
+    ]
+
+    first = (await client.get("/api/board/comments")).json()
+    second = (await client.get("/api/board/comments?page=2")).json()
+    beyond = (await client.get("/api/board/comments?page=999999")).json()
+
+    assert first["page"] == 1
+    assert [item["id"] for item in first["comments"]] == ids[:0:-1]
+    assert second["comments"][0]["id"] == ids[0]
+    assert beyond["page"] == beyond["totalPages"]
+    assert (await client.get("/api/board/comments?page=0")).status_code == 422

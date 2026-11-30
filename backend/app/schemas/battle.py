@@ -47,6 +47,8 @@ class RoomReady(BaseModel):
 class GameStatePayload(BaseModel):
     items: Annotated[list[BoardItem], Field(max_length=BOARD_MAX_ITEMS)]
     score: Annotated[int, Field(ge=0)]
+    # 이 값을 보내지 않는 이전 빌드(itch.io 업로드본 등)도 계속 받는다.
+    overflowed: bool = False
 
 
 class GameState(BaseModel):

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import crownImage from '@/assets/icons/crown.webp';
 import { GameCanvas } from '@/features/game/components/GameCanvas';
 import { NextDessert } from '@/features/game/components/NextDessert';
@@ -8,7 +6,6 @@ import { useGameStore } from '@/features/game/store';
 import { useText } from '@/features/language/messages';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
 import { BackIcon } from '@/shared/components/BackIcon';
-import { Icon } from '@/shared/components/Icon';
 import { withModifier } from '@/shared/utils/className';
 import { padTwoDigits } from '@/shared/utils/number';
 import type { Outcome, RoomState, SeatIndex } from '@/types/battle';
@@ -51,9 +48,6 @@ interface BattleRoomProps {
 export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
   const myScore = useGameStore((state) => state.score);
   const text = useText();
-  /** 내 보드가 넘친 판의 시드. 넘치면 보드가 멈추고, 그 판이 끝날 때까지 안내를 띄운다. */
-  const [overflowedSeed, setOverflowedSeed] = useState<number | null>(null);
-  const isOverflowed = battle.isPlaying && overflowedSeed === battle.seed;
   const mySeat = room.seats[battle.mySeatIndex];
   const isFull = room.seats.every((seat) => seat !== null);
   // 방에 들어와 있는 동안(대기·카운트다운·대전·결과) 계속 배경음악을 튼다.
@@ -71,11 +65,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
     }
     if (!battle.isPlaying) return <BoardSnapshot items={battle.myFinalItems} />;
     return (
-      <GameCanvas
-        seed={battle.seed}
-        snapshotRef={snapshotRef}
-        onOverflow={() => setOverflowedSeed(battle.seed)}
-      />
+      <GameCanvas seed={battle.seed} snapshotRef={snapshotRef} onOverflow={battle.markOverflowed} />
     );
   };
 
@@ -99,6 +89,9 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
     const outcome = seatOutcome(seatIndex);
     const nickname = seat?.nickname ?? text.battleRoom.emptySeat;
     const seatOwner = isMine ? 'mine' : 'rival';
+    const isOverflowed = isMine
+      ? battle.isOverflowed
+      : battle.isPlaying && battle.boards[seatIndex].overflowed;
     return (
       <div className={withModifier('battle-seat', !battle.isSpectator && seatOwner)}>
         <div className="game-board battle-board">
@@ -108,10 +101,12 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
               {battle.countdownSeconds}
             </p>
           )}
-          {isMine && isOverflowed && (
-            <p className="battle-board-notice">{text.battleRoom.overflow}</p>
+          {isOverflowed && (
+            <p className="battle-board-notice">
+              {isMine ? text.battleRoom.overflow : text.battleRoom.rivalOverflow}
+            </p>
           )}
-          {outcome === 'lose' && <div className="battle-board-dim" aria-hidden />}
+          {(isOverflowed || outcome === 'lose') && <div className="battle-board-dim" aria-hidden />}
           {outcome === 'win' && (
             <>
               <div className="battle-confetti" aria-hidden />
@@ -256,6 +251,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
           <ChatPanel
             messages={battle.chat}
             myNickname={battle.myNickname}
+            memberCount={battle.memberCount}
             onSend={battle.sendChat}
           />
         </div>
@@ -264,12 +260,27 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
   );
 }
 
-/** 시간 숫자 앞의 타이머 (글자색을 따른다: 1분 미만이면 빨강) */
+/** 시간 숫자 앞의 모래시계: 보라 틀 + 흰 유리 + 분홍 모래 */
 function TimerIcon() {
   return (
-    <Icon className="battle-timer-icon">
-      <circle cx="12" cy="13.5" r="7.5" fill="#fff" strokeWidth="2.4" />
-      <path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v3M18.2 6.6l1.4-1.4" strokeWidth="2.4" />
-    </Icon>
+    <svg
+      className="battle-timer-icon"
+      viewBox="2 2 44 44"
+      stroke="#8f72d6"
+      strokeWidth="2.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <path d="M13 8h22v4c0 6-8 9-8 12s8 6 8 12v4H13v-4c0-6 8-9 8-12s-8-6-8-12z" fill="#fff" />
+      <path
+        d="M17 15h14c-2 4-6 5-7 8-1-3-5-4-7-8zM16 39c1-5 5-7 8-7s7 2 8 7z"
+        fill="#ff9fcb"
+        stroke="none"
+      />
+      <path d="M24 25v5" stroke="#ff9fcb" strokeWidth="2" />
+      <rect x="9" y="4" width="30" height="6" rx="3" fill="#c3adf4" />
+      <rect x="9" y="38" width="30" height="6" rx="3" fill="#c3adf4" />
+    </svg>
   );
 }

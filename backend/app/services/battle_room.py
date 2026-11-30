@@ -24,6 +24,7 @@ from app.schemas.battle import (
     ChatSend,
     ClientMessage,
     GameState,
+    GameStatePayload,
     RoomJoin,
     RoomLeave,
     RoomReady,
@@ -36,8 +37,8 @@ SPECTATOR_LIMIT = 20
 COUNTDOWN_SECONDS = 3
 BATTLE_DURATION_SECONDS = 300
 
-# timeout: 시간이 끝남 / leave: 한 명이 나가거나 연결이 끊김
-EndReason = Literal["timeout", "leave"]
+# timeout: 시간이 끝남 / overflow: 두 사람 모두 통이 넘침 / leave: 한 명이 나가거나 연결이 끊김
+EndReason = Literal["timeout", "overflow", "leave"]
 # 방에 못 들어간 이유. 화면에 보일 문장은 프론트엔드가 언어에 맞게 고른다.
 JoinErrorCode = Literal["already_in_room", "in_other_window", "spectators_full"]
 # message: 사용자가 보낸 채팅 / join·leave: 입장·퇴장 알림 (text는 빈 문자열)
@@ -60,6 +61,8 @@ class Client:
     room: Room | None = None
     ready: bool = False
     score: int = 0
+    # 통이 넘쳤으면 보드가 멈추고 점수가 고정된다.
+    overflowed: bool = False
     # 마지막으로 받은 내 보드. 게임 중에 들어온 관전자에게 보여 준다.
     items: list[BoardItem] = field(default_factory=list)
 
@@ -154,7 +157,7 @@ class BattleHub:
             case RoomReady(payload=payload):
                 await self._set_ready(client, payload.ready)
             case GameState(payload=payload):
-                await self._relay_game_state(client, payload.items, payload.score)
+                await self._relay_game_state(client, payload)
             case ChatSend(payload=payload):
                 await self._chat(client, payload.text)
 
@@ -235,6 +238,7 @@ class BattleHub:
         for player in room.players:
             player.score = 0
             player.items = []
+            player.overflowed = False
 
         # 시각 대신 "몇 ms 뒤"를 보낸다.
         # 사용자 컴퓨터 시계가 서버와 달라도 카운트다운이 어긋나지 않는다.
@@ -269,16 +273,22 @@ class BattleHub:
     def _board_message(seat: int, player: Client) -> dict[str, Any]:
         return {
             "type": "board.state",
-            "payload": {"seat": seat, "items": player.items, "score": player.score},
+            "payload": {
+                "seat": seat,
+                "items": player.items,
+                "score": player.score,
+                "overflowed": player.overflowed,
+            },
         }
 
     async def _end_when_time_is_up(self, room: Room) -> None:
         await asyncio.sleep(self.countdown_seconds + self.duration_seconds)
         await self._end_game(room, "timeout")
 
-    async def _relay_game_state(self, client: Client, items: list[BoardItem], score: int) -> None:
+    async def _relay_game_state(self, client: Client, state: GameStatePayload) -> None:
         """내 보드와 점수를 기록하고 방의 다른 사람(상대·관전자)에게 그대로 전달한다.
 
+        두 사람 모두 통이 넘쳤으면 남은 시간과 상관없이 판을 끝낸다.
         카운트다운 중에 온 상태와 관전자가 보낸 상태는 무시한다.
         """
         room = client.room
@@ -289,10 +299,13 @@ class BattleHub:
             or datetime.now(UTC) < room.started_at
         ):
             return
-        client.score = score
-        client.items = items
+        client.score = state.score
+        client.items = state.items
+        client.overflowed = state.overflowed
         message = self._board_message(room.seats.index(client), client)
         await self._broadcast([member for member in room.members if member is not client], message)
+        if all(player.overflowed for player in room.players):
+            await self._end_game(room, "overflow")
 
     async def _end_game(self, room: Room, reason: EndReason, leaver: Client | None = None) -> None:
         if not room.playing:

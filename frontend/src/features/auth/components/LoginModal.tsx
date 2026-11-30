@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import kakaoButtonEnglishImage from '@/assets/kakao/kakao-sync-en.svg';
 import kakaoButtonKoreanImage from '@/assets/kakao/kakao-sync-ko.svg';
-import { commentsQueryOptions } from '@/features/board/api';
+import { COMMENTS_QUERY_KEY } from '@/features/board/api';
 import { useText } from '@/features/language/messages';
 import { useLanguageStore } from '@/features/language/store';
 import { Modal } from '@/shared/components/Modal';
@@ -37,7 +37,7 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
     onSuccess: (user) => {
       queryClient.setQueryData(meQueryOptions.queryKey, user);
       // 게시판에서 지울 수 있는 글이 달라진다.
-      void queryClient.invalidateQueries({ queryKey: commentsQueryOptions.queryKey });
+      void queryClient.invalidateQueries({ queryKey: COMMENTS_QUERY_KEY });
       onLoggedIn();
     },
   });

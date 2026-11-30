@@ -36,7 +36,7 @@ const EFFECTS = {
   drop: createEffect(dropSoundUrl, 0.1),
   /** 버튼·링크를 마우스로 누를 때. 파일 앞부분의 무음(초)을 건너뛰어야 누르는 순간 바로 들린다. */
   click: createEffect(clickSoundUrl, 0.1, 0.06),
-  /** 마지막 단계(11) 디저트가 만들어질 때 */
+  /** 마지막 단계(11) 디저트가 만들어질 때, 그리고 11단계끼리 합쳐질 때 */
   finalStage: createEffect(finalStageSoundUrl, 0.1),
   /** 혼자 하기 게임이 끝났을 때 */
   singleGameEnd: createEffect(singleGameEndSoundUrl, 0.08),
