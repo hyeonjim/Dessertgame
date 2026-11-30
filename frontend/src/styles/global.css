@@ -1187,13 +1187,13 @@
   }
 
   /* ── 전체 순위 상위 몇 명 카드 ── */
-  /* 남는 높이를 채우고, 넘치는 줄은 잘라 낸다 */
+  /* 남는 높이를 채우고, 넘치는 줄은 잘라 낸다. 목록의 위(제목까지)아래(카드 끝까지) 여백이 같게 아래 안쪽 여백을 없애고 세로 가운데에 둔다 */
   .top-ranking-card {
-    @apply min-h-0 flex-1 overflow-hidden;
+    @apply flex min-h-0 flex-1 flex-col items-center overflow-hidden pb-0!;
   }
 
   .top-ranking {
-    @apply mt-10 space-y-6 text-left text-sm;
+    @apply my-auto w-full space-y-6 text-left text-[min(18px,calc(var(--spacing)*4.5))];
   }
 
   .top-ranking-row {
