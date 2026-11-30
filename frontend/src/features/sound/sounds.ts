@@ -18,7 +18,7 @@ import { useSoundStore } from './store';
  * 파일마다 녹음된 크기가 달라서 volume(0 ~ 1)을 곡별로 맞춘다.
  */
 export const BACKGROUND_MUSIC_TRACKS = [
-  { url: backgroundMusic1Url, volume: 0.08 },
+  { url: backgroundMusic1Url, volume: 0.05 },
   { url: backgroundMusic2Url, volume: 0.08 },
   { url: backgroundMusic3Url, volume: 0.3 },
   { url: backgroundMusic4Url, volume: 0.3 },
@@ -34,7 +34,7 @@ function createEffect(url: string, volume: number, startSeconds = 0) {
 /** 효과음. 파일마다 녹음된 크기가 달라서 크기(0 ~ 1)를 따로 맞춘다. */
 const EFFECTS = {
   /** 디저트를 떨어뜨릴 때 */
-  drop: createEffect(dropSoundUrl, 0.1),
+  drop: createEffect(dropSoundUrl, 0.03),
   /** 버튼·링크를 마우스로 누를 때. 파일 앞부분의 무음(초)을 건너뛰어야 누르는 순간 바로 들린다. */
   click: createEffect(clickSoundUrl, 0.1, 0.06),
   /** 마지막 단계(11) 디저트가 만들어질 때, 그리고 11단계끼리 합쳐질 때 */
