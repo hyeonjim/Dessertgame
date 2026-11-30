@@ -5,7 +5,7 @@ import backgroundMusic4Url from '@/assets/sounds/background-music-4.mp3';
 import backgroundMusic5Url from '@/assets/sounds/background-music-5.mp3';
 import battleEndSoundUrl from '@/assets/sounds/battle-end.mp3';
 import battleStartSoundUrl from '@/assets/sounds/battle-start.mp3';
-import clickSoundUrl from '@/assets/sounds/click.wav';
+import clickSoundUrl from '@/assets/sounds/click.mp3';
 import dropSoundUrl from '@/assets/sounds/drop.mp3';
 import finalStageSoundUrl from '@/assets/sounds/final-stage.mp3';
 import singleGameEndSoundUrl from '@/assets/sounds/single-game-end.mp3';
@@ -35,7 +35,7 @@ const EFFECTS = {
   /** 디저트를 떨어뜨릴 때 */
   drop: createEffect(dropSoundUrl, 0.1),
   /** 버튼·링크를 마우스로 누를 때. 파일 앞부분의 무음(초)을 건너뛰어야 누르는 순간 바로 들린다. */
-  click: createEffect(clickSoundUrl, 0.1, 0.095),
+  click: createEffect(clickSoundUrl, 0.1, 0.06),
   /** 마지막 단계(11) 디저트가 만들어질 때 */
   finalStage: createEffect(finalStageSoundUrl, 0.1),
   /** 혼자 하기 게임이 끝났을 때 */
