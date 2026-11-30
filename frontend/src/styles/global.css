@@ -1878,7 +1878,7 @@
 
   /* 입장·퇴장 알림 */
   .chat-system {
-    @apply self-center rounded-full bg-lavender/90 px-3.5 py-0.5 text-sm text-plum;
+    @apply self-center text-sm text-plum;
   }
 
   .chat-form {
