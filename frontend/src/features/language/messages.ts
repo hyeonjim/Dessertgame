@@ -135,6 +135,7 @@ const ko = {
     nickname: '닉네임',
     bestScore: '최고 점수',
     date: '날짜',
+    changed: (nickname: string, rank: number) => `${nickname}님이 ${rank}위가 됐어요`,
   },
   sound: {
     off: '끄기',
@@ -309,6 +310,7 @@ const en: Messages = {
     nickname: 'Nickname',
     bestScore: 'Best score',
     date: 'Date',
+    changed: (nickname, rank) => `${nickname} is now #${rank}`,
   },
   sound: {
     off: 'Off',

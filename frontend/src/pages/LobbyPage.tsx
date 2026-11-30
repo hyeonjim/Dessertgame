@@ -11,6 +11,7 @@ import { meQueryOptions } from '@/features/auth/api';
 import { LoginModal } from '@/features/auth/components/LoginModal';
 import { useText } from '@/features/language/messages';
 import { RankingTable } from '@/features/ranking/components/RankingTable';
+import { RankingToast } from '@/features/ranking/components/RankingToast';
 import { Icon } from '@/shared/components/Icon';
 
 const MENUS = [
@@ -87,6 +88,8 @@ export function LobbyPage() {
         </div>
         <RankingTable limit={LOBBY_RANKING_LIMIT} />
       </div>
+
+      <RankingToast />
 
       <LoginModal
         open={pendingPath !== null}

@@ -85,6 +85,7 @@
 | POST | `/api/board/comments/{id}/replies` | 대댓글 쓰기 |
 | DELETE | `/api/board/comments/{id}` | 댓글·대댓글 삭제 (본인, 관리자) |
 | WS | `/ws/battle` | 실시간 1:1 대전 |
+| WS | `/ws/rankings` | 랭킹 변경 알림 |
 
 </details>
 

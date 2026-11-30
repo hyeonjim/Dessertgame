@@ -15,6 +15,7 @@ import { StageChain } from '@/features/game/components/StageChain';
 import { useGameStore } from '@/features/game/store';
 import { useText } from '@/features/language/messages';
 import { RANKINGS_QUERY_KEY } from '@/features/ranking/api';
+import { RankingToast } from '@/features/ranking/components/RankingToast';
 import { TopRankingCard } from '@/features/ranking/components/TopRankingCard';
 import { playEffect } from '@/features/sound/sounds';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
@@ -82,6 +83,7 @@ export function PlayPage() {
         style={{ '--play-background-image': `url(${background})` }}
       />
       <MobileHud />
+      <RankingToast />
       <aside className="play-side play-side--left">
         <ScoreBoard />
         <TopRankingCard />

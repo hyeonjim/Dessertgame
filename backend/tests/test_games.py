@@ -1,6 +1,9 @@
 import secrets
+from typing import Any
 
 from httpx import AsyncClient
+
+from app.api.routes.ranking_ws import connections
 
 
 async def login(client: AsyncClient, nickname: str | None = None) -> int:
@@ -46,19 +49,48 @@ async def test_user_without_record_has_no_ranking(client: AsyncClient) -> None:
     assert response.json() is None
 
 
-async def test_same_nickname_is_ranked_once(client: AsyncClient) -> None:
+async def test_same_nickname_is_ranked_separately(client: AsyncClient) -> None:
     nickname = secrets.token_hex(4)
-    best_user_id = await login(client, nickname)
-    await play(client, 200)
-    await login(client, nickname)
-    await play(client, 100)
+    first_user_id = await login(client, nickname)
+    await play(client, 50_000_200)
+    second_user_id = await login(client, nickname)
+    await play(client, 50_000_100)
 
     rankings = (await client.get("/api/rankings?limit=100")).json()
     my_ranking = (await client.get("/api/rankings/me")).json()
 
-    assert [entry["nickname"] for entry in rankings].count(nickname) <= 1
-    assert my_ranking["userId"] == best_user_id
-    assert my_ranking["bestScore"] == 200
+    ranked_user_ids = {entry["userId"] for entry in rankings}
+    assert {first_user_id, second_user_id} <= ranked_user_ids
+    assert my_ranking["userId"] == second_user_id
+    assert my_ranking["bestScore"] == 50_000_100
+
+
+class FakeConnection:
+    def __init__(self) -> None:
+        self.messages: list[Any] = []
+
+    async def send_json(self, data: Any) -> None:
+        self.messages.append(data)
+
+
+async def test_new_leader_is_announced_only_when_rank_changes(client: AsyncClient) -> None:
+    nickname = secrets.token_hex(4)
+    await login(client, nickname)
+    rankings = (await client.get("/api/rankings?limit=1")).json()
+    top_score = rankings[0]["bestScore"] if rankings else 0
+    connection = FakeConnection()
+    connections.add(connection)
+    try:
+        await play(client, top_score + 1)
+        await play(client, top_score + 2)  # 같은 1위에서 점수만 올림
+        await play(client, 1)  # 최고 점수가 아니면 보내지 않음
+    finally:
+        connections.discard(connection)
+
+    assert connection.messages == [
+        {"leader": {"rank": 1, "nickname": nickname}},
+        {"leader": None},
+    ]
 
 
 async def test_game_cannot_be_finished_twice(client: AsyncClient) -> None:

@@ -2067,9 +2067,45 @@
     @apply border-[#e8bf9f] bg-[#fdf0e6];
   }
 
+  /* 내 줄: 닉네임이 같은 사람이 있어도 알아보게 왼쪽 위 모서리에 ME 스티커를 비스듬히 붙인다 */
+  .ranking-row--mine td:first-child {
+    @apply relative;
+
+    &::before {
+      content: 'ME';
+      @apply absolute -top-2.5 -left-2.5 -rotate-30 rounded-full border-2 border-[#e0608f] bg-white px-2 py-0.5 text-xs leading-4 font-bold text-[#e0608f];
+    }
+  }
+
   /* 닉네임은 한 줄로. 최대 12자가 다 보이도록 모바일에서는 글자를 줄인다 */
   .ranking-nickname {
     @apply block font-medium whitespace-nowrap max-sm:text-[16px];
+  }
+
+  /* ── 순위 변동 알림창: 오른쪽 위에서 밀려 들어온다 ── */
+  .rank-toast-area {
+    @apply pointer-events-none fixed top-4 right-4 z-50 max-w-[calc(100vw-2rem)];
+  }
+
+  .rank-toast {
+    @apply flex items-center gap-3 rounded-2xl border-2 border-b-4 bg-white py-2.5 pr-5 pl-3 text-left text-cocoa sm:gap-4 sm:py-4 sm:pr-8 sm:pl-5;
+    animation: toast-slide 0.3s ease-out;
+  }
+
+  .rank-toast--top1 {
+    @apply border-lemon;
+  }
+
+  .rank-toast--top2 {
+    @apply border-[#cfd3e3];
+  }
+
+  .rank-toast--top3 {
+    @apply border-[#e8bf9f];
+  }
+
+  .rank-toast-message {
+    @apply text-xs font-bold break-keep sm:text-lg;
   }
 
   /* ── 순위 표시: 1~3등은 숫자를 얹은 별 메달, 4등부터는 숫자 (같은 칸 너비로 맞춘다) ── */
@@ -2223,6 +2259,14 @@
   }
   50% {
     transform: translateY(-8px);
+  }
+}
+
+/* 순위 변동 알림창이 오른쪽에서 밀려 들어온다 */
+@keyframes toast-slide {
+  from {
+    opacity: 0;
+    translate: 30px 0;
   }
 }
 

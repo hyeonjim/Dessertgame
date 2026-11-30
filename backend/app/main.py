@@ -4,7 +4,17 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import auth, battle_ws, board, games, health, rankings, users, visits
+from app.api.routes import (
+    auth,
+    battle_ws,
+    board,
+    games,
+    health,
+    ranking_ws,
+    rankings,
+    users,
+    visits,
+)
 from app.core.config import get_settings
 from app.core.database import engine
 
@@ -45,6 +55,7 @@ def create_app() -> FastAPI:
     for module in (health, auth, users, games, rankings, visits, board):
         app.include_router(module.router, prefix="/api")
     app.include_router(battle_ws.router)
+    app.include_router(ranking_ws.router)
 
     return app
 

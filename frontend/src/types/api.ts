@@ -19,6 +19,12 @@ export interface RankingEntry {
   bestScoreAt: string;
 }
 
+/** /ws/rankings 메시지: 누군가 최고 점수를 갱신했다. 백엔드 schemas/ranking.py 의 RankingNotice 와 맞춘다. */
+export interface RankingNotice {
+  /** 1~3등에 새로 오른 사람. 해당이 없으면 null */
+  leader: Pick<RankingEntry, 'rank' | 'nickname'> | null;
+}
+
 /** 게시판 대댓글. 백엔드 schemas/board.py 의 ReplyResponse 와 맞춘다. */
 export interface BoardReply {
   id: number;

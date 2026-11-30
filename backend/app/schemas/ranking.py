@@ -11,3 +11,15 @@ class RankingEntry(CamelModel):
     nickname: str
     best_score: int
     best_score_at: datetime
+
+
+class RankingLeader(CamelModel):
+    rank: int
+    nickname: str
+
+
+class RankingNotice(CamelModel):
+    """/ws/rankings 메시지. 프론트엔드 types/api.ts 의 RankingNotice 와 맞춘다."""
+
+    # 1~3등에 새로 오른 사람. 해당이 없으면 null
+    leader: RankingLeader | None
