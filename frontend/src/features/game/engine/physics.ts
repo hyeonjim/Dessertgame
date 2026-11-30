@@ -36,6 +36,15 @@ const MERGE_START_SCALE = 0.5;
 /** 합체로 생긴 재료가 원래 크기까지 커지는 시간(ms). 그동안 옆 재료가 조금씩 밀려난다. */
 const MERGE_GROW_MS = 150;
 
+/**
+ * 한 간격 안에서 겹침을 밀어 푸는 횟수(기본 6). 디저트 외곽선은 볼록 조각 여러 개라 재료 하나가
+ * 접촉을 여러 개 만들고, 보드가 찰수록 기본값으로는 다 풀기 전에 간격이 끝나 겹친 채 남는다.
+ */
+const POSITION_ITERATIONS = 14;
+
+/** 한 간격 안에서 충돌 속도를 푸는 횟수(기본 4). 겹침을 더 밀어내는 만큼 튕김도 같이 안정시킨다. */
+const VELOCITY_ITERATIONS = 8;
+
 /** 보드 위 재료 하나 */
 interface Item {
   body: Matter.Body;
@@ -59,7 +68,11 @@ interface PhysicsCallbacks {
  * 화면 그리기와 대전 전송은 snapshot()으로 현재 보드를 읽어서 한다.
  */
 export class GamePhysics {
-  private readonly engine = Engine.create({ gravity: { x: 0, y: 1, scale: 0.0015 } });
+  private readonly engine = Engine.create({
+    gravity: { x: 0, y: 1, scale: 0.0015 },
+    positionIterations: POSITION_ITERATIONS,
+    velocityIterations: VELOCITY_ITERATIONS,
+  });
   private readonly items = new Map<number, Item>();
   private pendingMerges: [Item, Item][] = [];
   private over = false;
