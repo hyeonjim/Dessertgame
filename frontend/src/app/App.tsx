@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/react';
 import { Link, Outlet, useLocation } from 'react-router';
 
 import logoImage from '@/assets/logo/dessertgame.webp';
@@ -8,6 +9,7 @@ import { SoundControls } from '@/features/sound/components/SoundControls';
 import { useClickSound } from '@/features/sound/useClickSound';
 import { VisitorCount } from '@/features/visits/components/VisitorCount';
 import { BackIcon } from '@/shared/components/BackIcon';
+import { IS_ITCH_BUILD } from '@/shared/config/itch';
 import { withModifier } from '@/shared/utils/className';
 
 /** 소리 버튼을 보여 줄 페이지 (배경음악·효과음이 나오는 곳) */
@@ -53,6 +55,8 @@ export function App() {
       </main>
       {/* 버그 제보 및 문의 버튼은 메인(로비) 화면에서만 보여 준다. 데스크톱은 헤더, 그보다 좁으면 여기 것이 보인다 */}
       {pathname === '/' && <BoardButton place="floating" />}
+      {/* Vercel 방문자 집계. itch.io 빌드는 Vercel에서 서빙되지 않아 넣지 않는다 */}
+      {!IS_ITCH_BUILD && <Analytics />}
     </div>
   );
 }
