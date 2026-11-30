@@ -66,7 +66,7 @@ const ko = {
     emptySeat: (seatNumber: number) => `Player ${seatNumber}`,
     spectators: (spectatorCount: number) => `관전 ${spectatorCount}명`,
     status: {
-      playing: '플레이 중',
+      playing: '관전하기',
       waiting: '대기 중',
       empty: '빈 방',
     } satisfies Record<RoomStatus, string>,
