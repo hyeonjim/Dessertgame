@@ -804,7 +804,7 @@
 
   /* 한 단계: 흰 말풍선 알약 */
   .lobby-intro-step {
-    @apply flex items-center gap-3 rounded-2xl border-2 border-wisteria bg-white px-3 py-2 text-base font-bold break-keep text-plum shadow-[0_3px_0_var(--color-wisteria)];
+    @apply flex items-center gap-3 rounded-2xl border-2 border-wisteria bg-white px-3 py-2 text-sm font-medium break-keep text-plum shadow-[0_3px_0_var(--color-wisteria)];
   }
 
   /* 단계 번호: 보라 동그라미 */
@@ -2078,7 +2078,7 @@
 
     &::before {
       content: '';
-      @apply absolute -top-5 -left-2.5 h-[30px] w-[34px] bg-[url('../assets/ranking/me-badge.svg')] bg-contain bg-no-repeat;
+      @apply absolute -top-5 -left-2.5 h-[30px] w-[36px] bg-[url('../assets/ranking/me-badge.svg')] bg-contain bg-no-repeat;
     }
   }
 
