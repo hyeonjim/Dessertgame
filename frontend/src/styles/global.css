@@ -882,6 +882,15 @@
     @apply space-y-3;
   }
 
+  /* 이전 기록을 이어서 할지 묻는 글과 버튼. 단어 중간에서 줄이 바뀌지 않게 한다 */
+  .login-question {
+    @apply text-sm break-keep whitespace-pre-line;
+  }
+
+  .login-answers {
+    @apply grid grid-cols-2 gap-3 pt-2;
+  }
+
   .login-kakao {
     @apply block;
   }
@@ -898,11 +907,6 @@
 
   .login-guest--gray {
     @apply bg-gray-200 text-gray-700;
-  }
-
-  /* 닉네임 입력 칸 아래 안내 (로그인·프로필) */
-  .nickname-hint {
-    @apply text-xs text-cocoa/70;
   }
 
   /* ── 프로필 모달 ── */

@@ -1,10 +1,12 @@
 import re
+import secrets
 
 import pytest
 from httpx import AsyncClient
 
 from app.core.security import AUTH_COOKIE_NAME, create_access_token, decode_access_token
 from app.services.random_nickname import Language, create_random_nickname
+from tests.conftest import KakaoLogin
 
 
 async def test_guest_login_sets_cookie_and_returns_user(client: AsyncClient) -> None:
@@ -13,24 +15,58 @@ async def test_guest_login_sets_cookie_and_returns_user(client: AsyncClient) -> 
     assert response.status_code == 200
     body = response.json()
     assert body["provider"] == "guest"
-    assert re.fullmatch(r"[가-힣]+\d{1,2}", body["nickname"])
+    assert re.fullmatch(r"[가-힣]+\d+", body["nickname"])
     assert body["bestScore"] == 0
     assert AUTH_COOKIE_NAME in response.cookies
 
 
 async def test_guest_can_choose_nickname_at_login(client: AsyncClient) -> None:
     invalid = await client.post("/api/auth/guest", json={"nickname": "특수!문자"})
-    response = await client.post("/api/auth/guest", json={"nickname": "  내가정함  "})
+    nickname = secrets.token_hex(4)
+    response = await client.post("/api/auth/guest", json={"nickname": f"  {nickname}  "})
 
     assert invalid.status_code == 422
-    assert response.json()["nickname"] == "내가정함"
+    assert response.json()["nickname"] == nickname
+
+
+@pytest.mark.parametrize("path", ["/api/auth/guest", "/api/auth/guest/token"])
+async def test_guest_can_continue_with_existing_nickname(client: AsyncClient, path: str) -> None:
+    nickname = f"a{secrets.token_hex(4)}"
+    first = await client.post("/api/auth/guest", json={"nickname": nickname})
+    await client.post("/api/auth/logout")
+
+    refused = await client.post(path, json={"nickname": nickname.upper()})
+    continued = await client.post(
+        path, json={"nickname": nickname.upper(), "continueExisting": True}
+    )
+
+    assert refused.status_code == 409
+    assert continued.status_code == 200
+    user = continued.json().get("user", continued.json())
+    assert user["id"] == first.json()["id"]
+    assert user["nickname"] == nickname
+
+
+async def test_kakao_user_nickname_cannot_be_continued_by_guest(
+    client: AsyncClient, log_in_with_kakao: KakaoLogin
+) -> None:
+    nickname = secrets.token_hex(4)
+    await log_in_with_kakao(nickname)
+    client.cookies.clear()
+
+    response = await client.post(
+        "/api/auth/guest", json={"nickname": nickname, "continueExisting": True}
+    )
+
+    assert response.status_code == 403
+    assert (await client.get("/api/users/me")).status_code == 401
 
 
 async def test_random_nickname_is_suggested(client: AsyncClient) -> None:
     response = await client.get("/api/auth/guest/nickname?language=en")
 
     assert response.status_code == 200
-    assert re.fullmatch(r"[a-zA-Z]+\d{1,2}", response.json()["nickname"])
+    assert re.fullmatch(r"[a-zA-Z]+\d+", response.json()["nickname"])
 
 
 @pytest.mark.parametrize("language", ["ko", "en"])

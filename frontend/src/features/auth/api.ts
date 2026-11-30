@@ -23,9 +23,15 @@ export function suggestGuestNickname(language: Language) {
 
 /**
  * 비회원 로그인. 닉네임을 정하지 않으면 서버가 이 언어로 랜덤하게 정한다.
+ * 이미 있는 비회원의 닉네임이면 409 오류가 나고, continueExisting을 켜서 보내면 그 기록을 이어서 쓴다.
+ * 카카오 회원이나 관리자의 닉네임이면 403 오류가 난다.
  * itch.io 빌드는 쿠키를 쓸 수 없어 토큰을 받아 저장한다.
  */
-export async function loginAsGuest(body: { language: Language; nickname?: string }): Promise<User> {
+export async function loginAsGuest(body: {
+  language: Language;
+  nickname?: string;
+  continueExisting?: boolean;
+}): Promise<User> {
   if (!IS_ITCH_BUILD) {
     return apiFetch<User>('/auth/guest', { method: 'POST', body });
   }
@@ -45,7 +51,7 @@ export async function logout() {
   return apiFetch<null>('/auth/logout', { method: 'POST' });
 }
 
-/** 닉네임 변경 */
+/** 닉네임 변경. 이미 쓰는 닉네임이면 409 오류가 난다. */
 export function updateNickname(nickname: string) {
   return apiFetch<User>('/users/me', { method: 'PATCH', body: { nickname } });
 }

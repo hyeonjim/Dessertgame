@@ -49,22 +49,6 @@ async def test_user_without_record_has_no_ranking(client: AsyncClient) -> None:
     assert response.json() is None
 
 
-async def test_same_nickname_is_ranked_separately(client: AsyncClient) -> None:
-    nickname = secrets.token_hex(4)
-    first_user_id = await login(client, nickname)
-    await play(client, 50_000_200)
-    second_user_id = await login(client, nickname)
-    await play(client, 50_000_100)
-
-    rankings = (await client.get("/api/rankings?limit=100")).json()
-    my_ranking = (await client.get("/api/rankings/me")).json()
-
-    ranked_user_ids = {entry["userId"] for entry in rankings}
-    assert {first_user_id, second_user_id} <= ranked_user_ids
-    assert my_ranking["userId"] == second_user_id
-    assert my_ranking["bestScore"] == 50_000_100
-
-
 class FakeConnection:
     def __init__(self) -> None:
         self.messages: list[Any] = []

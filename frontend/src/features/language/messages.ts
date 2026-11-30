@@ -31,6 +31,10 @@ const ko = {
     nicknamePlaceholder: '비워 두면 랜덤 닉네임',
     start: '시작하기',
     error: '로그인하지 못했어요. 다시 시도해 주세요.',
+    continueQuestion: (nickname: string) =>
+      `'${nickname}' 닉네임을 쓰던 기록이 있어요.\n이전 기록을 이어서 할까요?`,
+    continueYes: '네',
+    continueNo: '아니요',
     close: '닫기',
   },
   profile: {
@@ -41,7 +45,7 @@ const ko = {
     nickname: '닉네임',
     change: '변경',
     changed: '닉네임을 바꿨어요!',
-    duplicateAllowed: '중복 닉네임 가능',
+    nicknameTaken: '이미 사용 중인 닉네임이에요.',
     changeError: '닉네임을 바꾸지 못했어요. 다시 확인해 주세요.',
     battleRecord: '멀티플레이 전적',
     wins: '승',
@@ -208,6 +212,9 @@ const en: Messages = {
     nicknamePlaceholder: 'Leave blank for a random one',
     start: 'Start',
     error: "Couldn't log in. Please try again.",
+    continueQuestion: (nickname) => `'${nickname}' already has a record.\nContinue with it?`,
+    continueYes: 'Yes',
+    continueNo: 'No',
     close: 'Close',
   },
   profile: {
@@ -218,7 +225,7 @@ const en: Messages = {
     nickname: 'Nickname',
     change: 'Change',
     changed: 'Nickname updated!',
-    duplicateAllowed: 'Duplicate nicknames allowed',
+    nicknameTaken: 'This nickname is already taken.',
     changeError: "Couldn't change your nickname. Please check it.",
     battleRecord: 'Battle record',
     wins: 'Wins',

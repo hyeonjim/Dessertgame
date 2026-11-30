@@ -4,7 +4,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import { meQueryOptions } from '@/features/auth/api';
 import { useGameStore } from '@/features/game/store';
 import { playEffect } from '@/features/sound/sounds';
-import { ApiError } from '@/shared/api/client';
+import { isApiError } from '@/shared/api/client';
 import type {
   ChatMessage,
   ClientMessage,
@@ -186,7 +186,7 @@ export function useBattle(snapshotRef: SnapshotRef) {
         ({ ticket } = await getBattleTicket());
       } catch (error) {
         if (isCancelled) return;
-        const isUnauthorized = error instanceof ApiError && error.status === 401;
+        const isUnauthorized = isApiError(error, 401);
         dispatch({ type: 'connection', status: isUnauthorized ? 'unauthorized' : 'closed' });
         return;
       }

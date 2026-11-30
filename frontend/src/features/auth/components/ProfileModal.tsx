@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import kakaoSymbolImage from '@/assets/kakao/kakao-symbol.svg';
 import { useText } from '@/features/language/messages';
 import { RANKINGS_QUERY_KEY } from '@/features/ranking/api';
+import { isApiError } from '@/shared/api/client';
 import { MacaronModal } from '@/shared/components/Modal';
 import type { User } from '@/types/api';
 import type { ModalControlProps } from '@/types/common';
@@ -88,8 +89,13 @@ export function ProfileModal({ me, open, onClose, onDeleted }: ProfileModalProps
             {text.profile.change}
           </button>
         </div>
-        <p className="nickname-hint">{text.profile.duplicateAllowed}</p>
-        {nicknameUpdate.isError && <p className="form-error">{text.profile.changeError}</p>}
+        {nicknameUpdate.isError && (
+          <p className="form-error">
+            {isApiError(nicknameUpdate.error, 409)
+              ? text.profile.nicknameTaken
+              : text.profile.changeError}
+          </p>
+        )}
         {nicknameUpdate.isSuccess && <p className="profile-success">{text.profile.changed}</p>}
       </form>
 

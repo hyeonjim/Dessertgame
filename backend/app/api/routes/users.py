@@ -5,7 +5,8 @@
 - DELETE /users/me  탈퇴
 """
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, HTTPException, Response, status
+from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import CurrentUser, DbSession
 from app.core.security import clear_auth_cookie
@@ -23,7 +24,12 @@ async def read_me(user: CurrentUser) -> User:
 @router.patch("/me", response_model=UserResponse)
 async def update_me(body: NicknameUpdateRequest, user: CurrentUser, db: DbSession) -> User:
     user.nickname = body.nickname
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError as error:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="이미 사용 중인 닉네임입니다."
+        ) from error
     return user
 
 

@@ -1,3 +1,5 @@
+import secrets
+
 from httpx import AsyncClient
 from sqlalchemy import update
 
@@ -9,7 +11,8 @@ from tests.conftest import KakaoLogin
 async def test_comment_and_reply_can_be_written_and_read(
     client: AsyncClient, log_in_with_kakao: KakaoLogin
 ) -> None:
-    await log_in_with_kakao("회원")
+    nickname = secrets.token_hex(4)
+    await log_in_with_kakao(nickname)
     created = await client.post("/api/board/comments", json={"content": " 버그예요 "})
     assert created.status_code == 201
     comment_id = created.json()["id"]
@@ -23,7 +26,7 @@ async def test_comment_and_reply_can_be_written_and_read(
     comments = (await client.get("/api/board/comments")).json()["comments"]
     assert comments[0] == {
         "id": comment_id,
-        "nickname": "회원",
+        "nickname": nickname,
         "content": "버그예요",
         "canDelete": False,
         "replyCount": 1,

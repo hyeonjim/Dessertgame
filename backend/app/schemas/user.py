@@ -5,7 +5,7 @@ from pydantic import BaseModel, StringConstraints
 from app.schemas.base import CamelModel
 from app.services.random_nickname import Language
 
-# 2~12자, 한글·영문·숫자. 앞뒤 공백은 지운다. 다른 사람과 같은 닉네임도 쓸 수 있다.
+# 2~12자, 한글·영문·숫자. 앞뒤 공백은 지운다. 다른 사람과 같은 닉네임은 쓸 수 없다.
 Nickname = Annotated[
     str,
     StringConstraints(
@@ -14,11 +14,13 @@ Nickname = Annotated[
 ]
 
 
-class GuestLoginRequest(BaseModel):
-    """닉네임을 정하지 않으면 서버가 이 언어로 랜덤하게 만든다."""
+class GuestLoginRequest(CamelModel):
+    """닉네임을 정하지 않으면 서버가 이 언어로 랜덤하게 만든다.
+    continue_existing: 이미 있는 비회원의 닉네임이면 그 기록을 이어서 쓴다."""
 
     language: Language = "ko"
     nickname: Nickname | None = None
+    continue_existing: bool = False
 
 
 class RandomNicknameResponse(BaseModel):

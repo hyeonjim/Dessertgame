@@ -70,7 +70,7 @@
 | GET | `/api/auth/kakao/login` | 카카오 로그인 시작 |
 | GET | `/api/auth/kakao/callback` | 카카오 로그인 콜백 |
 | GET | `/api/auth/guest/nickname` | 랜덤 닉네임 추천 |
-| POST | `/api/auth/guest` | 비회원 로그인 |
+| POST | `/api/auth/guest` | 비회원 로그인 (이전 기록 이어하기 포함) |
 | POST | `/api/auth/logout` | 로그아웃 |
 | GET | `/api/users/me` | 내 정보 |
 | PATCH | `/api/users/me` | 닉네임 변경 |

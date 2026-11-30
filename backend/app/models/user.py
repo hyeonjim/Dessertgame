@@ -32,5 +32,8 @@ class User(Base):
     )
 
 
+# 대소문자만 다른 닉네임도 같은 닉네임으로 본다.
+Index("uq_users_nickname_lower", func.lower(User.nickname), unique=True)
+
 # 랭킹 조회: 최고 점수 내림차순, 동점이면 먼저 달성한 순
 Index("ix_users_ranking", User.best_score.desc(), User.best_score_at.asc())

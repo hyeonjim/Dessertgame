@@ -6,6 +6,7 @@ import kakaoButtonKoreanImage from '@/assets/kakao/kakao-sync-ko.svg';
 import { COMMENTS_QUERY_KEY } from '@/features/board/api';
 import { useText } from '@/features/language/messages';
 import { useLanguageStore } from '@/features/language/store';
+import { isApiError } from '@/shared/api/client';
 import { MacaronModal } from '@/shared/components/Modal';
 import type { Language, ModalControlProps } from '@/types/common';
 
@@ -33,6 +34,8 @@ interface LoginModalProps extends ModalControlProps {
 export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
   /** 닉네임 입력 칸에 미리 채울 값. 값이 있으면 비회원 닉네임을 정하는 단계다. */
   const [defaultNickname, setDefaultNickname] = useState<string | null>(null);
+  /** 이미 있는 비회원의 닉네임을 입력했을 때 그 닉네임. 값이 있으면 이전 기록을 이어서 할지 묻는다. */
+  const [existingNickname, setExistingNickname] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const text = useText();
   const language = useLanguageStore((state) => state.language);
@@ -45,6 +48,12 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
       void queryClient.invalidateQueries({ queryKey: COMMENTS_QUERY_KEY });
       onLoggedIn();
     },
+    onError: (error, { nickname }) => {
+      if (!nickname || !isApiError(error, 409)) return;
+      // '아니요'를 누르면 입력했던 닉네임을 고칠 수 있게 남겨 둔다.
+      setDefaultNickname(nickname);
+      setExistingNickname(nickname);
+    },
   });
 
   const suggestion = useMutation({
@@ -54,8 +63,13 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
     onError: () => setDefaultNickname(''),
   });
 
-  const handleClose = () => {
+  const cancelContinue = () => {
     guestLogin.reset();
+    setExistingNickname(null);
+  };
+
+  const handleClose = () => {
+    cancelContinue();
     setDefaultNickname(null);
     onClose();
   };
@@ -65,6 +79,10 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
     const nickname = String(new FormData(e.currentTarget).get('nickname')).trim();
     guestLogin.mutate({ language, nickname: nickname || undefined });
   };
+
+  const loginErrorMessage = isApiError(guestLogin.error, 403)
+    ? text.profile.nicknameTaken
+    : text.login.error;
 
   return (
     <MacaronModal
@@ -76,7 +94,37 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
       <div className="login">
         <h2 className="page-title">{text.login.title}</h2>
 
-        {defaultNickname !== null ? (
+        {existingNickname !== null ? (
+          <div className="login-form">
+            <p className="login-question">{text.login.continueQuestion(existingNickname)}</p>
+            {guestLogin.isError && !isApiError(guestLogin.error, 409) && (
+              <p className="form-error">{loginErrorMessage}</p>
+            )}
+            <div className="login-answers">
+              <button
+                type="button"
+                onClick={cancelContinue}
+                className="action-button action-button--coral"
+              >
+                {text.login.continueNo}
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  guestLogin.mutate({
+                    language,
+                    nickname: existingNickname,
+                    continueExisting: true,
+                  })
+                }
+                disabled={guestLogin.isPending}
+                className="action-button action-button--sky"
+              >
+                {text.login.continueYes}
+              </button>
+            </div>
+          </div>
+        ) : defaultNickname !== null ? (
           <form onSubmit={handleSubmit} className="login-form">
             <NicknameInput
               placeholder={text.login.nicknamePlaceholder}
@@ -84,7 +132,6 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
               defaultValue={defaultNickname}
               autoFocus
             />
-            <p className="nickname-hint">{text.profile.duplicateAllowed}</p>
             <button
               type="submit"
               disabled={guestLogin.isPending}
@@ -92,7 +139,7 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
             >
               {text.login.start}
             </button>
-            {guestLogin.isError && <p className="form-error">{text.login.error}</p>}
+            {guestLogin.isError && <p className="form-error">{loginErrorMessage}</p>}
           </form>
         ) : (
           <div className="login-form">

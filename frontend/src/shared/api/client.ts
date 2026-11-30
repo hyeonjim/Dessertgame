@@ -8,7 +8,12 @@ import { API_ORIGIN, IS_ITCH_BUILD } from '@/shared/config/itch';
 
 import { getAccessToken } from './token';
 
-export class ApiError extends Error {
+/** error가 이 상태 코드의 API 오류인지 */
+export function isApiError(error: unknown, status: number) {
+  return error instanceof ApiError && error.status === status;
+}
+
+class ApiError extends Error {
   readonly status: number;
 
   constructor(status: number, message: string) {
