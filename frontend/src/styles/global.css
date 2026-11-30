@@ -986,8 +986,9 @@
     @apply -mt-4 flex w-(--mobile-board-width) items-end justify-between lg:hidden;
   }
 
+  /* 점수와 다음 재료는 HUD 위쪽에 맞춰, 합체 순서 원 크기와 상관없이 뒤로 가기 줄 바로 아래에 둔다 */
   .play-hud-item {
-    @apply flex flex-col items-center gap-1;
+    @apply flex flex-col items-center gap-1 self-start pt-2;
   }
 
   /* 점수와 다음 재료 사이를 넓힌다 */
@@ -1014,8 +1015,8 @@
 
   /* 다음 재료 오른쪽의 합체 순서: 제목·카드 배경 없이 원만 */
   .play-hud-chain {
-    /* 아래로 조금 옮긴다. 좁은 폰에서는 보드 너비를 넘지 않게 원이 작아진다 */
-    @apply aspect-square w-38 min-w-0 translate-y-5 self-end;
+    /* 점수·다음 비눗방울과 가운데 높이가 맞게 위로 옮긴다. 좁은 폰에서는 보드 너비를 넘지 않게 원이 작아진다 */
+    @apply aspect-square w-38 min-w-0 -translate-y-5 self-start;
 
     & .stage-chain-card {
       @apply size-full rounded-none border-0 bg-transparent p-0 shadow-none backdrop-blur-none;
@@ -1064,7 +1065,7 @@
 
   /* 혼자 하기 보드는 화면 높이를 꽉 채운다. 9rem = 상단 헤더 + 위아래 여백 */
   .play-board {
-    @apply w-(--mobile-board-width) lg:h-[calc(var(--view-height)-9rem)] lg:w-auto;
+    @apply -mt-4 w-(--mobile-board-width) lg:mt-0 lg:h-[calc(var(--view-height)-9rem)] lg:w-auto;
 
     &::before {
       box-shadow: calc(var(--board-pixel) * 10) calc(var(--board-pixel) * 10) 0
