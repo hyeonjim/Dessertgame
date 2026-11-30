@@ -3,14 +3,15 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import multiplayButtonImage from '@/assets/buttons/multiplay.webp';
-import gamepadIcon from '@/assets/icons/gamepad.png';
 import startButtonImage from '@/assets/buttons/start.webp';
+import gamepadIcon from '@/assets/icons/gamepad.png';
 import trophyImage from '@/assets/ranking/trophy.webp';
 import gameplayPreviewVideo from '@/assets/videos/gameplay-preview.mp4';
 import { meQueryOptions } from '@/features/auth/api';
 import { LoginModal } from '@/features/auth/components/LoginModal';
 import { useText } from '@/features/language/messages';
 import { RankingTable } from '@/features/ranking/components/RankingTable';
+import { Icon } from '@/shared/components/Icon';
 
 const MENUS = [
   { path: '/play', titleKey: 'singlePlay', image: startButtonImage },
@@ -43,8 +44,8 @@ export function LobbyPage() {
           aria-hidden
           className="lobby-preview-video"
         />
-        <div className="lobby-intro">
-          <h2 className="lobby-intro-title">
+        <div className="game-window lobby-intro">
+          <h2 className="game-window-bar lobby-intro-title">
             <img src={gamepadIcon} alt="" className="lobby-intro-icon" />
             {text.lobby.introTitle}
           </h2>
@@ -72,25 +73,16 @@ export function LobbyPage() {
       </div>
 
       <div className="lobby-ranking">
-        <div className="page-header">
-          <h2 className="lobby-menu-title ranking-title">
+        <div className="lobby-ranking-header">
+          <h2 className="ranking-title">
             <img src={trophyImage} alt="" className="ranking-trophy" />
             {text.lobby.ranking}
           </h2>
           <Link to="/ranking" className="ranking-more-link">
             {text.lobby.allRankings}
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="ranking-more-icon"
-              aria-hidden="true"
-            >
-              <path d="m9 6 6 6-6 6" />
-            </svg>
+            <Icon className="ranking-more-icon">
+              <path d="m9 6 6 6-6 6" strokeWidth="2.5" />
+            </Icon>
           </Link>
         </div>
         <RankingTable limit={LOBBY_RANKING_LIMIT} />

@@ -1,10 +1,10 @@
 import { useText } from '@/features/language/messages';
+import { withModifier } from '@/shared/utils/className';
+import type { JoinErrorCode, RoomStatus, RoomSummary } from '@/types/battle';
 
-import { SEAT_COUNT, type JoinErrorCode, type RoomSummary } from '../protocol';
+import { SEAT_COUNT } from '../protocol';
 
 import { CrossedSwordsIcon } from './CrossedSwordsIcon';
-
-type RoomStatus = 'playing' | 'waiting' | 'empty';
 
 function roomStatus(room: RoomSummary): RoomStatus {
   if (room.playing) return 'playing';
@@ -43,8 +43,12 @@ export function RoomList({ rooms, error, onJoin }: RoomListProps) {
           const status = roomStatus(room);
           return (
             <li key={room.id}>
-              <button type="button" onClick={() => onJoin(room.id)} className="room-card">
-                <span className="room-card-bar">
+              <button
+                type="button"
+                onClick={() => onJoin(room.id)}
+                className="game-window room-card"
+              >
+                <span className="game-window-bar room-card-bar">
                   <span className="room-card-name">{text.roomList.roomName(room.id)}</span>
                   <span className="room-card-dots" aria-hidden>
                     <i />
@@ -58,15 +62,12 @@ export function RoomList({ rooms, error, onJoin }: RoomListProps) {
                     aria-label={text.roomList.seats(room.playerCount, SEAT_COUNT)}
                   >
                     {room.nicknames.map((nickname, seat) => (
-                      <span
-                        key={seat}
-                        className={nickname ? 'room-seat room-seat--filled' : 'room-seat'}
-                      >
+                      <span key={seat} className={withModifier('room-seat', nickname && 'filled')}>
                         {nickname ?? text.roomList.emptySeat(seat + 1)}
                       </span>
                     ))}
                   </span>
-                  <span className={`room-card-status room-card-status--${status}`}>
+                  <span className={withModifier('room-card-status', status)}>
                     {text.roomList.status[status]}
                   </span>
                   {room.spectatorCount > 0 && (

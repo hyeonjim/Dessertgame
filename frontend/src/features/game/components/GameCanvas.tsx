@@ -1,18 +1,20 @@
-import { useEffect, useRef, type PointerEvent, type RefObject } from 'react';
+import { useEffect, useRef, type PointerEvent } from 'react';
 
-import { BOARD_WIDTH, DROP_COOLDOWN_MS, clampDropX, type BoardItem } from '../engine/board';
+import { playEffect } from '@/features/sound/sounds';
+import type { SnapshotRef } from '@/types/game';
+
+import { BOARD_WIDTH, DROP_COOLDOWN_MS, clampDropX } from '../engine/board';
 import { GamePhysics } from '../engine/physics';
-import { render } from '../engine/renderer';
 import { createRandomGenerator, nextSpawnLevel } from '../engine/random';
+import { render } from '../engine/renderer';
 import { MAX_LEVEL } from '../engine/stages';
-import { playDropSound, playFinalStageSound } from '@/features/sound/sounds';
 import { useGameStore } from '../store';
 
 interface GameCanvasProps {
   /** 같은 시드면 떨어지는 재료 순서가 같다. 바뀌면 새 판을 시작한다. */
   seed: number;
   /** 대전에서 내 보드를 상대에게 보내기 위해 현재 보드를 읽는 함수를 넣어 준다. */
-  snapshotRef?: RefObject<(() => BoardItem[]) | null>;
+  snapshotRef?: SnapshotRef;
   /** 넣어 주면 넘쳤을 때 게임오버 대신 이것을 부른다. 보드는 그 모습으로 멈추고 점수도 고정된다. (대전) */
   onOverflow?: () => void;
 }
@@ -49,7 +51,7 @@ export function GameCanvas({ seed, snapshotRef, onOverflow }: GameCanvasProps) {
     const physics = new GamePhysics({
       onMerge: (score, createdLevel) => {
         useGameStore.getState().addScore(score, createdLevel);
-        if (createdLevel === MAX_LEVEL) playFinalStageSound();
+        if (createdLevel === MAX_LEVEL) playEffect('finalStage');
       },
       onGameOver: () => {
         if (onOverflowRef.current) onOverflowRef.current();
@@ -64,7 +66,7 @@ export function GameCanvas({ seed, snapshotRef, onOverflow }: GameCanvasProps) {
       if (physics.isOver || now < cooldownUntil) return;
       const { currentLevel, advance } = useGameStore.getState();
       physics.drop(currentLevel, dropXRef.current);
-      playDropSound();
+      playEffect('drop');
       advance(nextSpawnLevel(randomGenerator));
       cooldownUntil = now + DROP_COOLDOWN_MS;
     };

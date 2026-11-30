@@ -10,25 +10,26 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+interface RequestOptions {
+  method?: 'POST' | 'PATCH' | 'DELETE';
+  /** JSON으로 바꿔 보낼 값 */
+  body?: object;
+}
+
+export async function apiFetch<T>(path: string, { method, body }: RequestOptions = {}): Promise<T> {
   const response = await fetch(`/api${path}`, {
-    ...init,
-    credentials: 'same-origin',
+    method,
     headers: {
       Accept: 'application/json',
-      ...(init.body ? { 'Content-Type': 'application/json' } : {}),
-      ...init.headers,
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
     },
+    body: body && JSON.stringify(body),
   });
 
-  const body: unknown = response.status === 204 ? null : await response.json().catch(() => null);
+  const result: unknown = response.status === 204 ? null : await response.json().catch(() => null);
 
   if (!response.ok) {
-    const detail =
-      body && typeof body === 'object' && 'detail' in body && typeof body.detail === 'string'
-        ? body.detail
-        : `요청에 실패했습니다. (${response.status})`;
-    throw new ApiError(response.status, detail);
+    throw new ApiError(response.status, `요청에 실패했습니다. (${response.status})`);
   }
-  return body as T;
+  return result as T;
 }

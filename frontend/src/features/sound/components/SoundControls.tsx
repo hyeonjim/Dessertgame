@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { useText } from '@/features/language/messages';
+import { Icon } from '@/shared/components/Icon';
+import { withModifier } from '@/shared/utils/className';
 
 import { BACKGROUND_MUSIC_TRACKS } from '../sounds';
 import { useSoundStore } from '../store';
@@ -21,7 +23,6 @@ function subscribeMobileQuery(onChange: () => void) {
 export function SoundControls() {
   const { musicEnabled, effectsEnabled, musicTrackIndex } = useSoundStore();
   const { toggleMusic, toggleEffects, selectMusicTrack } = useSoundStore.getState();
-
   const text = useText();
   const isMobile = useSyncExternalStore(subscribeMobileQuery, () => mobileQuery.matches);
   /** 모바일에서 곡 목록이 열려 있는지 */
@@ -44,7 +45,7 @@ export function SoundControls() {
       ? text.sound.musicOff
       : text.sound.musicOn;
   const optionClassName = (selected: boolean) =>
-    selected ? 'sound-track-option sound-track-option--selected' : 'sound-track-option';
+    withModifier('sound-track-option', selected && 'selected');
 
   const trackOptions = [
     { index: null, title: text.sound.random },
@@ -53,7 +54,7 @@ export function SoundControls() {
 
   return (
     <div className="sound-controls">
-      <div ref={musicRef} className={menuOpen ? 'sound-music sound-music--open' : 'sound-music'}>
+      <div ref={musicRef} className={withModifier('sound-music', menuOpen && 'open')}>
         <button
           type="button"
           onClick={isMobile ? () => setMenuOpen(!menuOpen) : toggleMusic}
@@ -115,47 +116,32 @@ export function SoundControls() {
 
 function MusicIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="round-button-icon" aria-hidden>
-      <path
-        d="M9.5 17V6.5l9-2V15"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <ellipse cx="7" cy="17.2" rx="3" ry="2.6" fill="currentColor" />
-      <ellipse cx="16" cy="15.2" rx="3" ry="2.6" fill="currentColor" />
-    </svg>
+    <Icon className="round-button-icon">
+      <path d="M9.5 17V6.5l9-2V15" strokeWidth="2.4" />
+      <ellipse cx="7" cy="17.2" rx="3" ry="2.6" fill="currentColor" stroke="none" />
+      <ellipse cx="16" cy="15.2" rx="3" ry="2.6" fill="currentColor" stroke="none" />
+    </Icon>
   );
 }
 
 function SpeakerIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="round-button-icon" aria-hidden>
+    <Icon className="round-button-icon">
       <path
         d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"
         fill="currentColor"
-        stroke="currentColor"
         strokeWidth="1.6"
-        strokeLinejoin="round"
       />
-      <path
-        d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18.2 7.2a7 7 0 0 1 0 9.6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-      />
-    </svg>
+      <path d="M15.5 9.5a3.6 3.6 0 0 1 0 5M18.2 7.2a7 7 0 0 1 0 9.6" strokeWidth="2.4" />
+    </Icon>
   );
 }
 
 /** 꺼져 있을 때 아이콘 위에 긋는 사선 */
 function OffSlash() {
   return (
-    <svg viewBox="0 0 24 24" className="round-button-icon sound-icon-slash" aria-hidden>
-      <path d="M4 4l16 16" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" />
-    </svg>
+    <Icon className="round-button-icon sound-icon-slash">
+      <path d="M4 4l16 16" strokeWidth="2.8" />
+    </Icon>
   );
 }

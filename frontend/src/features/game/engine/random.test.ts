@@ -17,7 +17,7 @@ describe('random', () => {
     expect(sequence(1, 50)).not.toEqual(sequence(2, 50));
   });
 
-  it('떨어지는 재료는 1~5단계(1~5단계)만 나온다', () => {
+  it('떨어지는 재료는 1~5단계만 나온다', () => {
     const levels = new Set(sequence(42, 1000));
     expect([...levels].sort((a, b) => a - b)).toEqual(
       Array.from({ length: MAX_SPAWN_LEVEL }, (_, i) => i + 1),

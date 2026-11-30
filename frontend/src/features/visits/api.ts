@@ -1,12 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { apiFetch } from '@/shared/api/client';
-
-/** 백엔드 schemas/visit.py 의 VisitResponse 와 맞춘다. */
-interface VisitCount {
-  today: number;
-  total: number;
-}
+import type { VisitCount } from '@/types/api';
 
 /**
  * 방문을 알리고 오늘·누적 방문 수를 받는다. (서버가 브라우저당 하루 한 번만 센다)

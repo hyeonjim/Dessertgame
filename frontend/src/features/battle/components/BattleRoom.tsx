@@ -1,32 +1,31 @@
-import { useState, type RefObject } from 'react';
+import { useState } from 'react';
 
 import crownImage from '@/assets/icons/crown.webp';
 import { GameCanvas } from '@/features/game/components/GameCanvas';
 import { NextDessert } from '@/features/game/components/NextDessert';
 import { StageChain } from '@/features/game/components/StageChain';
-import type { BoardItem } from '@/features/game/engine/board';
 import { useGameStore } from '@/features/game/store';
 import { useText } from '@/features/language/messages';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
 import { BackIcon } from '@/shared/components/BackIcon';
+import { Icon } from '@/shared/components/Icon';
+import { withModifier } from '@/shared/utils/className';
+import { padTwoDigits } from '@/shared/utils/number';
+import type { Outcome, RoomState, SeatIndex } from '@/types/battle';
+import type { SnapshotRef } from '@/types/game';
 
-import { BATTLE_DURATION_SECONDS, type RoomState } from '../protocol';
+import { BATTLE_DURATION_SECONDS } from '../protocol';
 import type { Battle } from '../useBattle';
 
 import { BoardSnapshot } from './BoardSnapshot';
 import { ChatPanel } from './ChatPanel';
-
-/** 0 = 왼쪽 자리, 1 = 오른쪽 자리 */
-type SeatIndex = 0 | 1;
 
 /** 남은 시간이 이보다 적으면 시계를 빨갛게 바꾼다(ms) */
 const HURRY_MS = 60_000;
 
 function formatTime(milliseconds: number) {
   const totalSeconds = Math.ceil(milliseconds / 1000);
-  const minutes = Math.floor(totalSeconds / 60);
-  const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  return `${padTwoDigits(Math.floor(totalSeconds / 60))}:${padTwoDigits(totalSeconds % 60)}`;
 }
 
 /**
@@ -34,15 +33,14 @@ function formatTime(milliseconds: number) {
  * className에 --sm·--xs를 붙인 클래스로 글자 크기를 줄인다.
  */
 function nicknameSizeClass(className: string, nickname: string) {
-  if (nickname.length > 9) return `${className} ${className}--xs`;
-  if (nickname.length > 6) return `${className} ${className}--sm`;
-  return className;
+  if (nickname.length > 9) return withModifier(className, 'xs');
+  return withModifier(className, nickname.length > 6 && 'sm');
 }
 
 interface BattleRoomProps {
   battle: Battle;
   room: RoomState;
-  snapshotRef: RefObject<(() => BoardItem[]) | null>;
+  snapshotRef: SnapshotRef;
 }
 
 /**
@@ -89,7 +87,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
   };
 
   /** 판이 끝난 뒤 이 자리의 결과. 판이 끝나지 않았으면 null */
-  const seatOutcome = (seatIndex: number) => {
+  const seatOutcome = (seatIndex: number): Outcome | null => {
     if (!battle.result || room.playing) return null;
     if (battle.result.winnerSeat === null) return 'draw';
     return battle.result.winnerSeat === seatIndex ? 'win' : 'lose';
@@ -99,14 +97,11 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
     const seat = room.seats[seatIndex];
     const isMine = seatIndex === battle.mySeatIndex;
     const outcome = seatOutcome(seatIndex);
-    const seatClassName = battle.isSpectator
-      ? 'battle-seat'
-      : isMine
-        ? 'battle-seat battle-seat--mine'
-        : 'battle-seat battle-seat--rival';
+    const nickname = seat?.nickname ?? text.battleRoom.emptySeat;
+    const seatOwner = isMine ? 'mine' : 'rival';
     return (
-      <div className={seatClassName}>
-        <div className="battle-board">
+      <div className={withModifier('battle-seat', !battle.isSpectator && seatOwner)}>
+        <div className="game-board battle-board">
           {seatBoard(seatIndex)}
           {(isMine || battle.isSpectator) && battle.isCountingDown && (
             <p className="battle-board-notice battle-board-notice--countdown">
@@ -124,7 +119,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
             </>
           )}
           {outcome && (
-            <p className={`battle-outcome battle-outcome--${outcome}`}>
+            <p className={withModifier('battle-outcome', outcome)}>
               {text.battleRoom.outcome[outcome]}
             </p>
           )}
@@ -132,14 +127,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
         {/* 내 자리는 닉네임 앞 왕관으로 표시한다 */}
         <p className="battle-seat-name">
           {isMine && <img src={crownImage} alt="" className="battle-crown" />}
-          <span
-            className={nicknameSizeClass(
-              'battle-seat-nickname',
-              seat?.nickname ?? text.battleRoom.emptySeat,
-            )}
-          >
-            {seat ? seat.nickname : text.battleRoom.emptySeat}
-          </span>
+          <span className={nicknameSizeClass('battle-seat-nickname', nickname)}>{nickname}</span>
           {seat?.ready && !room.playing && (
             <span className="battle-ready-badge">{text.battleRoom.readyBadge}</span>
           )}
@@ -169,15 +157,13 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
       >
         <BackIcon />
       </button>
-      <section
-        className={battle.isSpectator ? 'battle-layout battle-layout--spectating' : 'battle-layout'}
-      >
+      <section className={withModifier('battle-layout', battle.isSpectator && 'spectating')}>
         {renderSeat(0)}
 
         <div className="battle-center">
           {/* 모바일에서는 헤더 줄 오른쪽에 뜬다 */}
           <div className="card card--center battle-timer-card">
-            <p className={isHurry ? 'battle-timer battle-timer--hurry' : 'battle-timer'}>
+            <p className={withModifier('battle-timer', isHurry && 'hurry')}>
               <TimerIcon />
               <span className="sr-only">{text.battleRoom.remainingTime}</span>
               {formatTime(remainingMs)}
@@ -198,9 +184,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
                 return (
                   <div
                     key={seatIndex}
-                    className={
-                      isMine ? 'battle-score-box battle-score-box--mine' : 'battle-score-box'
-                    }
+                    className={withModifier('battle-score-box', isMine && 'mine')}
                   >
                     <p className={nicknameSizeClass('battle-score-label', label)}>{label}</p>
                     <p className="battle-score">{seatScore(seatIndex)}</p>
@@ -220,7 +204,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
           <div className="card card--center battle-status">
             {myOutcome && (
               <>
-                <p className={`battle-result battle-result--${myOutcome}`}>
+                <p className={withModifier('battle-result', myOutcome)}>
                   {text.battleRoom.outcome[myOutcome]}
                 </p>
                 {battle.result && (
@@ -248,11 +232,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
                 <button
                   type="button"
                   onClick={() => battle.setReady(!mySeat?.ready)}
-                  className={
-                    mySeat?.ready
-                      ? 'battle-button battle-button--pink'
-                      : 'battle-button battle-button--purple'
-                  }
+                  className={withModifier('game-button', mySeat?.ready ? 'pink' : 'purple')}
                 >
                   {mySeat?.ready
                     ? text.battleRoom.cancelReady
@@ -262,7 +242,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
                 </button>
               </>
             )}
-            <button type="button" onClick={leave} className="battle-button">
+            <button type="button" onClick={leave} className="game-button">
               {text.battleRoom.exit}
             </button>
           </div>
@@ -287,16 +267,9 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
 /** 시간 숫자 앞의 타이머 (글자색을 따른다: 1분 미만이면 빨강) */
 function TimerIcon() {
   return (
-    <svg viewBox="0 0 24 24" className="battle-timer-icon" aria-hidden>
-      <circle cx="12" cy="13.5" r="7.5" fill="#fff" stroke="currentColor" strokeWidth="2.4" />
-      <path
-        d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v3M18.2 6.6l1.4-1.4"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+    <Icon className="battle-timer-icon">
+      <circle cx="12" cy="13.5" r="7.5" fill="#fff" strokeWidth="2.4" />
+      <path d="M12 9.5v4.2l2.6 1.6M9.5 3h5M12 3v3M18.2 6.6l1.4-1.4" strokeWidth="2.4" />
+    </Icon>
   );
 }

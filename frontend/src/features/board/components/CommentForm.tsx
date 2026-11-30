@@ -31,9 +31,13 @@ export function CommentForm({ placeholder, onSubmit }: CommentFormProps) {
           maxLength={300}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="board-input"
+          className="input board-input"
         />
-        <button type="submit" disabled={submission.isPending} className="board-game-button">
+        <button
+          type="submit"
+          disabled={submission.isPending}
+          className="action-button action-button--ocean"
+        >
           {text.board.submit}
         </button>
       </form>

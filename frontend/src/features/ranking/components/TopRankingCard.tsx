@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { useText } from '@/features/language/messages';
 
-import { getRankings } from '../api';
+import { rankingsQueryOptions } from '../api';
 
 import { RankBadge } from './RankBadge';
 
@@ -12,14 +12,7 @@ const TOP_RANKING_LIMIT = 5;
 /** 전체 순위 상위 몇 명을 짧게 보여 주는 카드. 혼자 하기 화면에서 쓴다. */
 export function TopRankingCard() {
   const text = useText();
-  const {
-    data: rankings,
-    isPending,
-    isError,
-  } = useQuery({
-    queryKey: ['rankings', TOP_RANKING_LIMIT],
-    queryFn: () => getRankings(TOP_RANKING_LIMIT),
-  });
+  const { data: rankings, isPending, isError } = useQuery(rankingsQueryOptions(TOP_RANKING_LIMIT));
 
   const message = isPending
     ? text.ranking.loadingShort

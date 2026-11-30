@@ -9,6 +9,6 @@ export function startGame() {
 export function finishGame(gameId: string, score: number, maxStage: number) {
   return apiFetch<null>(`/games/${gameId}/finish`, {
     method: 'POST',
-    body: JSON.stringify({ score, maxStage }),
+    body: { score, maxStage },
   });
 }

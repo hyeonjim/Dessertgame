@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-import type { BoardItem } from '@/features/game/engine/board';
 import { render } from '@/features/game/engine/renderer';
+import type { BoardItem } from '@/types/game';
 
 import { STATE_SEND_RATE_HZ } from '../protocol';
 

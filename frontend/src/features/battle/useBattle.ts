@@ -1,39 +1,32 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect, useReducer, useRef, useState, type RefObject } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { meQueryOptions } from '@/features/auth/api';
-import type { BoardItem } from '@/features/game/engine/board';
 import { useGameStore } from '@/features/game/store';
-import { playBattleEndSound, playBattleStartSound } from '@/features/sound/sounds';
+import { playEffect } from '@/features/sound/sounds';
 import { ApiError } from '@/shared/api/client';
+import type {
+  ChatMessage,
+  ClientMessage,
+  GameEnd,
+  JoinErrorCode,
+  RoomState,
+  RoomSummary,
+  SeatPair,
+  ServerMessage,
+} from '@/types/battle';
+import type { BoardItem, PlayerBoard, SnapshotRef } from '@/types/game';
 
 import { getBattleTicket } from './api';
-
-import {
-  CLOSE_CODE_UNAUTHORIZED,
-  STATE_SEND_RATE_HZ,
-  battleSocketUrl,
-  type ChatMessage,
-  type ClientMessage,
-  type GameEnd,
-  type JoinErrorCode,
-  type RoomState,
-  type RoomSummary,
-  type ServerMessage,
-} from './protocol';
+import { CLOSE_CODE_UNAUTHORIZED, STATE_SEND_RATE_HZ, battleSocketUrl } from './protocol';
 
 export type Battle = ReturnType<typeof useBattle>;
 
 /** connecting: 연결 중 / open: 연결됨 / unauthorized: 로그인 필요 / closed: 연결 끊김 */
-export type ConnectionStatus = 'connecting' | 'open' | 'unauthorized' | 'closed';
-
-interface SeatBoard {
-  items: BoardItem[];
-  score: number;
-}
+type ConnectionStatus = 'connecting' | 'open' | 'unauthorized' | 'closed';
 
 /** 자리별 보드. 선수는 상대 자리만, 관전자는 두 자리 모두 서버가 보내 준 것으로 채운다. */
-type SeatBoards = [SeatBoard, SeatBoard];
+type SeatBoards = SeatPair<PlayerBoard>;
 
 /** 이번 판 일정. 서버가 보낸 "몇 ms 뒤"를 받은 순간의 내 컴퓨터 시각 기준으로 바꿔 둔다. */
 interface GameSchedule {
@@ -142,10 +135,10 @@ function sendMessage(socket: WebSocket | null, message: ClientMessage) {
 }
 
 /**
- * 대전 WebSocket 연결 하나로 방 목록 → 방 → 대전 → 결과 → 채팅을 모두 관리한다. (규격: protocol.ts)
+ * 대전 WebSocket 연결 하나로 방 목록 → 방 → 대전 → 결과 → 채팅을 모두 관리한다. (메시지 규격: types/battle.ts)
  * snapshotRef는 내 보드(GameCanvas)의 현재 상태를 읽는 함수로, 대전 중 초당 STATE_SEND_RATE_HZ번 보낸다.
  */
-export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
+export function useBattle(snapshotRef: SnapshotRef) {
   const { data: me } = useQuery(meQueryOptions);
   const socketRef = useRef<WebSocket | null>(null);
   const [state, dispatch] = useReducer(battleReducer, INITIAL_STATE);
@@ -158,7 +151,7 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
       switch (message.type) {
         case 'game.start': {
           // 게임 중에 들어온 관전자(이미 시작한 판)에게는 시작음을 틀지 않는다.
-          if (message.payload.startsInMs > 0) playBattleStartSound();
+          if (message.payload.startsInMs > 0) playEffect('battleStart');
           const startsAt = Date.now() + message.payload.startsInMs;
           const endsAt = startsAt + message.payload.durationMs;
           dispatch({
@@ -168,7 +161,7 @@ export function useBattle(snapshotRef: RefObject<(() => BoardItem[]) | null>) {
           break;
         }
         case 'game.end':
-          playBattleEndSound();
+          playEffect('battleEnd');
           // 내 보드(GameCanvas)가 사라지기 전에 마지막 모습을 남겨 둔다.
           dispatch({
             type: 'game.ended',

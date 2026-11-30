@@ -5,14 +5,14 @@ import { BattleRoom } from '@/features/battle/components/BattleRoom';
 import { RoomList } from '@/features/battle/components/RoomList';
 import { useBattle } from '@/features/battle/useBattle';
 import { useText } from '@/features/language/messages';
-import type { BoardItem } from '@/features/game/engine/board';
+import type { SnapshotRef } from '@/types/game';
 
 /**
  * 1:1 대전. 주소(/battle)는 그대로 두고, 방에 들어가 있는지에 따라 방 목록 ↔ 대전 방 화면을 바꿔 보여 준다.
  * WebSocket 연결은 이 페이지에 있는 동안 하나로 계속 쓴다.
  */
 export function BattlePage() {
-  const snapshotRef = useRef<(() => BoardItem[]) | null>(null);
+  const snapshotRef = useRef<SnapshotRef['current']>(null);
   const battle = useBattle(snapshotRef);
   const text = useText();
 

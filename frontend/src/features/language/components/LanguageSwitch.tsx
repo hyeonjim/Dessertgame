@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { withModifier } from '@/shared/utils/className';
+
 import { useText } from '../messages';
 import { useLanguageStore } from '../store';
 
@@ -30,11 +32,10 @@ export function LanguageSwitch() {
       {OPTIONS.map((option) => (
         <span
           key={option.language}
-          className={
-            option.language === language
-              ? 'language-switch-option language-switch-option--active'
-              : 'language-switch-option'
-          }
+          className={withModifier(
+            'language-switch-option',
+            option.language === language && 'active',
+          )}
         >
           {option.label}
         </span>

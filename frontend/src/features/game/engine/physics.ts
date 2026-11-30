@@ -1,6 +1,8 @@
 import Matter from 'matter-js';
 import decomp from 'poly-decomp';
 
+import type { BoardItem } from '@/types/game';
+
 import {
   BOARD_HEIGHT,
   BOARD_WIDTH,
@@ -10,7 +12,6 @@ import {
   SPAWN_GRACE_MS,
   WALL_THICKNESS,
   clampDropX,
-  type BoardItem,
 } from './board';
 import { merge } from './rules';
 import { getOutline, getStage } from './stages';
@@ -47,7 +48,7 @@ interface Item {
   overSince: number | null;
 }
 
-export interface PhysicsCallbacks {
+interface PhysicsCallbacks {
   /** 합체가 일어났을 때. createdLevel이 null이면 마지막 단계(11)끼리 합쳐져 사라진 것 */
   onMerge: (score: number, createdLevel: number | null) => void;
   onGameOver: () => void;

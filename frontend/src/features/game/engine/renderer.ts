@@ -1,4 +1,6 @@
-import { BOARD_HEIGHT, BOARD_WIDTH, DROP_Y, type BoardItem } from './board';
+import type { BoardItem } from '@/types/game';
+
+import { BOARD_HEIGHT, BOARD_WIDTH, DROP_Y } from './board';
 import { getOutline, getStage } from './stages';
 
 interface RenderState {

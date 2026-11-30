@@ -14,7 +14,7 @@ import stage11Image from '@/assets/desserts/11.webp';
 
 import { DESSERT_OUTLINES } from './dessertOutlines';
 
-export interface Stage {
+interface Stage {
   level: number;
   /** 화면에 보이는 이름. 정식 이름을 정하기 전까지는 단계 번호를 쓴다. */
   name: string;
@@ -49,15 +49,18 @@ export const MAX_SPAWN_LEVEL = 5;
 /** 마지막 단계(11) 두 개가 합쳐져 사라질 때 얻는 보너스 점수 */
 export const FINAL_MERGE_BONUS = 100;
 
+/** 1단계부터 순서대로 담은 목록에서 이 단계의 값을 꺼낸다. */
+function findByLevel<Value>(values: readonly Value[], level: number): Value {
+  const value = values[level - 1];
+  if (!value) throw new RangeError(`존재하지 않는 단계입니다: ${level}`);
+  return value;
+}
+
 export function getStage(level: number): Stage {
-  const stage = STAGES[level - 1];
-  if (!stage) throw new RangeError(`존재하지 않는 단계입니다: ${level}`);
-  return stage;
+  return findByLevel<Stage>(STAGES, level);
 }
 
 /** 단계별 디저트 외곽선(충돌체). 좌표 단위는 반지름이다. */
 export function getOutline(level: number) {
-  const outline = DESSERT_OUTLINES[level - 1];
-  if (!outline) throw new RangeError(`존재하지 않는 단계입니다: ${level}`);
-  return outline;
+  return findByLevel(DESSERT_OUTLINES, level);
 }

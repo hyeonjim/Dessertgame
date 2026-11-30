@@ -51,9 +51,9 @@ const GLOW_COLOR = '#d9ccff';
 
 /** 한 칸을 사방으로 spread칸 넓힌 사각형 (테두리·빛을 그릴 때 쓴다) */
 function Cells({ pixels, spread, color }: { pixels: Pixel[]; spread: number; color?: string }) {
-  return pixels.map(([x, y, pixelColor]) => (
+  return pixels.map(([x, y, pixelColor], index) => (
     <rect
-      key={`${x}-${y}`}
+      key={index}
       x={x - spread}
       y={y - spread}
       width={1 + spread * 2}

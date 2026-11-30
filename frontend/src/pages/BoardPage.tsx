@@ -17,8 +17,8 @@ export function BoardPage() {
 
   return (
     <section className="page board-page">
-      <div className="board-window">
-        <header className="board-window-bar">
+      <div className="game-window board-window">
+        <header className="game-window-bar board-window-bar">
           <h1 className="board-window-title">{text.board.title}</h1>
         </header>
         <div className="board-window-body">

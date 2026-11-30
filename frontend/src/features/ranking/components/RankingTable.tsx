@@ -1,30 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useText } from '@/features/language/messages';
+import { withModifier } from '@/shared/utils/className';
+import { padTwoDigits } from '@/shared/utils/number';
 
-import { getRankings } from '../api';
+import { rankingsQueryOptions } from '../api';
 
 import { RankBadge } from './RankBadge';
 
 /** 최고 점수를 달성한 날짜를 월-일(예: 11-29)로 표시한다. */
 function formatMonthDay(dateText: string) {
   const date = new Date(dateText);
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${month}-${day}`;
+  return `${padTwoDigits(date.getMonth() + 1)}-${padTwoDigits(date.getDate())}`;
 }
 
 /** 전체 기간 최고 점수 순위표. 로비(상위 일부)와 랭킹 페이지(상위 100명)에서 쓴다. */
 export function RankingTable({ limit }: { limit: number }) {
   const text = useText();
-  const {
-    data: rankings,
-    isPending,
-    isError,
-  } = useQuery({
-    queryKey: ['rankings', limit],
-    queryFn: () => getRankings(limit),
-  });
+  const { data: rankings, isPending, isError } = useQuery(rankingsQueryOptions(limit));
 
   const message = isPending
     ? text.ranking.loading
@@ -55,9 +48,7 @@ export function RankingTable({ limit }: { limit: number }) {
           rankings?.map((entry) => (
             <tr
               key={entry.userId}
-              className={
-                entry.rank <= 3 ? `ranking-row ranking-row--top${entry.rank}` : 'ranking-row'
-              }
+              className={withModifier('ranking-row', entry.rank <= 3 && `top${entry.rank}`)}
             >
               <td className="col-rank">
                 <RankBadge rank={entry.rank} />

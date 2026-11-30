@@ -1,11 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { type CSSProperties, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import beachBackground from '@/assets/backgrounds/beach.webp';
 import meadowBackground from '@/assets/backgrounds/meadow.webp';
 import nightBackground from '@/assets/backgrounds/night.webp';
 import cloudBackground from '@/assets/backgrounds/play.webp';
-
 import { meQueryOptions } from '@/features/auth/api';
 import { finishGame, startGame } from '@/features/game/api';
 import { GameCanvas } from '@/features/game/components/GameCanvas';
@@ -15,20 +14,23 @@ import { ScoreBoard } from '@/features/game/components/ScoreBoard';
 import { StageChain } from '@/features/game/components/StageChain';
 import { useGameStore } from '@/features/game/store';
 import { useText } from '@/features/language/messages';
+import { RANKINGS_QUERY_KEY } from '@/features/ranking/api';
 import { TopRankingCard } from '@/features/ranking/components/TopRankingCard';
-import { playSingleGameEndSound } from '@/features/sound/sounds';
+import { playEffect } from '@/features/sound/sounds';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
 import { useZoomFreeViewport } from '@/shared/hooks/useZoomFreeViewport';
+import { withModifier } from '@/shared/utils/className';
+import { randomInteger } from '@/shared/utils/number';
 
 function randomSeed() {
-  return Math.floor(Math.random() * 2 ** 32);
+  return randomInteger(2 ** 32);
 }
 
 /** 플레이 배경 후보. 투명도는 CSS(.play-background)에서 0.5로 일괄 적용한다. */
 const PLAY_BACKGROUNDS = [cloudBackground, beachBackground, meadowBackground, nightBackground];
 
 function pickBackground() {
-  return PLAY_BACKGROUNDS[Math.floor(Math.random() * PLAY_BACKGROUNDS.length)];
+  return PLAY_BACKGROUNDS[randomInteger(PLAY_BACKGROUNDS.length)];
 }
 
 /**
@@ -55,12 +57,12 @@ export function PlayPage() {
     return useGameStore.subscribe((state, previousState) => {
       if (state.status !== 'over' || previousState.status !== 'playing') return;
       setIsNewBest(state.score > 0 && state.score > bestAtStart);
-      playSingleGameEndSound();
+      playEffect('singleGameEnd');
       void gamePromise
         .then((game) => game && finishGame(game.gameId, state.score, state.maxLevel))
         .then(() => {
-          void queryClient.invalidateQueries({ queryKey: ['rankings'] });
-          void queryClient.invalidateQueries({ queryKey: ['me'] });
+          void queryClient.invalidateQueries({ queryKey: RANKINGS_QUERY_KEY });
+          void queryClient.invalidateQueries({ queryKey: meQueryOptions.queryKey });
         })
         .catch(() => {});
     });
@@ -68,18 +70,16 @@ export function PlayPage() {
 
   return (
     <section
-      className={background === nightBackground ? 'play-layout play-layout--dark' : 'play-layout'}
-      style={
-        {
-          '--view-width': `${viewport.width}px`,
-          '--view-height': `${viewport.height}px`,
-        } as CSSProperties
-      }
+      className={withModifier('play-layout', background === nightBackground && 'dark')}
+      style={{
+        '--view-width': `${viewport.width}px`,
+        '--view-height': `${viewport.height}px`,
+      }}
     >
       <div
         className="play-background"
         aria-hidden
-        style={{ '--play-bg-image': `url(${background})` } as CSSProperties}
+        style={{ '--play-background-image': `url(${background})` }}
       />
       <MobileHud />
       <aside className="play-side play-side--left">
@@ -87,13 +87,17 @@ export function PlayPage() {
         <TopRankingCard />
       </aside>
 
-      <div className="play-board">
+      <div className="game-board play-board">
         <GameCanvas seed={seed} />
         {status === 'over' && (
           // 보드 통을 어둡게 덮고, 가운데에 보라 게임 창(제목줄 + 흰 본문)을 띄운다
           <div className="game-over">
-            <div className="game-over-window" role="dialog" aria-labelledby="game-over-title">
-              <h2 id="game-over-title" className="game-over-title">
+            <div
+              className="game-window game-over-window"
+              role="dialog"
+              aria-labelledby="game-over-title"
+            >
+              <h2 id="game-over-title" className="game-window-bar game-over-title">
                 {text.game.gameOver}
               </h2>
               <div className="game-over-body">
@@ -109,7 +113,7 @@ export function PlayPage() {
                     setSeed(randomSeed());
                     setBackground(pickBackground());
                   }}
-                  className="game-over-button"
+                  className="game-button game-button--purple game-over-button"
                 >
                   {text.game.playAgain}
                 </button>

@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { useText } from '@/features/language/messages';
-import { CloseIcon, ModalCloseButton } from '@/shared/components/ModalCloseButton';
+import { CloseIcon } from '@/shared/components/CloseIcon';
+import { MacaronModal } from '@/shared/components/Modal';
 
 import { commentsQueryOptions, deleteComment, repliesQueryOptions } from '../api';
 
@@ -43,7 +44,6 @@ function DeleteConfirmModal({
   description,
   onClose,
 }: DeleteCommentButtonProps & { onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const queryClient = useQueryClient();
   const text = useText();
 
@@ -57,41 +57,33 @@ function DeleteConfirmModal({
     },
   });
 
-  useEffect(() => {
-    if (!dialogRef.current?.open) dialogRef.current?.showModal();
-  }, []);
-
   return (
-    <dialog
-      ref={dialogRef}
+    <MacaronModal
+      open
       onClose={onClose}
-      // 바깥(배경)을 누르면 닫는다.
-      onClick={(e) => e.target === e.currentTarget && dialogRef.current?.close()}
-      className="modal macaron-modal"
-      aria-label={text.board.deleteTitle}
+      label={text.board.deleteTitle}
+      closeLabel={text.board.cancel}
     >
-      <ModalCloseButton label={text.board.cancel} />
-
       <header className="macaron-header">
         <h2 className="macaron-title">{text.board.deleteTitle}</h2>
       </header>
 
-      <p className="board-text">{description}</p>
+      <p className="multiline-text">{description}</p>
       {deletion.isError && <p className="form-error">{text.board.deleteError}</p>}
 
-      <div className="board-delete-actions">
-        <button type="button" onClick={() => dialogRef.current?.close()} className="macaron-submit">
+      <div className="modal-actions">
+        <button type="button" onClick={onClose} className="action-button action-button--sky">
           {text.board.cancel}
         </button>
         <button
           type="button"
           onClick={() => deletion.mutate()}
           disabled={deletion.isPending}
-          className="board-delete-confirm"
+          className="action-button action-button--coral"
         >
           {text.board.delete}
         </button>
       </div>
-    </dialog>
+    </MacaronModal>
   );
 }

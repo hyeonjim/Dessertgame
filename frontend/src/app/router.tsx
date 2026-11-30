@@ -8,7 +8,6 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import { PlayPage } from '@/pages/PlayPage';
 import { RankingPage } from '@/pages/RankingPage';
 
-// 로그인이 필요한 페이지 보호는 3단계(인증)에서 추가한다.
 export const router = createBrowserRouter([
   {
     element: <App />,

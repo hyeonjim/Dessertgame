@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-export type Language = 'ko' | 'en';
+import type { Language } from '@/types/common';
 
 interface LanguageSettings {
   language: Language;

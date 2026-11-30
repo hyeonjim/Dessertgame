@@ -1,11 +1,9 @@
 /** 화면에 보이는 문구 (한국어·영어). 컴포넌트에서는 useText()로 현재 언어의 문구를 꺼내 쓴다. */
 
-import type { ChatKind, EndReason, JoinErrorCode } from '@/features/battle/protocol';
+import type { ChatKind, EndReason, JoinErrorCode, Outcome, RoomStatus } from '@/types/battle';
+import type { Language } from '@/types/common';
 
-import { useLanguageStore, type Language } from './store';
-
-type RoomStatus = 'playing' | 'waiting' | 'empty';
-type Outcome = 'win' | 'lose' | 'draw';
+import { useLanguageStore } from './store';
 
 const ko = {
   app: {
@@ -118,7 +116,6 @@ const ko = {
     next: '다음',
     order: '순서',
     gameOver: '게임 오버',
-    finalScore: (score: number) => `점수 ${score}`,
     playAgain: '다시 하기',
     newBest: '최고 기록!',
   },
@@ -197,7 +194,7 @@ const en: Messages = {
   },
   login: {
     title: 'Log in',
-    kakao: 'Continue with Kakao',
+    kakao: 'Start with Kakao',
     guest: 'Play as guest',
     error: "Couldn't log in. Please try again.",
     close: 'Close',
@@ -287,7 +284,6 @@ const en: Messages = {
     next: 'Next',
     order: 'Sequence',
     gameOver: 'Game Over',
-    finalScore: (score) => `Score ${score}`,
     playAgain: 'Play again',
     newBest: 'New best!',
   },

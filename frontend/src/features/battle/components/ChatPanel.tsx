@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { useText } from '@/features/language/messages';
+import { Icon } from '@/shared/components/Icon';
+import { withModifier } from '@/shared/utils/className';
+import type { ChatMessage } from '@/types/battle';
 
-import { CHAT_MAX_LENGTH, type ChatMessage } from '../protocol';
+import { CHAT_MAX_LENGTH } from '../protocol';
 
 interface ChatPanelProps {
   messages: ChatMessage[];
@@ -43,10 +46,7 @@ export function ChatPanel({ messages, myNickname, onSend }: ChatPanelProps) {
           }
           const isMine = message.nickname === myNickname;
           return (
-            <li
-              key={message.sentAt}
-              className={isMine ? 'chat-message chat-message--mine' : 'chat-message'}
-            >
+            <li key={message.sentAt} className={withModifier('chat-message', isMine && 'mine')}>
               {!isMine && <span className="chat-nickname">{message.nickname}</span>}
               <span className="chat-bubble">{message.text}</span>
             </li>
@@ -60,7 +60,7 @@ export function ChatPanel({ messages, myNickname, onSend }: ChatPanelProps) {
           maxLength={CHAT_MAX_LENGTH}
           placeholder={messagesText.chat.placeholder}
           aria-label={messagesText.chat.input}
-          className="chat-input"
+          className="input chat-input"
         />
         <button
           type="submit"
@@ -68,22 +68,10 @@ export function ChatPanel({ messages, myNickname, onSend }: ChatPanelProps) {
           aria-label={messagesText.chat.send}
           title={messagesText.chat.send}
         >
-          <svg viewBox="0 0 24 24" className="chat-send-icon" aria-hidden>
-            <path
-              d="M4 11.5 19.5 4.5l-4.2 15-3.8-6.2Z"
-              fill="currentColor"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M11.5 13.3 19.5 4.5"
-              fill="none"
-              stroke="#c3adf4"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-          </svg>
+          <Icon className="chat-send-icon">
+            <path d="M4 11.5 19.5 4.5l-4.2 15-3.8-6.2Z" fill="currentColor" strokeWidth="1.6" />
+            <path d="M11.5 13.3 19.5 4.5" stroke="#c3adf4" strokeWidth="1.6" />
+          </Icon>
         </button>
       </form>
     </aside>

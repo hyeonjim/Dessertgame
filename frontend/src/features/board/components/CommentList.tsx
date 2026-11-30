@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { useText } from '@/features/language/messages';
+import { withModifier } from '@/shared/utils/className';
 
 import { commentsQueryOptions } from '../api';
 import { DeleteCommentButton } from './DeleteCommentButton';
@@ -28,9 +29,7 @@ export function CommentList() {
                 type="button"
                 onClick={() => setOpenCommentId(isOpen ? null : comment.id)}
                 aria-expanded={isOpen}
-                className={
-                  comment.canDelete ? 'board-comment board-comment--deletable' : 'board-comment'
-                }
+                className={withModifier('board-comment', comment.canDelete && 'deletable')}
               >
                 <span className="board-comment-header">
                   <span className="board-nickname">{comment.nickname ?? text.board.guest}</span>
@@ -38,7 +37,7 @@ export function CommentList() {
                     {text.board.replies(comment.replyCount)} {isOpen ? '▲' : '▼'}
                   </span>
                 </span>
-                <span className="board-text">{comment.content}</span>
+                <span className="multiline-text">{comment.content}</span>
               </button>
               {comment.canDelete && (
                 <DeleteCommentButton

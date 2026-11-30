@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-import { playClickSound } from './sounds';
+import { playEffect } from './sounds';
 
 /** 클릭음을 낼 요소: 버튼·링크처럼 누를 수 있는 것만. 비활성 버튼은 뺀다. */
 const CLICKABLE_SELECTOR =
@@ -15,7 +15,7 @@ export function useClickSound() {
     const handlePointerDown = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || event.button !== 0) return;
       if (!(event.target instanceof Element) || !event.target.closest(CLICKABLE_SELECTOR)) return;
-      playClickSound();
+      playEffect('click');
     };
 
     // 중간에서 이벤트 전파를 멈추는 요소가 있어도 놓치지 않도록 캡처 단계에서 듣는다.

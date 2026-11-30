@@ -1,6 +1,5 @@
-import type { CSSProperties } from 'react';
-
 import { useText } from '@/features/language/messages';
+import { withModifier } from '@/shared/utils/className';
 
 import { STAGES } from '../engine/stages';
 import { useGameStore } from '../store';
@@ -23,8 +22,8 @@ export function StageChain() {
             {STAGES.map((stage, index) => (
               <li
                 key={stage.level}
-                className={`stage-clock-item ${stage.level <= maxLevel ? 'stage-clock-item--reached' : ''}`}
-                style={{ '--angle': `${STEP_ANGLE * index}deg` } as CSSProperties}
+                className={withModifier('stage-clock-item', stage.level <= maxLevel && 'reached')}
+                style={{ '--angle': `${STEP_ANGLE * index}deg` }}
               >
                 <img src={stage.image} alt={stage.name} title={stage.name} />
                 <span className="stage-clock-score">{stage.score}</span>

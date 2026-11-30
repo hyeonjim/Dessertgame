@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useText } from '@/features/language/messages';
+import { withModifier } from '@/shared/utils/className';
 
 import { commentsQueryOptions, createReply, repliesQueryOptions } from '../api';
 import { CommentForm } from './CommentForm';
@@ -23,14 +24,9 @@ export function ReplyList({ commentId }: { commentId: number }) {
       {isPending && <p className="board-notice">{text.board.loading}</p>}
       {isError && <p className="form-error">{text.board.loadError}</p>}
       {replies?.map((reply) => (
-        <div
-          key={reply.id}
-          className={
-            reply.canDelete ? 'board-item board-reply board-reply--deletable' : 'board-reply'
-          }
-        >
+        <div key={reply.id} className={withModifier('board-reply', reply.canDelete && 'deletable')}>
           <p className="board-nickname">{reply.nickname ?? text.board.guest}</p>
-          <p className="board-text">{reply.content}</p>
+          <p className="multiline-text">{reply.content}</p>
           {reply.canDelete && (
             <DeleteCommentButton
               commentId={reply.id}

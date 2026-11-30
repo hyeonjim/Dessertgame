@@ -23,9 +23,6 @@ export const OVERFLOW_GRACE_MS = 500;
 /** 한 번 떨어뜨린 뒤 다음 재료를 떨어뜨릴 수 있을 때까지 기다리는 시간(ms) */
 export const DROP_COOLDOWN_MS = 500;
 
-/** 보드 위 재료 하나의 스냅샷: [단계, x, y, 각도(rad)]. 그리기와 대전 전송에 함께 쓴다. */
-export type BoardItem = [level: number, x: number, y: number, angle: number];
-
 /** 벽에 닿은 채 떨어뜨리면 마찰로 회전하며 튕기므로, 벽과 디저트 사이에 두는 간격 */
 const DROP_WALL_GAP = 1;
 

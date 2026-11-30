@@ -12,7 +12,7 @@ export function RankingPage() {
 
   return (
     <section className="page ranking-page">
-      <h1 className="page-title ranking-title">
+      <h1 className="ranking-title">
         <img src={trophyImage} alt="" className="ranking-trophy" />
         {text.ranking.title}
       </h1>

@@ -1,6 +1,7 @@
 import rank1Image from '@/assets/ranking/rank-1.webp';
 import rank2Image from '@/assets/ranking/rank-2.webp';
 import rank3Image from '@/assets/ranking/rank-3.webp';
+import { withModifier } from '@/shared/utils/className';
 
 /** 1~3등 별 메달 이미지 (금·은·동) */
 const RANK_MEDALS: Record<number, string> = {
@@ -15,7 +16,7 @@ export function RankBadge({ rank }: { rank: number }) {
   if (!medal) return <span className="rank-number">{rank}</span>;
 
   return (
-    <span className={`rank-medal rank-medal--${rank}`}>
+    <span className={withModifier('rank-medal', String(rank))}>
       <img src={medal} alt="" className="rank-medal-image" />
       <span className="rank-medal-number">{rank}</span>
     </span>

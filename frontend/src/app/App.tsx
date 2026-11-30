@@ -8,14 +8,16 @@ import { SoundControls } from '@/features/sound/components/SoundControls';
 import { useClickSound } from '@/features/sound/useClickSound';
 import { VisitorCount } from '@/features/visits/components/VisitorCount';
 import { BackIcon } from '@/shared/components/BackIcon';
+import { withModifier } from '@/shared/utils/className';
 
-/** 모든 페이지가 공유하는 레이아웃: 화면 오른쪽 위 끝 방문자 수, 상단(로고·소리 설정, 사용자 메뉴·한/영 스위치)과 본문 */
 /** 소리 버튼을 보여 줄 페이지 (배경음악·효과음이 나오는 곳) */
 const SOUND_PAGES = ['/play', '/battle'];
 
+/** 모든 페이지가 공유하는 레이아웃: 방문자 수, 상단(로고·소리 설정, 사용자 메뉴·한/영 스위치)과 본문 */
 export function App() {
   const { pathname } = useLocation();
   const text = useText();
+  const hasSound = SOUND_PAGES.includes(pathname);
   useClickSound();
 
   return (
@@ -24,7 +26,7 @@ export function App() {
       <header className="app-header">
         <div className="app-header-title">
           {/* 모바일 플레이·방 목록 화면에서는 로고 자리에 뒤로 가기 버튼을 둔다 (보이는 화면은 CSS에서 정한다) */}
-          {SOUND_PAGES.includes(pathname) && (
+          {hasSound && (
             <Link
               to="/"
               aria-label={text.app.back}
@@ -37,31 +39,30 @@ export function App() {
           <Link to="/" className="app-logo">
             <img src={logoImage} alt={text.app.logo} className="app-logo-image" />
           </Link>
-          {SOUND_PAGES.includes(pathname) && <SoundControls />}
+          {hasSound && <SoundControls />}
         </div>
         <div className="app-header-actions">
           <UserMenu />
           <LanguageSwitch />
           {/* 대전 화면에서는 보이지 않게 자리만 차지해, 사용자 메뉴·한/영 스위치가 메인 화면과 같은 위치에 온다 */}
-          {(pathname === '/' || pathname === '/battle') && (
-            <BoardButton className="board-button board-button--header" />
-          )}
+          {(pathname === '/' || pathname === '/battle') && <BoardButton place="header" />}
         </div>
       </header>
       <main className="app-main">
         <Outlet />
       </main>
       {/* 버그 제보 및 문의 버튼은 메인(로비) 화면에서만 보여 준다. 데스크톱은 헤더, 그보다 좁으면 여기 것이 보인다 */}
-      {pathname === '/' && <BoardButton className="board-button board-button--floating" />}
+      {pathname === '/' && <BoardButton place="floating" />}
     </div>
   );
 }
 
-function BoardButton({ className }: { className: string }) {
+/** 버그 제보 및 문의 게시판으로 가는 버튼 */
+function BoardButton({ place }: { place: 'header' | 'floating' }) {
   const text = useText();
 
   return (
-    <Link to="/board" className={className}>
+    <Link to="/board" className={withModifier('board-button', place)}>
       <PixelBubbleIcon />
       {text.board.title}
     </Link>

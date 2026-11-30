@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 
+import { randomInteger } from '@/shared/utils/number';
+
 import { BACKGROUND_MUSIC_TRACKS } from './sounds';
 import { useSoundStore } from './store';
 
@@ -13,8 +15,7 @@ export function useBackgroundMusic(active: boolean) {
 
   useEffect(() => {
     if (!active || !musicEnabled) return;
-    const trackIndex =
-      musicTrackIndex ?? Math.floor(Math.random() * BACKGROUND_MUSIC_TRACKS.length);
+    const trackIndex = musicTrackIndex ?? randomInteger(BACKGROUND_MUSIC_TRACKS.length);
     const track = BACKGROUND_MUSIC_TRACKS[trackIndex];
     if (!track) return;
     const music = new Audio(track.url);
