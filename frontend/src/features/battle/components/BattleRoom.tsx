@@ -51,7 +51,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
   const mySeat = room.seats[battle.mySeatIndex];
   const isFull = room.seats.every((seat) => seat !== null);
   // 방에 들어와 있는 동안(대기·카운트다운·대전·결과) 계속 배경음악을 튼다.
-  useBackgroundMusic(true);
+  useBackgroundMusic(true, 'battle');
 
   const seatScore = (seatIndex: SeatIndex) => {
     if (battle.result) return battle.result.scores[seatIndex];
@@ -141,7 +141,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
     <>
       {/* 배경은 battle-layout 바깥에 둔다. battle-layout의 transform(-translate-x-1/2) 안에 있으면
           fixed가 화면이 아니라 battle-layout 기준이 되어 배경이 잘린다. */}
-      <div className="play-background" aria-hidden />
+      <div className="play-background play-background--battle" aria-hidden />
       {/* 모바일: 헤더의 소리 버튼 왼쪽에 두는 뒤로 가기. 나가기 버튼과 똑같이 방 목록으로 돌아간다 */}
       <button
         type="button"

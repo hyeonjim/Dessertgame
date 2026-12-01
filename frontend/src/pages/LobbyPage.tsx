@@ -4,12 +4,13 @@ import { Link, useNavigate } from 'react-router';
 
 import multiplayButtonImage from '@/assets/buttons/multiplay.webp';
 import startButtonImage from '@/assets/buttons/start.webp';
-import gamepadIcon from '@/assets/icons/gamepad.png';
 import trophyImage from '@/assets/ranking/trophy.webp';
 import gameplayPreviewVideo from '@/assets/videos/gameplay-preview.mp4';
 import { meQueryOptions } from '@/features/auth/api';
 import { LoginModal } from '@/features/auth/components/LoginModal';
+import { HowToPlay } from '@/features/game/components/HowToPlay';
 import { useText } from '@/features/language/messages';
+import { PatchNotes } from '@/features/patch-notes/components/PatchNotes';
 import { RankingTable } from '@/features/ranking/components/RankingTable';
 import { RankingToast } from '@/features/ranking/components/RankingToast';
 import { Icon } from '@/shared/components/Icon';
@@ -45,19 +46,10 @@ export function LobbyPage() {
           aria-hidden
           className="lobby-preview-video"
         />
-        <div className="game-window lobby-intro">
-          <h2 className="game-window-bar lobby-intro-title">
-            <img src={gamepadIcon} alt="" className="lobby-intro-icon" />
-            {text.lobby.introTitle}
-          </h2>
-          <ol className="lobby-intro-steps">
-            {text.lobby.introSteps.map((step, index) => (
-              <li key={step} className="lobby-intro-step">
-                <span className="lobby-intro-step-number">{index + 1}</span>
-                {step}
-              </li>
-            ))}
-          </ol>
+        {/* 패치노트 버튼과 게임 방법. 모바일은 영상 위에 버튼 두 개로, 그보다 넓으면 영상 오른쪽에 둔다 */}
+        <div className="lobby-intro-area">
+          <PatchNotes />
+          <HowToPlay />
         </div>
       </div>
       <div className="lobby-menu">

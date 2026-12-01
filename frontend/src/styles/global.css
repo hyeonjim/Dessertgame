@@ -334,6 +334,10 @@
     @apply bg-butter;
   }
 
+  .round-button--background {
+    @apply bg-[#e6d4fb];
+  }
+
   .round-button--effects {
     @apply bg-[#bee5f7];
   }
@@ -412,17 +416,22 @@
 
   /* ── 배경 (혼자 하기, 방 목록, 대전 방) ──
    * 라벤더 → 분홍 → 복숭아 하늘 위에 배경 그림을 깐다.
-   * 혼자 하기는 그림을 PlayPage에서 랜덤으로 골라 CSS 변수로 넘기고, 투명도는 모두 0.5로 통일한다.
+   * 혼자 하기는 그림을 PlayPage에서 랜덤으로 골라 CSS 변수로 넘기고, 투명도는 모두 0.4로 통일한다.
    */
   .play-background {
     @apply pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh;
     background: linear-gradient(180deg, #e6d4fb 0%, #f5daf0 55%, #fde8da 100%);
 
     &::after {
-      @apply absolute inset-0 bg-cover bg-center opacity-50;
+      @apply absolute inset-0 bg-cover bg-center opacity-40;
       content: '';
       background-image: var(--play-background-image, url('../assets/backgrounds/play.webp'));
     }
+  }
+
+  /* 대전(방 목록·대전 방) 배경: 별이 뜬 달 표면 */
+  .play-background--battle {
+    --play-background-image: url('../assets/backgrounds/moon.webp');
   }
 
   /*
@@ -576,6 +585,33 @@
   /* 배경음악 버튼과 같은 노란 계열 카드. 모바일에서는 버튼이 화면 왼쪽에 있을 수 있어 버튼 왼쪽 끝에 맞춰 오른쪽으로 연다. */
   .sound-menu {
     @apply invisible absolute top-[calc(100%+0.5rem)] left-0 z-20 w-max rounded-2xl border-2 border-[#efd27c] bg-[#fffdf2] p-1.5 opacity-0 transition;
+  }
+
+  /* 배경 버튼 메뉴: 라벤더 카드. 목록은 작은 미리보기 그림과 이름 */
+  .sound-background .sound-menu {
+    @apply max-h-[calc(100dvh-6rem)] overflow-y-auto border-[#cdb4f2] bg-[#faf6ff];
+  }
+
+  /* 음악 목록용 노란 윗줄(.sound-track-list)보다 우선하도록 선택자를 더 구체적으로 쓴다 */
+  .sound-background .sound-background-list {
+    @apply mt-0 border-t-0 pt-0;
+  }
+
+  /* 글자 없이 미리보기 그림만 보여 준다. 고른 배경은 보라 테두리 */
+  .sound-background .sound-track-option {
+    @apply p-1 hover:bg-[#e6d4fb]/60;
+  }
+
+  .sound-background .sound-track-option--selected {
+    @apply bg-[#e6d4fb];
+  }
+
+  .sound-background-thumb {
+    @apply block aspect-video w-40 rounded-lg border-2 border-transparent object-cover;
+  }
+
+  .sound-background .sound-track-option--selected .sound-background-thumb {
+    @apply border-[#8b5cf6];
   }
 
   .sound-volume {
@@ -786,15 +822,22 @@
     @apply mt-2 space-y-6 pb-8 sm:mt-8 sm:space-y-8 sm:pb-0;
   }
 
-  /* 화면 전체를 덮는 파스텔 디저트 마을 배경. 글자가 잘 읽히도록 살짝 반투명하게 깐다. */
+  /* 화면 전체를 덮는 배경. 예전 대전 화면 배경(구름 그림 play.webp)을 그대로 옮겨 왔다:
+     라벤더 → 분홍 → 복숭아 하늘 위에 그림을 투명도 0.4로 깐다 (.play-background와 같은 방식) */
   .lobby-background {
-    @apply pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh bg-cover bg-center opacity-30;
-    background-image: url('../assets/backgrounds/lobby.svg');
+    @apply pointer-events-none fixed inset-x-0 top-0 -z-10 h-lvh;
+    background: linear-gradient(180deg, #e6d4fb 0%, #f5daf0 55%, #fde8da 100%);
+
+    &::after {
+      @apply absolute inset-0 bg-cover bg-center opacity-40;
+      content: '';
+      background-image: url('../assets/backgrounds/play.webp');
+    }
   }
 
-  /* 영상과 게임 설명. sm 이상에서만 영상 오른쪽에 설명을 둔다 (모바일은 메뉴 버튼이 밀리지 않게 숨김) */
+  /* 영상과 게임 설명. 모바일은 영상 위에 버튼 두 개, sm 이상은 영상 오른쪽에 설명을 둔다 */
   .lobby-preview {
-    @apply flex items-center justify-center gap-10;
+    @apply flex flex-col-reverse items-center justify-center gap-5 sm:flex-row sm:gap-10;
   }
 
   /* 메뉴 위에서 소리 없이 반복 재생하는 플레이 영상. 원본(798px)보다 작게(모바일은 더 작게), 모서리는 둥글게 */
@@ -802,9 +845,33 @@
     @apply w-full max-w-[300px] rounded-3xl sm:max-w-[400px];
   }
 
-  /* 게임 방법 창 */
+  /* 게임 방법 창 + 그 위의 패치노트 버튼. 모바일은 두 버튼을 한 줄에 두고, 창은 버튼 줄 아래(영상 위)에 띄운다 */
+  .lobby-intro-area {
+    @apply relative z-20 grid w-full max-w-md grid-cols-2 gap-3 sm:z-auto sm:block;
+  }
+
+  /* 게임 방법 창. 모바일은 버튼을 눌러 열었을 때만 보인다 */
   .lobby-intro {
-    @apply hidden w-full max-w-md sm:block;
+    @apply w-full max-sm:absolute max-sm:top-[calc(100%+0.75rem)] max-sm:left-0 max-sm:hidden max-sm:animate-pop;
+  }
+
+  .lobby-intro--open {
+    @apply max-sm:block;
+  }
+
+  /* 게임 방법 버튼 (모바일). 패치노트 버튼과 같은 모양에 게임 방법 창의 보라색 */
+  .how-to-play-button {
+    @apply flex w-full items-center justify-center gap-1 rounded-full border-3 border-grape bg-[#b0a4fd] px-1 py-1.5 shadow-[0_4px_0_var(--color-grape)] transition active:translate-y-1 active:shadow-none aria-expanded:translate-y-1 aria-expanded:shadow-none sm:hidden;
+  }
+
+  .how-to-play-button-icon {
+    @apply h-6 w-auto shrink-0 drop-shadow-[0_0_1.5px_white] select-none;
+  }
+
+  .how-to-play-button-text {
+    @apply text-[14px] font-bold tracking-wider whitespace-nowrap text-white;
+    -webkit-text-stroke: 5px var(--color-amethyst);
+    paint-order: stroke fill;
   }
 
   /* 제목 막대: 흰 글자 + 보라 외곽선. 외곽선을 글자 뒤에 그려 매끈하게 */
@@ -831,6 +898,205 @@
   /* 단계 번호: 보라 동그라미 */
   .lobby-intro-step-number {
     @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-[#b59cf0] text-sm text-white shadow-[0_2px_0_var(--color-grape)];
+  }
+
+  /* ── 패치노트 (게임 방법 창 위) ──
+   * 얇은 라인아트 + 핑크·라벤더 파스텔: 흰 면에 가는 라일락 선, 연보라 단색 머리, 넓은 자간의 라벨, 별 아이콘
+   */
+  .patch-notes {
+    @apply flex sm:relative sm:z-20 sm:mb-10;
+  }
+
+  /* 말랑한 게임 버튼: 보라와 분홍 사이의 파스텔 면(#d6a8f0) + 자주빛 보라 테두리(#b26ac9) + 아래 납작한 그림자.
+     누르면(열려 있으면) 꾹 눌린 것처럼 내려간다. 케이크 아이콘은 살짝 기울이고, 올리면 흔들린다. */
+  .patch-notes-button {
+    @apply flex items-center gap-4 rounded-full border-3 border-[#c882df] bg-[#ddb2f7] py-2 pr-6 pl-4 max-sm:w-full max-sm:justify-center max-sm:gap-1 max-sm:px-1 max-sm:py-1.5 shadow-[0_4px_0_#b26ac9] transition hover:-translate-y-0.5 hover:bg-[#ddb5f3] hover:shadow-[0_6px_0_#b26ac9] active:translate-y-1 active:shadow-[0_0_0_#b26ac9] aria-expanded:translate-y-1 aria-expanded:bg-[#cb9aea] aria-expanded:shadow-[0_0_0_#b26ac9];
+
+    &:hover .patch-notes-button-icon {
+      @apply rotate-6 scale-110;
+    }
+  }
+
+  /* 케이크 아이콘. 보라 면에 묻히지 않게 흰 테두리를 두른다 (게임 방법 아이콘과 같은 방식) */
+  .patch-notes-button-icon {
+    @apply h-6 w-auto shrink-0 -rotate-8 sm:h-8 drop-shadow-[0_0_1.5px_white] transition-transform select-none;
+  }
+
+  /* 게임 방법 제목처럼 흰 글자 + 외곽선 (버튼 색에 맞춘 자주빛 보라).
+     -webkit-text-stroke는 모서리가 각지게 나와서, 글자 둘레를 촘촘히(반지름 2.5px 32방향 + 1.5px·0.75px 안쪽 고리)
+     두른 text-shadow에 0.4px 흐림을 더해 둥글고 매끄러운 외곽선을 만든다 */
+  .patch-notes-button-text {
+    @apply text-[14px] font-bold tracking-wider whitespace-nowrap text-white sm:text-base;
+    text-shadow:
+      2.5px 0px 0.4px #a24cb8,
+      2.45px 0.49px 0.4px #a24cb8,
+      2.31px 0.96px 0.4px #a24cb8,
+      2.08px 1.39px 0.4px #a24cb8,
+      1.77px 1.77px 0.4px #a24cb8,
+      1.39px 2.08px 0.4px #a24cb8,
+      0.96px 2.31px 0.4px #a24cb8,
+      0.49px 2.45px 0.4px #a24cb8,
+      0px 2.5px 0.4px #a24cb8,
+      -0.49px 2.45px 0.4px #a24cb8,
+      -0.96px 2.31px 0.4px #a24cb8,
+      -1.39px 2.08px 0.4px #a24cb8,
+      -1.77px 1.77px 0.4px #a24cb8,
+      -2.08px 1.39px 0.4px #a24cb8,
+      -2.31px 0.96px 0.4px #a24cb8,
+      -2.45px 0.49px 0.4px #a24cb8,
+      -2.5px 0px 0.4px #a24cb8,
+      -2.45px -0.49px 0.4px #a24cb8,
+      -2.31px -0.96px 0.4px #a24cb8,
+      -2.08px -1.39px 0.4px #a24cb8,
+      -1.77px -1.77px 0.4px #a24cb8,
+      -1.39px -2.08px 0.4px #a24cb8,
+      -0.96px -2.31px 0.4px #a24cb8,
+      -0.49px -2.45px 0.4px #a24cb8,
+      0px -2.5px 0.4px #a24cb8,
+      0.49px -2.45px 0.4px #a24cb8,
+      0.96px -2.31px 0.4px #a24cb8,
+      1.39px -2.08px 0.4px #a24cb8,
+      1.77px -1.77px 0.4px #a24cb8,
+      2.08px -1.39px 0.4px #a24cb8,
+      2.31px -0.96px 0.4px #a24cb8,
+      2.45px -0.49px 0.4px #a24cb8,
+      1.5px 0px 0.4px #a24cb8,
+      1.39px 0.57px 0.4px #a24cb8,
+      1.06px 1.06px 0.4px #a24cb8,
+      0.57px 1.39px 0.4px #a24cb8,
+      0px 1.5px 0.4px #a24cb8,
+      -0.57px 1.39px 0.4px #a24cb8,
+      -1.06px 1.06px 0.4px #a24cb8,
+      -1.39px 0.57px 0.4px #a24cb8,
+      -1.5px 0px 0.4px #a24cb8,
+      -1.39px -0.57px 0.4px #a24cb8,
+      -1.06px -1.06px 0.4px #a24cb8,
+      -0.57px -1.39px 0.4px #a24cb8,
+      0px -1.5px 0.4px #a24cb8,
+      0.57px -1.39px 0.4px #a24cb8,
+      1.06px -1.06px 0.4px #a24cb8,
+      1.39px -0.57px 0.4px #a24cb8,
+      0.75px 0px 0.4px #a24cb8,
+      0.53px 0.53px 0.4px #a24cb8,
+      0px 0.75px 0.4px #a24cb8,
+      -0.53px 0.53px 0.4px #a24cb8,
+      -0.75px 0px 0.4px #a24cb8,
+      -0.53px -0.53px 0.4px #a24cb8,
+      0px -0.75px 0.4px #a24cb8,
+      0.53px -0.53px 0.4px #a24cb8;
+  }
+
+  /* 버튼 바로 아래(왼쪽 맞춤)에 뜨는 창. 위쪽 꼬리가 버튼을 가리킨다 */
+  .patch-notes-panel {
+    @apply absolute top-[calc(100%+0.75rem)] left-0 w-full origin-top-left animate-pop lg:w-[30rem] rounded-[1.4rem] border-2 border-lilac bg-white;
+
+    &::before {
+      @apply absolute -top-[9px] left-7 size-4 rotate-45 border-t-2 border-l-2 border-lilac bg-[#f6e8fb];
+      content: '';
+    }
+  }
+
+  /* 머리: 목록 버튼 | ‹ #번호 › | (같은 폭 빈칸) */
+  .patch-notes-head {
+    @apply flex items-center justify-between gap-2 rounded-t-[1.3rem] border-b-2 border-dashed border-lilac/70 bg-[#f7ecfc] px-3 py-2.5;
+  }
+
+  .patch-notes-icon-button {
+    @apply flex size-9 shrink-0 items-center justify-center rounded-xl border-2 border-lilac bg-white text-orchid transition-colors hover:border-orchid  aria-pressed:bg-[#e4b7f8] aria-pressed:text-white;
+  }
+
+  .patch-notes-icon-spacer {
+    @apply size-9 shrink-0;
+  }
+
+  .patch-notes-icon {
+    @apply size-5;
+  }
+
+  .patch-notes-nav {
+    @apply flex items-center gap-3;
+  }
+
+  .patch-notes-number {
+    @apply min-w-14 text-center text-base font-bold tracking-[0.12em] text-mulberry tabular-nums [text-shadow:2px_2px_0_#fff];
+  }
+
+  .patch-notes-head-label {
+    @apply text-base font-bold tracking-[0.3em] text-mulberry [text-shadow:2px_2px_0_#fff];
+  }
+
+  /* 얇은 선 동그라미 화살표. 올리면 살짝 떠오르고, 끝에 닿으면 흐려진다 */
+  .patch-notes-arrow {
+    @apply flex size-8 items-center justify-center rounded-full border-[1.5px] border-orchid/60 bg-white/80 text-orchid transition hover:-translate-y-0.5 hover:border-orchid hover:bg-white active:translate-y-0 disabled:pointer-events-none disabled:opacity-30;
+  }
+
+  .patch-notes-arrow-icon {
+    @apply size-4;
+  }
+
+  /* 본문: 별 아이콘 목록 + 아래에 날짜.
+     내용 위(pt-5)와 내용 아래~점선(mt-5)을 같게, 날짜 위(pt-4)와 아래(pb-4)를 같게 둔다 */
+  .patch-notes-body {
+    @apply px-4 py-4 sm:px-6 sm:py-10;
+  }
+
+  .patch-notes-lines {
+    @apply space-y-2.5 px-2 py-2 sm:py-4;
+  }
+
+  .patch-notes-line {
+    @apply flex items-start gap-2 text-[15px] leading-relaxed font-medium break-keep text-plum sm:text-[20px];
+  }
+
+  .patch-notes-line-icon {
+    @apply mt-1 size-4 shrink-0 fill-[#fde4ef] text-peony sm:size-5;
+  }
+
+  .patch-notes-date {
+    @apply mt-3 block border-t border-dashed border-lilac/70 pt-3 text-right text-[13px] font-bold tracking-[0.2em] text-gray-400 tabular-nums sm:mt-5 sm:pt-4 sm:text-[16px];
+  }
+
+  /* 목록: 한 페이지 5개. 글 수가 모자라도 높이가 그대로이도록 최소 높이를 둔다 */
+  .patch-notes-body--list {
+    @apply px-3 pt-3 pb-4;
+  }
+
+  .patch-notes-list {
+    @apply min-h-56 space-y-1;
+  }
+
+  .patch-notes-list-item {
+    @apply flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors hover:bg-[#fbf0fd];
+  }
+
+  /* 지금 보던 글 */
+  .patch-notes-list-item--current {
+    @apply bg-[#f6e8fb];
+  }
+
+  /* 목록은 제목(#번호)만 보여 주고 날짜는 오른쪽 끝에 둔다 */
+  .patch-notes-list-number {
+    @apply flex-1 font-bold tracking-wider text-mulberry tabular-nums;
+  }
+
+  .patch-notes-list-date {
+    @apply shrink-0 text-xs tracking-wider text-orchid/70 tabular-nums;
+  }
+
+  .patch-notes-pages {
+    @apply mx-3 mt-2 flex items-center justify-center gap-3 border-t border-dashed border-lilac/70 pt-3;
+  }
+
+  .patch-notes-page-dots {
+    @apply flex items-center gap-1.5;
+  }
+
+  .patch-notes-page {
+    @apply size-7 rounded-full text-xs font-bold text-orchid/70 transition-colors hover:bg-[#fbf0fd];
+  }
+
+  .patch-notes-page--current {
+    @apply bg-[#ecd3f5] text-mulberry hover:bg-[#ecd3f5];
   }
 
   /* 모바일: 두 버튼을 한 줄에 / sm 이상: 넓게 띄운 큰 버튼 */
@@ -1101,7 +1367,7 @@
   /* 헤더와의 위쪽 여백을 줄이려고 살짝 끌어올린다.
      보드 너비를 넘으면 모바일 브라우저가 페이지를 축소해 아래에 흰 여백이 생기고 화면이 좌우로 밀리므로, 보드 너비 안에 둔다. */
   .play-hud {
-    @apply -mt-4 flex w-(--mobile-board-width) items-end justify-between lg:hidden;
+    @apply -mt-4 grid w-(--mobile-board-width) grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end lg:hidden;
   }
 
   /* 점수와 다음 재료는 HUD 위쪽에 맞춰, 합체 순서 원 크기와 상관없이 뒤로 가기 줄 바로 아래에 둔다 */
@@ -1109,9 +1375,13 @@
     @apply flex flex-col items-center gap-1 self-start pt-2;
   }
 
-  /* 점수와 다음 재료 사이를 넓힌다 */
+  /* 3칸 격자: 다음 재료는 가운데 칸이라 항상 HUD 한가운데에 온다. 점수는 왼쪽 칸에서 살짝 안쪽(오른쪽)으로 둔다 */
   .play-hud-item:first-child {
-    @apply mr-8;
+    @apply justify-self-start pl-4;
+  }
+
+  .play-hud-item:nth-child(2) {
+    @apply justify-self-center;
   }
 
   .play-hud-label {
@@ -1132,9 +1402,10 @@
   }
 
   /* 다음 재료 오른쪽의 합체 순서: 제목·카드 배경 없이 원만.
-     점수·다음 비눗방울과 가운데 높이가 맞게 위로 옮긴다. 좁은 폰에서는 보드 너비를 넘지 않게 원이 작아진다 */
+     점수·다음 비눗방울과 가운데 높이가 맞게 위로 옮긴다. 좁은 폰에서는 보드 너비를 넘지 않게 원이 작아진다.
+     오른쪽으로 0.75rem 더 옮긴다. 앱 좌우 여백(px-4 = 1rem) 안이라 화면 밖으로 넘치지 않는다 */
   .play-hud-chain {
-    @apply aspect-square w-38 min-w-0 -translate-y-5 self-start;
+    @apply aspect-square w-full max-w-38 min-w-0 translate-x-3 -translate-y-5 justify-self-end self-start;
 
     & .stage-chain-card {
       @apply bare size-full rounded-none;

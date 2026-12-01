@@ -28,7 +28,7 @@ export function RoomList({ rooms, error, onJoin }: RoomListProps) {
 
   return (
     <section className="room-lobby">
-      <div className="play-background" aria-hidden />
+      <div className="play-background play-background--battle" aria-hidden />
       <header className="room-lobby-header">
         <h1 className="room-lobby-title">
           <CrossedSwordsIcon />

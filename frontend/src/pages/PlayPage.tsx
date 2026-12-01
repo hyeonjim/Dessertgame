@@ -1,11 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
-import beachBackground from '@/assets/backgrounds/beach.webp';
-import meadowBackground from '@/assets/backgrounds/meadow.webp';
-import nightBackground from '@/assets/backgrounds/night.webp';
-import cloudBackground from '@/assets/backgrounds/play.webp';
 import { meQueryOptions } from '@/features/auth/api';
+import { PLAY_BACKGROUNDS } from '@/features/background/backgrounds';
+import { useBackgroundStore } from '@/features/background/store';
 import { finishGame, startGame } from '@/features/game/api';
 import { GameCanvas } from '@/features/game/components/GameCanvas';
 import { MobileHud } from '@/features/game/components/MobileHud';
@@ -27,9 +25,6 @@ function randomSeed() {
   return randomInteger(2 ** 32);
 }
 
-/** 플레이 배경 후보. 투명도는 CSS(.play-background)에서 0.5로 일괄 적용한다. */
-const PLAY_BACKGROUNDS = [cloudBackground, beachBackground, meadowBackground, nightBackground];
-
 function pickBackground() {
   return PLAY_BACKGROUNDS[randomInteger(PLAY_BACKGROUNDS.length)];
 }
@@ -45,11 +40,15 @@ export function PlayPage() {
   const score = useGameStore((state) => state.score);
   const text = useText();
   const viewport = useZoomFreeViewport();
-  // 처음 들어올 때, 그리고 '다시 하기'를 누를 때마다 배경을 새로 뽑는다
-  const [background, setBackground] = useState(pickBackground);
+  // 랜덤 배경: 처음 들어올 때, 그리고 '다시 하기'를 누를 때마다 새로 뽑는다
+  const [randomBackground, setRandomBackground] = useState(pickBackground);
+  // 배경 버튼에서 고른 배경이 있으면 그것을, 없으면(랜덤) 뽑아 둔 배경을 쓴다
+  const selectedBackgroundId = useBackgroundStore((state) => state.backgroundId);
+  const background =
+    PLAY_BACKGROUNDS.find((candidate) => candidate.id === selectedBackgroundId) ?? randomBackground;
   /** 이번 판 점수가 판을 시작할 때의 최고 점수를 넘었는지 (게임 오버 창의 '최고 기록!' 배지) */
   const [isNewBest, setIsNewBest] = useState(false);
-  useBackgroundMusic(status === 'playing');
+  useBackgroundMusic(status === 'playing', 'single');
 
   useEffect(() => {
     const gamePromise = startGame().catch(() => null);
@@ -69,9 +68,11 @@ export function PlayPage() {
     });
   }, [seed, queryClient]);
 
+  if (!background) return null;
+
   return (
     <section
-      className={withModifier('play-layout', background === nightBackground && 'dark')}
+      className={withModifier('play-layout', background.dark && 'dark')}
       style={{
         '--view-width': `${viewport.width}px`,
         '--view-height': `${viewport.height}px`,
@@ -80,7 +81,7 @@ export function PlayPage() {
       <div
         className="play-background"
         aria-hidden
-        style={{ '--play-background-image': `url(${background})` }}
+        style={{ '--play-background-image': `url(${background.url})` }}
       />
       <MobileHud />
       <RankingToast />
@@ -113,7 +114,7 @@ export function PlayPage() {
                   onClick={() => {
                     setIsNewBest(false);
                     setSeed(randomSeed());
-                    setBackground(pickBackground());
+                    setRandomBackground(pickBackground());
                   }}
                   className="game-button game-button--purple game-over-button"
                 >

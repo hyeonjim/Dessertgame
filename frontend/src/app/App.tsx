@@ -41,7 +41,13 @@ export function App() {
           <Link to="/" className="app-logo">
             <img src={logoImage} alt={text.app.logo} className="app-logo-image" />
           </Link>
-          {hasSound && <SoundControls />}
+          {/* 화면을 옮기면 열려 있던 메뉴가 닫히도록 key로 새로 그린다 */}
+          {hasSound && (
+            <SoundControls
+              key={pathname}
+              musicMode={pathname === '/battle' ? 'battle' : 'single'}
+            />
+          )}
         </div>
         <div className="app-header-actions">
           <UserMenu />
