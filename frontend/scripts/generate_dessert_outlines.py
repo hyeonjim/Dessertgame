@@ -26,6 +26,10 @@ ALPHA_THRESHOLD = 128
 MARGIN = 3
 # 꼭짓점을 줄일 때 허용하는 오차 (SIZE 기준 px). MARGIN보다 작아야 여유가 남는다.
 SIMPLIFY_TOLERANCE = 2.0
+# 아래 끝이 뾰족한 단계 (하트, 딸기)
+POINTED_STAGES = {1, 4}
+# 뾰족한 끝을 튀어나오게 하는 길이 (끝의 평평한 폭에 대한 비율)
+TIP_RATIO = 0.15
 
 
 def load_mask(path: Path) -> np.ndarray:
@@ -133,6 +137,17 @@ def centroid(points: list[tuple[float, float]]) -> tuple[float, float]:
     return center_x / (3 * area), center_y / (3 * area)
 
 
+def sharpen_tip(points: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """아래 끝의 평평한 변에서 무게중심 바로 밑을 튀어나오게 한다. 평평하면 그 변으로 서서 넘어지지 않는다."""
+    center_x, _ = centroid(points)
+    index = max(range(len(points)), key=lambda i: points[i][1] + points[(i + 1) % len(points)][1])
+    (ax, ay), (bx, by) = points[index], points[(index + 1) % len(points)]
+    if not min(ax, bx) < center_x < max(ax, bx):
+        raise ValueError("아래 끝이 무게중심 바로 밑에 있지 않습니다")
+    tip_y = ay + (by - ay) * (center_x - ax) / (bx - ax) + abs(bx - ax) * TIP_RATIO
+    return points[: index + 1] + [(center_x, tip_y)] + points[index + 1 :]
+
+
 def main() -> None:
     entries = []
     for level in range(1, STAGE_COUNT + 1):
@@ -143,6 +158,8 @@ def main() -> None:
         # 픽셀 계단을 이웃 모서리의 중점으로 펴서 매끈한 선으로 만든 뒤 줄인다.
         smooth = [((ax + bx) / 2, (ay + by) / 2) for (ax, ay), (bx, by) in zip(corners, corners[1:] + corners[:1])]
         outline = [((x - half) / half, (y - half) / half) for x, y in simplify(smooth, SIMPLIFY_TOLERANCE)]
+        if level in POINTED_STAGES:
+            outline = sharpen_tip(outline)
         center_x, center_y = centroid(outline)
         vertices = ", ".join(f"[{x - center_x:.3f}, {y - center_y:.3f}]" for x, y in outline)
         entries.append(

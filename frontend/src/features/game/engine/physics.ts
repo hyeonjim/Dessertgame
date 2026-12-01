@@ -99,6 +99,19 @@ Resolver.preSolvePosition = (pairs) => {
   preSolvePosition(pairs);
 };
 
+/**
+ * 처음 생긴 재료가 흐트러지는 각도(rad)의 최소·최대. 모두 똑바로 생기면 하트·딸기가 늘 같은 쪽으로 넘어지고,
+ * 0에 너무 가까우면 끝으로 균형을 잡고 선다. 넘어뜨리는 힘이 아니라 넘어질 방향만 정할 만큼 작게 둔다.
+ */
+const MIN_START_TILT = Math.PI / 180;
+const MAX_START_TILT = Math.PI / 90;
+
+/** 왼쪽이나 오른쪽으로 살짝 흐트러진 각도 */
+function randomTilt(): number {
+  const tilt = MIN_START_TILT + Math.random() * (MAX_START_TILT - MIN_START_TILT);
+  return Math.random() < 0.5 ? -tilt : tilt;
+}
+
 /** 보드 위 재료 하나 */
 interface Item {
   body: Matter.Body;
@@ -252,6 +265,7 @@ export class GamePhysics {
       overSince: null,
     };
     setItemScale(item, scale);
+    Body.setAngle(body, randomTilt());
     this.items.set(body.id, item);
     Composite.add(this.engine.world, body);
   }
