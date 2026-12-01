@@ -15,6 +15,7 @@ import { IS_ITCH_BUILD } from '@/shared/config/itch';
 import { KAKAO_LOGIN_URL, loginAsGuest, meQueryOptions, suggestGuestNickname } from '../api';
 
 import { NicknameInput } from './NicknameInput';
+import { WarningIcon } from './WarningIcon';
 
 /**
  * 카카오싱크 공식 버튼 이미지. 비율·색·문구를 바꾸면 안 된다.
@@ -123,6 +124,10 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
                 {text.login.continueYes}
               </button>
             </div>
+            <p className="login-warning">
+              <WarningIcon className="login-warning-icon" />
+              {text.login.continueWarning}
+            </p>
           </div>
         ) : defaultNickname !== null ? (
           <form onSubmit={handleSubmit} className="login-form">
@@ -132,6 +137,7 @@ export function LoginModal({ open, onClose, onLoggedIn }: LoginModalProps) {
               defaultValue={defaultNickname}
               autoFocus
             />
+            <p className="login-hint">{text.login.continueHint}</p>
             <button
               type="submit"
               disabled={guestLogin.isPending}

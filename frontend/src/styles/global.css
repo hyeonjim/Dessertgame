@@ -882,6 +882,20 @@
     @apply space-y-3;
   }
 
+  /* 닉네임 칸 아래 안내 글. 시작하기 버튼과는 넓게 띄운다 */
+  .login-hint {
+    @apply mb-6 text-xs break-keep text-gray-500;
+  }
+
+  /* 이어하기 버튼 아래 주의 글 */
+  .login-warning {
+    @apply flex items-center justify-center gap-1 text-xs break-keep text-coral-dark;
+  }
+
+  .login-warning-icon {
+    @apply size-4 shrink-0;
+  }
+
   /* 이전 기록을 이어서 할지 묻는 글과 버튼. 단어 중간에서 줄이 바뀌지 않게 한다 */
   .login-question {
     @apply text-sm break-keep whitespace-pre-line;
