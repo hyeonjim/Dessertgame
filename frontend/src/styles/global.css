@@ -645,7 +645,7 @@
 
   /* 연분홍. 올리면 화살표가 밀려 나간다 */
   .jelly-button--logout {
-    @apply focus-ring-[#f5a3aa];
+    @apply focus-ring-[#f5a3aa] mr-1;
     --glow: rgb(238 143 151 / 0.4);
   }
 
