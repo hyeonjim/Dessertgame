@@ -25,9 +25,22 @@ export const BACKGROUND_MUSIC_TRACKS = [
   { url: backgroundMusic5Url, volume: 0.15 },
 ];
 
+// iOS에서는 Audio의 volume을 바꿀 수 없어서, 소리 크기를 GainNode로 조절한다.
+// 배경음악의 AudioContext는 음악이 멈출 때 함께 멈추므로, 효과음은 따로 둔다.
+const effectContext = new AudioContext();
+
+function resumeEffectContext() {
+  effectContext.resume().catch(() => {});
+}
+
+// 터치 기기에서는 화면을 누른 적이 있어야, 누르지 않고 나는 효과음(대전 시작 등)이 들린다.
+document.addEventListener('pointerup', resumeEffectContext);
+
 function createEffect(url: string, volume: number, startSeconds = 0) {
   const sound = new Audio(url);
-  sound.volume = volume;
+  const gain = effectContext.createGain();
+  gain.gain.value = volume;
+  effectContext.createMediaElementSource(sound).connect(gain).connect(effectContext.destination);
   return { sound, startSeconds };
 }
 
@@ -54,6 +67,7 @@ export function playEffect(name: keyof typeof EFFECTS) {
   if (!useSoundStore.getState().effectsEnabled) return;
   const { sound, startSeconds } = EFFECTS[name];
   sound.currentTime = startSeconds;
+  resumeEffectContext();
   // 브라우저가 소리를 막으면(사용자가 아직 페이지를 누르지 않은 경우 등) 조용히 넘어간다.
   sound.play().catch(() => {});
 }
