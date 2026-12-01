@@ -11,6 +11,14 @@ export interface PatchNote {
 /** 패치노트. 최신 글이 맨 앞에 온다. */
 export const PATCH_NOTES: readonly PatchNote[] = [
   {
+    no: 18,
+    date: '2026-12-01',
+    lines: [
+      '배틀 전용 배경음악 3곡이 추가됐어요.',
+      '혼자 하기에서 배경 이미지를 골라 바꿀 수 있어요.',
+    ],
+  },
+  {
     no: 17,
     date: '2026-12-01',
     lines: ['닉네임 중복이 금지되고, 비회원도 쓰던 닉네임으로 이전 기록을 이어 할 수 있어요.'],
