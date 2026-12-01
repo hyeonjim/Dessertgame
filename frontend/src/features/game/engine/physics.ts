@@ -16,7 +16,7 @@ import {
 import { merge } from './rules';
 import { getOutline, getStage } from './stages';
 
-const { Bodies, Body, Common, Composite, Engine, Events } = Matter;
+const { Bodies, Body, Common, Composite, Engine, Events, Resolver, Vector } = Matter;
 
 // 별·하트처럼 오목한 외곽선을 볼록 조각 여러 개로 나눠 충돌체로 만들 수 있게 한다.
 Common.setDecomp(decomp);
@@ -44,6 +44,60 @@ const POSITION_ITERATIONS = 14;
 
 /** 한 간격 안에서 충돌 속도를 푸는 횟수(기본 4). 겹침을 더 밀어내는 만큼 튕김도 같이 안정시킨다. */
 const VELOCITY_ITERATIONS = 8;
+
+/** 조각들이 이보다 깊이(px) 겹친 채 서로 반대로 밀면 끼인 것으로 본다. 얕게 맞물린 정상 접촉은 건드리지 않는다. */
+const STUCK_DEPTH = 2;
+
+/** 두 조각의 밀어내는 방향 내적이 이보다 작으면 서로 반대로 미는 것으로 본다. */
+const OPPOSING_DOT = -0.3;
+
+/** 재료 한 쌍의 조각 접촉 중 깊이 겹친 채 서로 반대로 미는 것이 있는지 */
+function isStuck(pairs: Matter.Pair[]): boolean {
+  const deepNormals = pairs
+    .filter(({ collision }) => collision.depth > STUCK_DEPTH)
+    .map(({ collision: { normal, parentA, parentB } }) =>
+      // 접촉마다 A와 B가 뒤바뀔 수 있어, id가 작은 재료 기준으로 방향을 맞춘다.
+      parentA.id < parentB.id ? normal : Vector.neg(normal),
+    );
+  return deepNormals.some((normal) =>
+    deepNormals.some((other) => Vector.dot(normal, other) < OPPOSING_DOT),
+  );
+}
+
+/** 끼인 재료 쌍에서 두 재료의 중심을 더 가깝게 미는 접촉을 이번 간격 동안 끈다. */
+function releaseStuckPairs(pairs: Matter.Pair[]) {
+  const pairsByItems = new Map<string, Matter.Pair[]>();
+  for (const pair of pairs) {
+    const { parentA, parentB } = pair.collision;
+    if (!pair.isActive || parentA.isStatic || parentB.isStatic) continue;
+    const key = `${Math.min(parentA.id, parentB.id)}-${Math.max(parentA.id, parentB.id)}`;
+    const itemPairs = pairsByItems.get(key);
+    if (itemPairs) itemPairs.push(pair);
+    else pairsByItems.set(key, [pair]);
+  }
+
+  for (const itemPairs of pairsByItems.values()) {
+    if (!isStuck(itemPairs)) continue;
+    // normal은 A가 밀려나는 방향이다. 그 방향이 B에서 A로 가는 쪽이 아니면 두 재료를 더 겹치게 민다.
+    const inwardPairs = itemPairs.filter(
+      ({ collision: { normal, parentA, parentB } }) =>
+        Vector.dot(normal, Vector.sub(parentA.position, parentB.position)) <= 0,
+    );
+    // 모두 끄면 밀어낼 힘이 없어지므로, 바깥으로 미는 접촉이 남을 때만 끈다.
+    if (inwardPairs.length === itemPairs.length) continue;
+    for (const pair of inwardPairs) pair.isActive = false;
+  }
+}
+
+/**
+ * matter-js는 볼록 조각마다 따로 미는 방향을 정해, 깊이 겹치면 조각끼리 반대로 밀며 낀 채 멈춘다.
+ * 이벤트로는 충돌을 찾은 뒤 겹침을 풀기 전에 매번 끼어들 수 없어, 겹침을 풀기 직전에 부르는 함수를 감싼다.
+ */
+const preSolvePosition = Resolver.preSolvePosition.bind(Resolver);
+Resolver.preSolvePosition = (pairs) => {
+  releaseStuckPairs(pairs);
+  preSolvePosition(pairs);
+};
 
 /** 보드 위 재료 하나 */
 interface Item {
