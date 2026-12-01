@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 
 import type { ClassNameProps, ModalControlProps } from '@/types/common';
 
@@ -9,9 +9,23 @@ interface ModalProps extends ModalControlProps, ClassNameProps {
   children: ReactNode;
 }
 
+/** 창 바깥(어두운 영역)에서 생긴 마우스·터치인지. 창 안쪽 여백도 target은 dialog라 좌표로 가린다. */
+function isOutsideDialog({
+  target,
+  currentTarget,
+  clientX,
+  clientY,
+}: MouseEvent<HTMLDialogElement>) {
+  if (target !== currentTarget) return false;
+  const { left, right, top, bottom } = currentTarget.getBoundingClientRect();
+  return clientX < left || clientX > right || clientY < top || clientY > bottom;
+}
+
 /** 모달 창 (<dialog>). 바깥을 누르거나 Esc를 누르면 닫힌다. */
 export function Modal({ open, onClose, className, label, children }: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  // 창 안에서 글자를 끌어 선택하다 바깥에서 떼도 click이 생기므로, 누르기 시작한 곳을 기억한다.
+  const pressedOutsideRef = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -23,7 +37,13 @@ export function Modal({ open, onClose, className, label, children }: ModalProps)
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      onPointerDown={(e) => {
+        pressedOutsideRef.current = isOutsideDialog(e);
+      }}
+      onClick={(e) => {
+        if (pressedOutsideRef.current && isOutsideDialog(e)) e.currentTarget.close();
+        pressedOutsideRef.current = false;
+      }}
       className={className}
       aria-label={label}
     >
