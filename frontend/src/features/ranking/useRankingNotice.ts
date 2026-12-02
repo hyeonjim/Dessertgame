@@ -8,7 +8,7 @@ import type { RankingNotice } from '@/types/api';
 import { RANKINGS_QUERY_KEY } from './api';
 
 /** 알림창을 띄워 두는 시간 */
-const TOAST_DURATION_MS = 3000;
+const TOAST_DURATION_MS = 5000;
 /** 연결이 끊겼을 때 다시 연결하기까지 기다리는 시간 */
 const RECONNECT_DELAY_MS = 3000;
 
