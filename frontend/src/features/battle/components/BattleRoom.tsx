@@ -252,7 +252,11 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
                   </p>
                 )}
                 {battle.isSpectator ? (
-                  <button type="button" onClick={battle.sit} className={withModifier('game-button', 'purple')}>
+                  <button
+                    type="button"
+                    onClick={battle.sit}
+                    className={withModifier('game-button', 'purple')}
+                  >
                     {text.battleRoom.join}
                   </button>
                 ) : (
