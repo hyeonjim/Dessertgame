@@ -79,6 +79,7 @@ export interface ChatMessage {
 export type ClientMessage =
   | { type: 'room.join'; payload: { roomId: number } }
   | { type: 'room.leave'; payload?: undefined }
+  | { type: 'room.sit'; payload?: undefined }
   | { type: 'room.ready'; payload: { ready: boolean } }
   | { type: 'game.state'; payload: PlayerBoard }
   | { type: 'chat.send'; payload: { text: string } };

@@ -58,6 +58,10 @@ def join(room_id: int) -> dict[str, Any]:
     return {"type": "room.join", "payload": {"roomId": room_id}}
 
 
+def sit() -> dict[str, Any]:
+    return {"type": "room.sit"}
+
+
 def ready(value: bool = True) -> dict[str, Any]:
     return {"type": "room.ready", "payload": {"ready": value}}
 
@@ -299,7 +303,7 @@ async def test_spectator_cannot_play_and_leaving_keeps_game(setup: Setup) -> Non
     assert setup.results == []
 
 
-async def test_spectator_takes_empty_seat_by_pressing_ready(setup: Setup) -> None:
+async def test_spectator_takes_empty_seat_by_pressing_join(setup: Setup) -> None:
     first, _ = await setup.connect(1)
     second, second_connection = await setup.connect(2)
     spectator, _ = await setup.connect(3)
@@ -307,15 +311,19 @@ async def test_spectator_takes_empty_seat_by_pressing_ready(setup: Setup) -> Non
     await setup.send(second, join(1))
     await setup.send(spectator, join(1))
 
-    # 자리가 다 찼을 때는 준비를 눌러도 관전자로 남는다.
-    await setup.send(spectator, ready())
+    # 자리가 다 찼을 때는 참가를 눌러도 관전자로 남는다.
+    await setup.send(spectator, sit())
     assert [seat["userId"] for seat in second_connection.last("room.state")["seats"]] == [1, 2]
 
+    # 상대가 나가도 자동으로 앉지 않는다. 준비를 눌러도 관전자 그대로다.
     await setup.send(first, {"type": "room.leave"})
     await setup.send(spectator, ready())
+    assert second_connection.last("room.state")["seats"][0] is None
 
+    # 참가를 눌러야 앉고, 준비는 따로 누른다.
+    await setup.send(spectator, sit())
     seats = second_connection.last("room.state")["seats"]
-    assert seats[0] == {"userId": 3, "nickname": "사용자3", "ready": True}
+    assert seats[0] == {"userId": 3, "nickname": "사용자3", "ready": False}
     assert second_connection.last("lobby.rooms")["rooms"][0]["spectatorCount"] == 0
 
 

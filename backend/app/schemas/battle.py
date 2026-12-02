@@ -35,6 +35,10 @@ class RoomLeave(BaseModel):
     type: Literal["room.leave"]
 
 
+class RoomSit(BaseModel):
+    type: Literal["room.sit"]
+
+
 class RoomReadyPayload(BaseModel):
     ready: bool
 
@@ -68,7 +72,8 @@ class ChatSend(BaseModel):
 
 
 ClientMessage = Annotated[
-    RoomJoin | RoomLeave | RoomReady | GameState | ChatSend, Field(discriminator="type")
+    RoomJoin | RoomLeave | RoomSit | RoomReady | GameState | ChatSend,
+    Field(discriminator="type"),
 ]
 
 client_message_adapter: TypeAdapter[ClientMessage] = TypeAdapter(ClientMessage)

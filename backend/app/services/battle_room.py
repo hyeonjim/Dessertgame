@@ -2,7 +2,7 @@
 
 - 자리 2개가 다 찼거나 게임 중인 방에 들어오면 관전자가 된다.
   관전자는 양쪽 보드를 보고 채팅할 수 있다.
-- 관전 중에 빈자리가 생기면 준비 버튼으로 그 자리에 앉는다.
+- 관전 중에 빈자리가 생기면 참가 버튼(room.sit)으로 그 자리에 앉는다. 준비는 앉은 뒤에 따로 누른다.
 - 서버 한 대 구성이라 메모리로 충분하다. 서버를 다시 켜면 방 상태는 사라진다.
 - 모든 처리는 이벤트 루프 하나(스레드 하나)에서 돈다. 빈 자리를 찾고 앉히는 사이에 await가 없으므로
   두 사람이 동시에 마지막 자리를 눌러도 한 명만 앉는다. 그래서 따로 Lock을 걸지 않는다.
@@ -28,6 +28,7 @@ from app.schemas.battle import (
     RoomJoin,
     RoomLeave,
     RoomReady,
+    RoomSit,
 )
 
 logger = logging.getLogger(__name__)
@@ -154,6 +155,8 @@ class BattleHub:
                 await self._join_room(client, payload.room_id)
             case RoomLeave():
                 await self._leave_room(client)
+            case RoomSit():
+                await self._sit(client)
             case RoomReady(payload=payload):
                 await self._set_ready(client, payload.ready)
             case GameState(payload=payload):
@@ -214,17 +217,23 @@ class BattleHub:
         await self._broadcast_chat(room, "leave", client.nickname)
         await self._broadcast_lobby()
 
+    async def _sit(self, client: Client) -> None:
+        """관전자가 참가 버튼을 누르면 빈자리에 앉는다. 준비는 따로 눌러야 한다."""
+        room = client.room
+        if room is None or room.playing or client not in room.spectators or None not in room.seats:
+            return
+        room.spectators.remove(client)
+        room.seats[room.seats.index(None)] = client
+        await self._broadcast(room.members, room.state_message())
+        await self._broadcast_lobby()
+
     async def _set_ready(self, client: Client, ready: bool) -> None:
         room = client.room
         if room is None or room.playing:
             return
-        # 관전자는 빈자리가 있을 때 준비를 누르면 그 자리에 앉는다.
+        # 관전자는 먼저 참가(room.sit)해서 자리에 앉아야 준비할 수 있다.
         if client in room.spectators:
-            if not ready or None not in room.seats:
-                return
-            room.spectators.remove(client)
-            room.seats[room.seats.index(None)] = client
-            await self._broadcast_lobby()
+            return
         client.ready = ready
         await self._broadcast(room.members, room.state_message())
         if None not in room.seats and all(player.ready for player in room.players):

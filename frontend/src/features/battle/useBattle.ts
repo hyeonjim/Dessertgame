@@ -282,6 +282,7 @@ export function useBattle(snapshotRef: SnapshotRef) {
       sendMessage(socketRef.current, { type: 'room.leave' });
       dispatch({ type: 'room.left' });
     },
+    sit: () => sendMessage(socketRef.current, { type: 'room.sit' }),
     setReady: (ready: boolean) =>
       sendMessage(socketRef.current, { type: 'room.ready', payload: { ready } }),
     sendChat: (text: string) =>
