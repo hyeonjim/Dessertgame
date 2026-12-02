@@ -9,6 +9,9 @@ import { useSoundStore } from './store';
 /** 음량 조절의 중간값. 이때 곡별로 맞춰 둔 크기 그대로 들린다. */
 const NORMAL_MUSIC_VOLUME = 50;
 
+/** 빨리 틀 때의 재생 속도 */
+const FAST_PLAYBACK_RATE = 2;
+
 // iOS에서는 Audio의 volume을 바꿀 수 없어서, 소리 크기를 GainNode로 조절한다.
 const music = new Audio();
 const audioContext = new AudioContext();
@@ -32,8 +35,9 @@ function randomTrack(tracks: (typeof BACKGROUND_MUSIC_TRACKS)[MusicMode]) {
 /**
  * active인 동안(플레이 중) 배경음악을 재생한다.
  * 곡을 골랐으면 그 곡을 반복하고, 랜덤재생이면 곡이 끝날 때마다 다른 곡을 무작위로 이어서 튼다.
+ * fast이면 2배속으로 튼다.
  */
-export function useBackgroundMusic(active: boolean, mode: MusicMode) {
+export function useBackgroundMusic(active: boolean, mode: MusicMode, fast = false) {
   const musicEnabled = useSoundStore((state) => state.musicEnabled);
   const musicTrackIndex = useSoundStore((state) =>
     mode === 'battle' ? state.battleTrackIndex : state.musicTrackIndex,
@@ -44,6 +48,17 @@ export function useBackgroundMusic(active: boolean, mode: MusicMode) {
   useEffect(() => {
     userGain.gain.value = musicVolume / NORMAL_MUSIC_VOLUME;
   }, [musicVolume]);
+
+  // 곡이 바뀌어도(src 변경) 속도가 유지되도록 defaultPlaybackRate도 함께 바꾼다.
+  useEffect(() => {
+    const rate = fast ? FAST_PLAYBACK_RATE : 1;
+    music.defaultPlaybackRate = rate;
+    music.playbackRate = rate;
+    return () => {
+      music.defaultPlaybackRate = 1;
+      music.playbackRate = 1;
+    };
+  }, [fast]);
 
   useEffect(() => {
     if (!active || !musicEnabled) return;

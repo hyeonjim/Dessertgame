@@ -3,11 +3,13 @@ import backgroundMusic2Url from '@/assets/sounds/background-music-2.mp3';
 import backgroundMusic3Url from '@/assets/sounds/background-music-3.mp3';
 import backgroundMusic4Url from '@/assets/sounds/background-music-4.mp3';
 import backgroundMusic5Url from '@/assets/sounds/background-music-5.mp3';
+import battleCountdownSoundUrl from '@/assets/sounds/battle-countdown-ticks.mp3';
 import battleEndSoundUrl from '@/assets/sounds/battle-end.mp3';
 import battleMusic1Url from '@/assets/sounds/battle-music-1.mp3';
 import battleMusic2Url from '@/assets/sounds/battle-music-2.mp3';
 import battleMusic3Url from '@/assets/sounds/battle-music-3.mp3';
 import battleStartSoundUrl from '@/assets/sounds/battle-start.mp3';
+import battleTimeWarningSoundUrl from '@/assets/sounds/battle-time-warning.mp3';
 import clickSoundUrl from '@/assets/sounds/click.mp3';
 import dropSoundUrl from '@/assets/sounds/drop.mp3';
 import finalStageSoundUrl from '@/assets/sounds/final-stage.mp3';
@@ -62,13 +64,17 @@ const EFFECTS = {
   /** 버튼·링크를 마우스로 누를 때. 파일 앞부분의 무음(초)을 건너뛰어야 누르는 순간 바로 들린다. */
   click: createEffect(clickSoundUrl, 0.1, 0.06),
   /** 마지막 단계(11) 디저트가 만들어질 때, 그리고 11단계끼리 합쳐질 때 */
-  finalStage: createEffect(finalStageSoundUrl, 0.1),
+  finalStage: createEffect(finalStageSoundUrl, 0.2),
   /** 혼자 하기 게임이 끝났을 때 */
   singleGameEnd: createEffect(singleGameEndSoundUrl, 0.08),
   /** 1:1 대전이 시작될 때 */
   battleStart: createEffect(battleStartSoundUrl, 0.3),
   /** 1:1 대전이 끝났을 때 */
   battleEnd: createEffect(battleEndSoundUrl, 0.06),
+  /** 1:1 대전에서 남은 시간이 1분이 되었을 때 */
+  battleTimeWarning: createEffect(battleTimeWarningSoundUrl, 0.2),
+  /** 1:1 대전 종료 5초 전부터 끝날 때까지 나는 초침 소리 */
+  battleCountdown: createEffect(battleCountdownSoundUrl, 0.2),
   /** 누군가 1~3등 기록을 세워 알림창이 뜰 때 */
   rankChange: createEffect(rankChangeSoundUrl, 0.08),
 };
@@ -81,4 +87,11 @@ export function playEffect(name: keyof typeof EFFECTS) {
   resumeEffectContext();
   // 브라우저가 소리를 막으면(사용자가 아직 페이지를 누르지 않은 경우 등) 조용히 넘어간다.
   sound.play().catch(() => {});
+}
+
+/** 재생 중인 효과음을 멈춘다. */
+export function stopEffect(name: keyof typeof EFFECTS) {
+  const { sound, startSeconds } = EFFECTS[name];
+  sound.pause();
+  sound.currentTime = startSeconds;
 }

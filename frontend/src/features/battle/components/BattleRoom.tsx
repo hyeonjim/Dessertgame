@@ -1,9 +1,12 @@
+import { useEffect } from 'react';
+
 import crownImage from '@/assets/icons/crown.webp';
 import { GameCanvas } from '@/features/game/components/GameCanvas';
 import { NextDessert } from '@/features/game/components/NextDessert';
 import { StageChain } from '@/features/game/components/StageChain';
 import { useGameStore } from '@/features/game/store';
 import { useText } from '@/features/language/messages';
+import { playEffect, stopEffect } from '@/features/sound/sounds';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
 import { BackIcon } from '@/shared/components/BackIcon';
 import { withModifier } from '@/shared/utils/className';
@@ -19,6 +22,15 @@ import { ChatPanel } from './ChatPanel';
 
 /** 남은 시간이 이보다 적으면 시계를 빨갛게 바꾼다(ms) */
 const HURRY_MS = 60_000;
+
+/** 남은 시간이 이 이하이면 배경음악을 2배속으로 튼다(ms) */
+const MUSIC_SPEED_UP_MS = 30_000;
+
+/** 남은 시간이 이 초가 되면 알림 효과음을 낸다 */
+const WARNING_SECONDS = 60;
+
+/** 남은 시간이 이 초가 되면 초침 소리를 시작한다 */
+const COUNTDOWN_SECONDS = 5;
 
 function formatTime(milliseconds: number) {
   const totalSeconds = Math.ceil(milliseconds / 1000);
@@ -50,8 +62,6 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
   const text = useText();
   const mySeat = room.seats[battle.mySeatIndex];
   const isFull = room.seats.every((seat) => seat !== null);
-  // 방에 들어와 있는 동안(대기·카운트다운·대전·결과) 계속 배경음악을 튼다.
-  useBackgroundMusic(true, 'battle');
 
   const seatScore = (seatIndex: SeatIndex) => {
     if (battle.result) return battle.result.scores[seatIndex];
@@ -96,7 +106,7 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
       <div className={withModifier('battle-seat', !battle.isSpectator && seatOwner)}>
         <div className="game-board battle-board">
           {seatBoard(seatIndex)}
-          {(isMine || battle.isSpectator) && battle.isCountingDown && (
+          {battle.isCountingDown && (
             <p className="battle-board-notice battle-board-notice--countdown">
               {battle.countdownSeconds}
             </p>
@@ -133,6 +143,23 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
 
   const remainingMs = battle.remainingMs ?? BATTLE_DURATION_SECONDS * 1000;
   const isHurry = room.playing && remainingMs < HURRY_MS;
+  // 방에 들어와 있는 동안(대기·카운트다운·대전·결과) 계속 배경음악을 틀고, 끝나기 30초 전부터 2배속으로 튼다.
+  useBackgroundMusic(true, 'battle', room.playing && remainingMs <= MUSIC_SPEED_UP_MS);
+
+  // 남은 시간이 1분이 되는 순간 알림 효과음을 낸다. (화면에 보이는 초 기준)
+  const remainingSeconds = Math.ceil(remainingMs / 1000);
+  useEffect(() => {
+    if (room.playing && remainingSeconds === WARNING_SECONDS) playEffect('battleTimeWarning');
+  }, [room.playing, remainingSeconds]);
+
+  // 끝나기 5초 전부터 초침 소리를 낸다. 대전이 끝나거나(일찍 끝나는 경우 포함) 방을 나가면 멈춘다.
+  useEffect(() => {
+    if (room.playing && remainingSeconds === COUNTDOWN_SECONDS) playEffect('battleCountdown');
+  }, [room.playing, remainingSeconds]);
+  useEffect(() => {
+    if (!room.playing) return;
+    return () => stopEffect('battleCountdown');
+  }, [room.playing]);
   const myOutcome = battle.isSpectator ? null : seatOutcome(battle.mySeatIndex);
   // 점수 상자 순서: 내 자리 먼저
   const scoreOrder: SeatIndex[] = battle.mySeatIndex === 1 ? [1, 0] : [0, 1];
@@ -224,17 +251,23 @@ export function BattleRoom({ battle, room, snapshotRef }: BattleRoomProps) {
                         : text.battleRoom.waitingForRival}
                   </p>
                 )}
-                <button
-                  type="button"
-                  onClick={() => battle.setReady(!mySeat?.ready)}
-                  className={withModifier('game-button', mySeat?.ready ? 'pink' : 'purple')}
-                >
-                  {mySeat?.ready
-                    ? text.battleRoom.cancelReady
-                    : battle.result && !battle.isSpectator
-                      ? text.battleRoom.playAgain
-                      : text.battleRoom.ready}
-                </button>
+                {battle.isSpectator ? (
+                  <button type="button" onClick={battle.sit} className={withModifier('game-button', 'purple')}>
+                    {text.battleRoom.join}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => battle.setReady(!mySeat?.ready)}
+                    className={withModifier('game-button', mySeat?.ready ? 'pink' : 'purple')}
+                  >
+                    {mySeat?.ready
+                      ? text.battleRoom.cancelReady
+                      : battle.result
+                        ? text.battleRoom.playAgain
+                        : text.battleRoom.ready}
+                  </button>
+                )}
               </>
             )}
             <button type="button" onClick={leave} className="game-button">
