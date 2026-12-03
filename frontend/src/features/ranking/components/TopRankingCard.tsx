@@ -7,7 +7,7 @@ import { rankingsQueryOptions } from '../api';
 import { RankBadge } from './RankBadge';
 
 /** 혼자 하기 화면 옆에 보여 줄 인원 */
-const TOP_RANKING_LIMIT = 5;
+const TOP_RANKING_LIMIT = 20;
 
 /** 전체 순위 상위 몇 명을 짧게 보여 주는 카드. 혼자 하기 화면에서 쓴다. */
 export function TopRankingCard() {

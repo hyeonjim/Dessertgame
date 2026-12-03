@@ -1503,7 +1503,7 @@
   }
 
   .top-ranking {
-    @apply my-auto w-full space-y-6 text-left text-[min(18px,calc(var(--spacing)*4.5))];
+    @apply mt-3 min-h-0 w-full flex-1 space-y-1 overflow-y-auto pb-3 text-left text-[min(18px,calc(var(--spacing)*4.5))];
   }
 
   .top-ranking-row {
