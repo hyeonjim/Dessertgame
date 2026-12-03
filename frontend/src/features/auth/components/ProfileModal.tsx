@@ -22,6 +22,8 @@ interface ProfileModalProps extends ModalControlProps {
 /** 내 프로필 창: 로그인 방식, 닉네임 변경, 멀티플레이 전적(승·패), 탈퇴(카카오 회원만) */
 export function ProfileModal({ me, open, onClose, onDeleted }: ProfileModalProps) {
   const [confirmingWithdrawal, setConfirmingWithdrawal] = useState(false);
+  // 닫을 때마다 늘려서, 저장하지 않고 입력하던 닉네임이 다시 열 때 남지 않게 한다.
+  const [closeCount, setCloseCount] = useState(0);
   const queryClient = useQueryClient();
   const text = useText();
 
@@ -40,6 +42,7 @@ export function ProfileModal({ me, open, onClose, onDeleted }: ProfileModalProps
     nicknameUpdate.reset();
     withdrawal.reset();
     setConfirmingWithdrawal(false);
+    setCloseCount((count) => count + 1);
     onClose();
   };
 
@@ -74,9 +77,9 @@ export function ProfileModal({ me, open, onClose, onDeleted }: ProfileModalProps
           {text.profile.nickname}
         </label>
         <div className="profile-nickname-row">
-          {/* 저장에 성공해 닉네임이 바뀌면 key가 바뀌어 입력칸이 새 값으로 다시 그려진다. */}
+          {/* 저장에 성공해 닉네임이 바뀌거나 창을 닫으면 key가 바뀌어 입력칸이 새 값으로 다시 그려진다. */}
           <NicknameInput
-            key={me.nickname}
+            key={`${me.nickname}-${closeCount}`}
             id="profile-nickname"
             required
             defaultValue={me.nickname}
