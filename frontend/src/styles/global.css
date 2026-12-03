@@ -1308,7 +1308,7 @@
     }
 
     & .card-label {
-      @apply px-5 py-1 text-base;
+      @apply px-4 py-0.5 text-base;
     }
 
     /* 순서 카드는 세로 flex라 제목이 카드 폭만큼 늘어난다. 글자 폭만큼만 가운데에 둔다. */
@@ -1348,15 +1348,20 @@
       --text-xl: calc(var(--spacing) * 6.5);
       --text-2xl: calc(var(--spacing) * 7.5);
       --text-4xl: calc(var(--spacing) * 9);
-      --text-7xl: calc(var(--spacing) * 18);
+      --text-7xl: calc(var(--spacing) * 15.5);
       width: calc(var(--spacing) * 96);
       height: calc(var(--spacing) * 200);
     }
   }
 
   /* 좁아진 열은 보드 쪽에 붙인다 */
+  /* 화면 폭이 줄어 간격이 작아져도 보드 높이까지 채운다. 늘어난 만큼은 랭킹 카드(flex-1)가 차지한다. */
   .play-side--left {
     @apply justify-self-end;
+
+    @variant lg {
+      height: var(--column-height);
+    }
   }
 
   .play-side--right {
@@ -1473,13 +1478,13 @@
 
   /* ── 점수 카드 ── */
   .score-value {
-    @apply letter-layers mt-4 text-7xl tracking-wide text-orchid tabular-nums;
+    @apply letter-layers mt-2 text-7xl tracking-wide text-orchid tabular-nums;
     --layer-back: 7px;
   }
 
   /* 최고 점수: 위에 왕관 + BEST, 아래에 숫자. 테두리·배경 없이 단순하게 */
   .score-best-panel {
-    @apply mt-6 flex flex-col items-center gap-1;
+    @apply mt-3 flex flex-col items-center;
   }
 
   /* 노란 계열. 연한 배경에서도 읽히도록 진한 금색 + 흰 그림자 */
@@ -1503,7 +1508,8 @@
   }
 
   .top-ranking {
-    @apply mt-3 min-h-0 w-full flex-1 space-y-1 overflow-y-auto pb-3 text-left text-[min(18px,calc(var(--spacing)*4.5))];
+    /* -mr-3 + pr-3: 내용 폭은 그대로 두고 스크롤바만 카드 가장자리 쪽(오른쪽)으로 옮긴다 */
+    @apply -mr-3 mt-3 min-h-0 w-[calc(100%+0.75rem)] flex-1 space-y-1 overflow-y-auto pr-3 pb-3 text-left text-[min(18px,calc(var(--spacing)*4.5))];
   }
 
   .top-ranking-row {
@@ -2359,6 +2365,19 @@
     & .ranking-empty {
       @apply py-10 text-center text-cocoa/60;
     }
+  }
+
+  /* 랭킹 페이지의 페이지 번호 */
+  .ranking-pager {
+    @apply mt-4 flex justify-center gap-2;
+  }
+
+  .ranking-pager-button {
+    @apply lift focus-ring-lemon size-10 rounded-full border-2 border-lemon bg-[#ffdfc4] text-base font-bold text-[#664405] hover:bg-butter;
+  }
+
+  .ranking-pager-button--active {
+    @apply bg-butter shadow-[2px_2px_0_#f6dc8a];
   }
 
   .ranking-row {

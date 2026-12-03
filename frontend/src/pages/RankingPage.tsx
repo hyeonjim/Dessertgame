@@ -6,7 +6,10 @@ import { RankingTable } from '@/features/ranking/components/RankingTable';
 /** 랭킹 페이지에 보여 줄 인원 */
 const RANKING_PAGE_LIMIT = 100;
 
-/** 랭킹. 내 순위 + 상위 100명 */
+/** 한 페이지에 보여 줄 인원 */
+const RANKING_PAGE_SIZE = 30;
+
+/** 랭킹. 내 순위 + 상위 100명(30명씩 페이지) */
 export function RankingPage() {
   const text = useText();
 
@@ -19,7 +22,7 @@ export function RankingPage() {
 
       <MyRankingCard />
 
-      <RankingTable limit={RANKING_PAGE_LIMIT} />
+      <RankingTable limit={RANKING_PAGE_LIMIT} pageSize={RANKING_PAGE_SIZE} />
     </section>
   );
 }

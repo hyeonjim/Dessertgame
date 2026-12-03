@@ -21,7 +21,7 @@ const MENUS = [
 ] as const;
 
 /** 로비에 보여 줄 랭킹 인원 */
-const LOBBY_RANKING_LIMIT = 10;
+const LOBBY_RANKING_LIMIT = 20;
 
 /** 로비. 게임 메뉴와 랭킹을 보여 주고, 로그인하지 않았으면 메뉴를 누를 때 로그인 모달을 띄운다. */
 export function LobbyPage() {
