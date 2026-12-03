@@ -1426,7 +1426,7 @@
    * 화면 높이를 꽉 채운다. 9rem = 상단 헤더 + 위아래 여백
    */
   .play-board {
-    @apply -mt-4 w-(--mobile-board-width) lg:mt-0 lg:h-[calc(var(--view-height)-9rem)] lg:w-auto;
+    @apply -mt-7 w-(--mobile-board-width) lg:mt-0 lg:h-[calc(var(--view-height)-9rem)] lg:w-auto;
 
     &::before {
       box-shadow: calc(var(--board-pixel) * 10) calc(var(--board-pixel) * 10) 0
