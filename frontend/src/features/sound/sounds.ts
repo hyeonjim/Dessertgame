@@ -38,7 +38,7 @@ export const BACKGROUND_MUSIC_TRACKS: Record<MusicMode, { url: string; volume: n
   ],
 };
 
-// iOS에서는 Audio의 volume을 바꿀 수 없어서, 소리 크기를 GainNode로 조절한다.
+// 효과음은 미리 풀어 둔 AudioBuffer를 재생한다. 모바일에서 Audio 요소는 연달아 재생하면 끊기거나 늦게 나기 때문이다.
 // 배경음악의 AudioContext는 음악이 멈출 때 함께 멈추므로, 효과음은 따로 둔다.
 const effectContext = new AudioContext();
 
@@ -46,15 +46,29 @@ function resumeEffectContext() {
   effectContext.resume().catch(() => {});
 }
 
-// 터치 기기에서는 화면을 누른 적이 있어야, 누르지 않고 나는 효과음(대전 시작 등)이 들린다.
-document.addEventListener('pointerup', resumeEffectContext);
+// 터치 기기에서는 화면을 누른 적이 있어야 소리가 난다. 누르는 순간 미리 깨워 둔다.
+document.addEventListener('pointerdown', resumeEffectContext, true);
+document.addEventListener('pointerup', resumeEffectContext, true);
+document.addEventListener('touchend', resumeEffectContext, true);
 
 function createEffect(url: string, volume: number, startSeconds = 0) {
-  const sound = new Audio(url);
   const gain = effectContext.createGain();
   gain.gain.value = volume;
-  effectContext.createMediaElementSource(sound).connect(gain).connect(effectContext.destination);
-  return { sound, startSeconds };
+  gain.connect(effectContext.destination);
+  const effect = {
+    buffer: null as AudioBuffer | null,
+    gain,
+    startSeconds,
+    playing: new Set<AudioBufferSourceNode>(),
+  };
+  fetch(url)
+    .then((response) => response.arrayBuffer())
+    .then((data) => effectContext.decodeAudioData(data))
+    .then((buffer) => {
+      effect.buffer = buffer;
+    })
+    .catch(() => {});
+  return effect;
 }
 
 /** 효과음. 파일마다 녹음된 크기가 달라서 크기(0 ~ 1)를 따로 맞춘다. */
@@ -82,16 +96,20 @@ const EFFECTS = {
 /** 효과음 재생. 빠르게 연달아 불러도 처음부터 다시 재생한다. 효과음을 끄면 나지 않는다. */
 export function playEffect(name: keyof typeof EFFECTS) {
   if (!useSoundStore.getState().effectsEnabled) return;
-  const { sound, startSeconds } = EFFECTS[name];
-  sound.currentTime = startSeconds;
+  const effect = EFFECTS[name];
+  if (!effect.buffer) return;
   resumeEffectContext();
-  // 브라우저가 소리를 막으면(사용자가 아직 페이지를 누르지 않은 경우 등) 조용히 넘어간다.
-  sound.play().catch(() => {});
+  const source = effectContext.createBufferSource();
+  source.buffer = effect.buffer;
+  source.connect(effect.gain);
+  source.onended = () => effect.playing.delete(source);
+  effect.playing.add(source);
+  source.start(0, effect.startSeconds);
 }
 
 /** 재생 중인 효과음을 멈춘다. */
 export function stopEffect(name: keyof typeof EFFECTS) {
-  const { sound, startSeconds } = EFFECTS[name];
-  sound.pause();
-  sound.currentTime = startSeconds;
+  const effect = EFFECTS[name];
+  effect.playing.forEach((source) => source.stop());
+  effect.playing.clear();
 }
