@@ -17,6 +17,7 @@ import { RankingToast } from '@/features/ranking/components/RankingToast';
 import { TopRankingCard } from '@/features/ranking/components/TopRankingCard';
 import { playEffect } from '@/features/sound/sounds';
 import { useBackgroundMusic } from '@/features/sound/useBackgroundMusic';
+import { useDesktopLayoutOnFoldable } from '@/shared/hooks/useDesktopLayoutOnFoldable';
 import { useZoomFreeViewport } from '@/shared/hooks/useZoomFreeViewport';
 import { withModifier } from '@/shared/utils/className';
 import { randomInteger } from '@/shared/utils/number';
@@ -39,6 +40,7 @@ export function PlayPage() {
   const status = useGameStore((state) => state.status);
   const score = useGameStore((state) => state.score);
   const text = useText();
+  useDesktopLayoutOnFoldable();
   const viewport = useZoomFreeViewport();
   // 랜덤 배경: 처음 들어올 때, 그리고 '다시 하기'를 누를 때마다 새로 뽑는다
   const [randomBackground, setRandomBackground] = useState(pickBackground);
