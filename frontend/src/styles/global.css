@@ -540,6 +540,15 @@
     @apply flex items-center justify-between gap-2 pt-7 pb-3 sm:py-5;
   }
 
+  /* 메인 화면은 헤더에 버그 제보 버튼이 더해져 좁으면 한 줄에 다 안 들어가므로, 넘치는 오른쪽 버튼 묶음은 다음 줄 오른쪽에 둔다 */
+  .app-shell:has(.lobby) .app-header {
+    @apply flex-wrap;
+
+    & .app-header-actions {
+      @apply ml-auto;
+    }
+  }
+
   /* 왼쪽: 뒤로 가기 · 로고 · 소리 버튼 */
   .app-header-title {
     @apply flex min-w-0 items-center gap-2 sm:gap-5;
@@ -799,22 +808,15 @@
     filter: drop-shadow(2px 2px 0 var(--pixel-line));
   }
 
-  /* 데스크톱(lg 이상): 헤더의 한/영 스위치 오른쪽. 이 버튼만 페이지 최대 너비(96rem) 밖으로 밀어 화면 오른쪽 끝과 2rem쯤 띄운다 */
+  /* 헤더의 한/영 스위치 오른쪽. lg 미만은 작게 줄여 헤더 안에 두고,
+   * 데스크톱(lg 이상)은 이 버튼만 페이지 최대 너비(96rem) 밖으로 밀어 화면 오른쪽 끝과 2rem쯤 띄운다 */
   .board-button--header {
-    @apply relative left-[max(0px,(100vw-96rem)/2)] ml-1 gap-2 pt-1.5 pr-3 pb-2 pl-3.5 text-[17px] max-lg:hidden;
+    @apply ml-1 gap-1.5 py-1 pr-2.5 pl-3 text-xs sm:text-sm lg:relative lg:left-[max(0px,(100vw-96rem)/2)] lg:gap-2 lg:pt-1.5 lg:pr-3 lg:pb-2 lg:pl-3.5 lg:text-[17px];
   }
 
+  /* 로비가 아닐 때는 데스크톱에서만 자리를 남겨 두고, 좁은 화면에서는 자리도 없앤다 */
   .app-shell:not(:has(.lobby)) .board-button--header {
-    @apply invisible;
-  }
-
-  /* lg 미만: 모바일은 페이지 맨 아래 가운데, sm 이상은 오른쪽 아래에 고정 */
-  .board-button--floating {
-    @apply mx-auto mt-6 mb-8 gap-2 pt-1.5 pr-3 pb-2.5 pl-4 text-sm sm:fixed sm:right-4 sm:bottom-4 sm:z-30 sm:m-0 sm:gap-2.5 sm:pt-2 sm:pr-4 sm:pb-3 sm:pl-6 sm:text-base lg:hidden;
-
-    & .board-button-icon {
-      @apply sm:size-6;
-    }
+    @apply invisible max-lg:hidden;
   }
 
   /* ── 로비 ── */
