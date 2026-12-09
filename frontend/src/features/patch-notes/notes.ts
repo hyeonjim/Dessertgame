@@ -10,6 +10,7 @@ export interface PatchNote {
 
 /** 패치노트. 최신 글이 맨 앞에 온다. */
 export const PATCH_NOTES: readonly PatchNote[] = [
+  { no: 19, date: '2026-12-09', lines: ['9, 10, 11단계 디저트가 더 커졌어요.'] },
   {
     no: 18,
     date: '2026-12-01',

@@ -35,9 +35,9 @@ export const STAGES = [
   { level: 6, name: '6', radius: 52, score: 21, image: stage6Image },
   { level: 7, name: '7', radius: 61, score: 28, image: stage7Image },
   { level: 8, name: '8', radius: 71, score: 36, image: stage8Image },
-  { level: 9, name: '9', radius: 82, score: 45, image: stage9Image },
-  { level: 10, name: '10', radius: 94, score: 55, image: stage10Image },
-  { level: 11, name: '11', radius: 107, score: 66, image: stage11Image },
+  { level: 9, name: '9', radius: 85, score: 45, image: stage9Image },
+  { level: 10, name: '10', radius: 100, score: 55, image: stage10Image },
+  { level: 11, name: '11', radius: 115, score: 66, image: stage11Image },
 ] as const satisfies readonly Stage[];
 
 export const MIN_LEVEL = 1;
