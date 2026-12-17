@@ -10,6 +10,7 @@ import { useClickSound } from '@/features/sound/useClickSound';
 import { VisitorCount } from '@/features/visits/components/VisitorCount';
 import { BackIcon } from '@/shared/components/BackIcon';
 import { IS_ITCH_BUILD } from '@/shared/config/itch';
+import { withModifier } from '@/shared/utils/className';
 
 /** 소리 버튼을 보여 줄 페이지 (배경음악·효과음이 나오는 곳) */
 const SOUND_PAGES = ['/play', '/battle'];
@@ -52,12 +53,14 @@ export function App() {
           <UserMenu />
           <LanguageSwitch />
           {/* 대전 화면에서는 보이지 않게 자리만 차지해, 사용자 메뉴·한/영 스위치가 메인 화면과 같은 위치에 온다 */}
-          {(pathname === '/' || pathname === '/battle') && <BoardButton />}
+          {(pathname === '/' || pathname === '/battle') && <BoardButton place="header" />}
         </div>
       </header>
       <main className="app-main">
         <Outlet />
       </main>
+      {/* 모바일 메인 화면의 버그 제보 버튼은 랭킹 아래에 둔다. 데스크톱은 헤더의 버튼이 보인다 */}
+      {pathname === '/' && <BoardButton place="bottom" />}
       {/* Vercel 방문자 집계. itch.io 빌드는 Vercel에서 서빙되지 않아 넣지 않는다 */}
       {!IS_ITCH_BUILD && <Analytics />}
     </div>
@@ -65,11 +68,11 @@ export function App() {
 }
 
 /** 버그 제보 및 문의 게시판으로 가는 버튼. 메인(로비) 화면에서만 보인다 */
-function BoardButton() {
+function BoardButton({ place }: { place: 'header' | 'bottom' }) {
   const text = useText();
 
   return (
-    <Link to="/board" className="board-button board-button--header">
+    <Link to="/board" className={withModifier('board-button', place)}>
       <PixelBubbleIcon />
       {text.board.title}
     </Link>

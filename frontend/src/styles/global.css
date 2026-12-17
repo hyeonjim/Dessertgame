@@ -540,15 +540,6 @@
     @apply flex items-center justify-between gap-2 pt-7 pb-3 sm:py-5;
   }
 
-  /* 메인 화면은 헤더에 버그 제보 버튼이 더해져 좁으면 한 줄에 다 안 들어가므로, 넘치는 오른쪽 버튼 묶음은 다음 줄 오른쪽에 둔다 */
-  .app-shell:has(.lobby) .app-header {
-    @apply flex-wrap;
-
-    & .app-header-actions {
-      @apply ml-auto;
-    }
-  }
-
   /* 왼쪽: 뒤로 가기 · 로고 · 소리 버튼 */
   .app-header-title {
     @apply flex min-w-0 items-center gap-2 sm:gap-5;
@@ -716,11 +707,11 @@
    * 사용자 메뉴와 같은 크림색 알약. 지금 언어 쪽만 채운다.
    */
   .language-switch {
-    @apply lift focus-ring-macaron flex items-center gap-0.5 rounded-full border-2 border-[#caa9e9] bg-ivory p-1 text-xs font-bold text-[#aa7ab0] sm:text-sm;
+    @apply lift focus-ring-macaron flex items-center gap-0.5 rounded-full border-2 border-[#caa9e9] bg-ivory p-0.5 text-[14px] font-bold text-[#aa7ab0] lg:p-1 lg:text-sm;
   }
 
   .language-switch-option {
-    @apply min-w-8 rounded-full px-1.5 py-1 text-center transition-colors sm:min-w-9 sm:px-2;
+    @apply min-w-7 rounded-full px-1.5 py-0.5 text-center transition-colors lg:min-w-9 lg:px-2 lg:py-1;
   }
 
   .language-switch-option--active {
@@ -747,14 +738,6 @@
 
         & .app-header-actions {
           @apply w-full justify-center gap-5;
-        }
-
-        & .language-switch {
-          @apply p-0.5 text-[15px];
-        }
-
-        & .language-switch-option {
-          @apply min-w-8 px-1.5 py-0.5;
         }
       }
 
@@ -808,15 +791,19 @@
     filter: drop-shadow(2px 2px 0 var(--pixel-line));
   }
 
-  /* 헤더의 한/영 스위치 오른쪽. lg 미만은 작게 줄여 헤더 안에 두고,
-   * 데스크톱(lg 이상)은 이 버튼만 페이지 최대 너비(96rem) 밖으로 밀어 화면 오른쪽 끝과 2rem쯤 띄운다 */
+  /* 데스크톱(lg 이상): 헤더의 한/영 스위치 오른쪽. 이 버튼만 페이지 최대 너비(96rem) 밖으로 밀어 화면 오른쪽 끝과 2rem쯤 띄운다 */
   .board-button--header {
-    @apply ml-1 gap-1.5 py-1 pr-2.5 pl-3 text-xs sm:text-sm lg:relative lg:left-[max(0px,(100vw-96rem)/2)] lg:gap-2 lg:pt-1.5 lg:pr-3 lg:pb-2 lg:pl-3.5 lg:text-[17px];
+    @apply relative left-[max(0px,(100vw-96rem)/2)] ml-1 gap-2 pt-1.5 pr-3 pb-2 pl-3.5 text-[17px] max-lg:hidden;
   }
 
-  /* 로비가 아닐 때는 데스크톱에서만 자리를 남겨 두고, 좁은 화면에서는 자리도 없앤다 */
+  /* 로비가 아닐 때는 자리만 남긴다 */
   .app-shell:not(:has(.lobby)) .board-button--header {
-    @apply invisible max-lg:hidden;
+    @apply invisible;
+  }
+
+  /* 데스크톱보다 좁으면 랭킹 아래, 화면 맨 아래 가운데에 둔다 */
+  .board-button--bottom {
+    @apply mx-auto mb-5 gap-1.5 px-3 py-1.5 text-xs sm:text-sm lg:hidden;
   }
 
   /* ── 로비 ── */
@@ -878,14 +865,14 @@
 
   /* 제목 막대: 흰 글자 + 보라 외곽선. 외곽선을 글자 뒤에 그려 매끈하게 */
   .lobby-intro-title {
-    @apply flex items-center gap-2 px-5 py-2.5 text-xl font-bold tracking-wider text-white;
+    @apply flex items-center gap-2 px-5 py-2.5 text-xl font-bold tracking-wider text-white max-sm:text-[20px];
     -webkit-text-stroke: 5px var(--color-amethyst);
     paint-order: stroke fill;
   }
 
   /* 보라 게임패드 아이콘. 보라 막대에 묻히지 않게 흰 테두리를 두른다 */
   .lobby-intro-icon {
-    @apply h-8 w-auto shrink-0 drop-shadow-[0_0_1.5px_white] select-none;
+    @apply h-8 w-auto shrink-0 drop-shadow-[0_0_1.5px_white] select-none max-sm:h-6;
   }
 
   .lobby-intro-steps {
@@ -894,12 +881,12 @@
 
   /* 한 단계: 흰 말풍선 알약 */
   .lobby-intro-step {
-    @apply flex items-center gap-3 rounded-2xl border-2 border-wisteria bg-white px-3 py-2 text-sm font-medium break-keep text-plum shadow-[0_3px_0_var(--color-wisteria)];
+    @apply flex items-center gap-3 rounded-2xl border-2 border-wisteria bg-white px-3 py-2 text-sm font-medium break-keep text-plum max-sm:text-[18px] shadow-[0_3px_0_var(--color-wisteria)];
   }
 
   /* 단계 번호: 보라 동그라미 */
   .lobby-intro-step-number {
-    @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-[#b59cf0] text-sm text-white shadow-[0_2px_0_var(--color-grape)];
+    @apply flex size-7 shrink-0 items-center justify-center rounded-full bg-[#b59cf0] text-sm text-white max-sm:text-[18px] shadow-[0_2px_0_var(--color-grape)];
   }
 
   /* ── 패치노트 (게임 방법 창 위) ──
@@ -1047,7 +1034,7 @@
   }
 
   .patch-notes-line {
-    @apply flex items-start gap-2 text-[15px] leading-relaxed font-medium break-keep text-plum sm:text-[20px];
+    @apply flex items-start gap-2 text-[17px] leading-relaxed font-medium break-keep text-plum sm:text-[20px];
   }
 
   .patch-notes-line-icon {
@@ -1055,7 +1042,7 @@
   }
 
   .patch-notes-date {
-    @apply mt-3 block border-t border-dashed border-lilac/70 pt-3 text-right text-[13px] font-bold tracking-[0.2em] text-gray-400 tabular-nums sm:mt-5 sm:pt-4 sm:text-[16px];
+    @apply mt-3 block border-t border-dashed border-lilac/70 pt-3 text-right text-[15px] font-bold tracking-[0.2em] text-gray-400 tabular-nums sm:mt-5 sm:pt-4 sm:text-[16px];
   }
 
   /* 목록: 한 페이지 5개. 글 수가 모자라도 높이가 그대로이도록 최소 높이를 둔다 */
